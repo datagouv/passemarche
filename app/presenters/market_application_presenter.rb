@@ -5,6 +5,7 @@ class MarketApplicationPresenter
   include MarketPresenterConcern
   include LotLabelConcern
   include MultiTypeLotConcern
+  include MarketInformationLotsConcern
 
   delegate :name, :siret, to: :public_market, prefix: :market
   delegate :attestation, :solidaire_co_traitant?, :part_of_grouping?, :co_traitant_of_grouping?,
@@ -110,10 +111,6 @@ class MarketApplicationPresenter
   def selected_lots
     @selected_lots ||= @market_application.declared_lots.includes(:market_type, :platform_market_type).sort_by(&:position)
   end
-
-  def public_market_lots = @public_market_lots ||= public_market.lots.ordered.to_a
-
-  def public_market_has_lots? = public_market_lots.any?
 
   def co_traitant? = @market_application.grouping_member&.co_traitant? || false
 

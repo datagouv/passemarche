@@ -676,6 +676,25 @@ RSpec.describe MarketApplicationPresenter, type: :presenter do
       end
     end
 
+    describe '#market_information_lots' do
+      let(:single_application) do
+        create(:market_application, public_market: multi_type_market, lots: [lot_works]).tap { lot_services }
+      end
+      let(:single_presenter) { described_class.new(single_application) }
+
+      it 'lists every lot of the market while the candidate chooses the lots' do
+        expect(single_presenter.market_information_lots).to contain_exactly(lot_works, lot_services)
+        expect(single_presenter.market_information_lots_title).to eq(I18n.t('candidate.shared.lot_name'))
+      end
+
+      it 'lists only the lots of the application once the platform transmitted them' do
+        single_application.update!(lots_locked: true)
+
+        expect(single_presenter.market_information_lots).to contain_exactly(lot_works)
+        expect(single_presenter.market_information_lots_title).to eq(I18n.t('candidate.shared.application_lot_name'))
+      end
+    end
+
     describe '#scopes_for_attribute' do
       it 'returns [:commun] for an attribute shared across all selected lot types' do
         expect(multi_presenter.scopes_for_attribute(common_attr)).to eq([:commun])

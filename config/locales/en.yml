@@ -957,6 +957,7 @@ en:
       form_logo_alt: "Form logo"
       market_name: "Tender name"
       lot_name: "Lot name"
+      application_lot_name: "Your lots"
       deadline: "Submission deadline"
       market_type: "Tender type"
       no_market_type: "No tender type defined"
