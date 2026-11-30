@@ -40,17 +40,20 @@
               <div class="fr-mb-2w">
                 <div class="field-layout-container">
                   <div class="field-layout-content">
-                    <strong><%= t('candidate.shared.lot_name') %></strong>
+                    <strong><%= @presenter.market_information_lots_title %></strong>
                     <br>
                     <span class="fr-text--sm fr-text--mention-grey"
                           data-controller="collapsible-list"
                           data-collapsible-list-show-more-value="<%= t('shared.collapsible_lots.show_more') %>"
                           data-collapsible-list-show-less-value="<%= t('shared.collapsible_lots.show_less') %>">
-                      <% @presenter.public_market_lots.each do |lot| %>
+                      <% @presenter.market_information_lots.each do |lot| %>
                         <span class="fr-badge fr-badge--sm fr-mr-1w fr-mb-1w" data-collapsible-list-target="item"><%= @presenter.lot_display_label(lot) %></span>
                       <% end %>
                       <%= collapsible_toggle_button(align: :left) %>
                     </span>
+                    <% if @presenter.lots_locked? %>
+                      <%= render 'shared/notice', notice_text: t('shared.platform_lots_notices.locked') %>
+                    <% end %>
                   </div>
                 </div>
               </div>

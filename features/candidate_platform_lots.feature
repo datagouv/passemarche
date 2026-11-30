@@ -18,6 +18,19 @@ Feature: Candidate receives the lots chosen on the platform
     Then the candidate should see 1 transmitted lot without being able to edit the lots
     And the candidate should be told to change the lots on the platform
 
+  Scenario: The transmitted lots are shown on the market information page
+    When the platform creates an application with the lots "Lot 1 - Gros œuvre"
+    And the candidate opens the application created by the platform
+    And the candidate visits the market information step
+    Then the candidate should only see their lots "Lot 1 - Travaux" on the market information page
+    And the candidate should be told to change the lots on the platform
+
+  Scenario: Without transmitted lots the market information page lists every lot of the market
+    When the platform creates an application without lots
+    And the candidate opens the application created by the platform
+    And the candidate visits the market information step
+    Then the candidate should see every lot of the market on the market information page
+
   Scenario: An unknown lot is refused
     When the platform creates an application with a lot of another market
     Then the API should refuse the application because of the lots

@@ -100,3 +100,18 @@ end
 Then('the candidate should be warned that the platform added a new lot type') do
   expect(page).to have_content(I18n.t('shared.platform_lots_notices.new_lot_types'))
 end
+
+When('the candidate visits the market information step') do
+  visit step_candidate_market_application_path(@market_application.identifier, :market_information)
+end
+
+Then('the candidate should only see their lots {string} on the market information page') do |lot_label|
+  expect(page).to have_content(I18n.t('candidate.shared.application_lot_name'))
+  expect(page).to have_css('[data-collapsible-list-target="item"]', text: lot_label)
+  expect(page).to have_css('[data-collapsible-list-target="item"]', count: 1)
+end
+
+Then('the candidate should see every lot of the market on the market information page') do
+  expect(page).to have_content(I18n.t('candidate.shared.lot_name'))
+  expect(page).to have_css('[data-collapsible-list-target="item"]', count: @multi_public_market.lots.count)
+end
