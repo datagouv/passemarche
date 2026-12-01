@@ -16,11 +16,7 @@ module ApplicableMarketAttributes
   end
 
   def applicable_market_type_codes
-    lot_types = declared_lot_types
-    return public_market.effective_market_type_codes if lot_types.empty? || lot_types.any?(&:nil?)
-
-    lot_codes = lot_types.map(&:code).uniq
-    public_market.defense_industry? ? lot_codes + ['defense'] : lot_codes
+    public_market.applicable_market_type_codes_for(declared_lot_types)
   end
 
   def applicable_market_attributes

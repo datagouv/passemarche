@@ -279,6 +279,16 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '#mark_to_complete!' do
+    it 'moves a completed member to to_complete' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.mark_to_complete!
+
+      expect(member).to be_status_to_complete
+    end
+  end
+
   describe '#invitation_expired?' do
     it 'is false when the invitation is still pending and nothing has changed' do
       member = create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: Time.current)

@@ -47,6 +47,10 @@ class Grouping < ApplicationRecord
     !submitted? && composition_confirmed? && any_member_started? && !all_members_completed?
   end
 
+  def lots_change(groupement_lot_ids:, solo_lot_ids: [])
+    GroupingLotsChange.new(self, groupement_lot_ids:, solo_lot_ids:)
+  end
+
   def submit!(mode:)
     raise AlreadySubmittedError if submitted?
 
