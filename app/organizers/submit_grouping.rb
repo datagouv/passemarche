@@ -2,6 +2,7 @@
 
 class SubmitGrouping < ApplicationOrganizer
   organize MarkGroupingAsSubmitted,
+    PurgeRemovedTypologyAnswers,
     QueueGroupingSubmissionWebhook,
     NotifyCoTraitantsOfGroupingSubmission
 end

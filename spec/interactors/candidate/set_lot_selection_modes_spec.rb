@@ -280,15 +280,38 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         end
       end
 
-      it 'destroys the responses to the pieces of that type for the mandataire and the solidaire co-traitants' do
+      it 'keeps the responses to the pieces of that type until the grouping is submitted' do
         result = described_class.call(
           market_application: groupement_application,
           lot_modes: { works_lot.id.to_s => 'none', services_lot.id.to_s => 'groupement' }
         )
 
         expect(result).to be_success
-        expect(groupement_application.market_attribute_responses.reload).to be_empty
-        expect(co_traitant_application.market_attribute_responses.reload).to be_empty
+        expect(groupement_application.market_attribute_responses.reload.map(&:market_attribute)).to contain_exactly(works_attribute)
+        expect(co_traitant_application.market_attribute_responses.reload.map(&:market_attribute)).to contain_exactly(works_attribute)
+      end
+
+      it 'hides the responses to the pieces of that type while they are kept' do
+        described_class.call(
+          market_application: groupement_application,
+          lot_modes: { works_lot.id.to_s => 'none', services_lot.id.to_s => 'groupement' }
+        )
+
+        expect(co_traitant_application.reload.applicable_market_attribute_responses).to be_empty
+      end
+
+      it 'brings the responses back when the lot is put back before the submission' do
+        described_class.call(
+          market_application: groupement_application,
+          lot_modes: { works_lot.id.to_s => 'none', services_lot.id.to_s => 'groupement' }
+        )
+        described_class.call(
+          market_application: groupement_application,
+          lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'groupement' }
+        )
+
+        expect(co_traitant_application.reload.applicable_market_attribute_responses.map(&:market_attribute))
+          .to contain_exactly(works_attribute)
       end
 
       it 'keeps the responses when the lot type stays in the groupement' do
