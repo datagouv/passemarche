@@ -104,7 +104,17 @@ module GroupementWizardSteps
   end
 
   def lot_selection_editable?
-    !lots_locked? && !solidaire_co_traitant?
+    !lots_locked? && !solidaire_co_traitant? && !lots_distributed_by_mode?
+  end
+
+  def lots_distributed_by_mode?
+    lot_selection_mode_application&.mandataire_of_grouping? || false
+  end
+
+  def lot_selection_mode_application
+    return @lot_selection_mode_application if defined?(@lot_selection_mode_application)
+
+    @lot_selection_mode_application = groupement? ? self : groupement_counterpart
   end
 
   def lots_changed_by_platform?
