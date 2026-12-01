@@ -59,6 +59,10 @@ class MarketApplication < ApplicationRecord
     !!grouping_member&.co_traitant?
   end
 
+  def mandataire_of_grouping?
+    !!grouping_member&.mandataire?
+  end
+
   def grouping_submitted?
     !!grouping_member&.grouping&.submitted?
   end

@@ -795,6 +795,22 @@ RSpec.describe MarketApplication, type: :model do
 
       expect(application.lot_selection_editable?).to be false
     end
+
+    it 'returns false for the mandataire, whose lots are distributed on the lot selection mode screen' do
+      mandataire_application = create(:market_application, public_market:, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: mandataire_application)
+
+      expect(mandataire_application.reload.lot_selection_editable?).to be false
+    end
+
+    it 'returns false for the solo application of a mandataire answering in mixte mode' do
+      mandataire_application = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: mandataire_application)
+      solo_application = create(:market_application, public_market:, siret: '80245139601003', application_mode: :solo)
+
+      expect(solo_application.lot_selection_editable?).to be false
+      expect(solo_application.lot_selection_mode_application).to eq(mandataire_application)
+    end
   end
 
   describe '#applicable_market_type_codes' do

@@ -181,8 +181,8 @@
               <%= t('candidate.lot_selection.lots_list_title') %>
               <span style="font-weight: normal; color: var(--text-mention-grey);">(<%= @presenter.selected_lots.size %>)</span>
             </h2>
-            <% if @presenter.lot_selection_editable? %>
-              <%= link_to lot_selection_candidate_market_application_path(@market_application.identifier, edit: 1),
+            <% if (edit_path = lots_edit_path(@market_application)) %>
+              <%= link_to edit_path,
                     class: "fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-edit-fill",
                     title: t('candidate.lot_selection.edit_lots'),
                     aria: { label: t('candidate.lot_selection.edit_lots') } do %>
