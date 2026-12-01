@@ -98,9 +98,26 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
 
         expect(presenter.member_actions(member)).to eq([:edit])
       end
+
+      it 'offers complete when it has to complete its application after a lots change' do
+        member = grouping.mandataire_grouping_member
+        member.update!(status: :to_complete)
+
+        expect(presenter.member_actions(member)).to eq([:complete])
+      end
     end
 
     context 'when viewing as a co_traitant' do
+      it 'offers to choose lots on its own row when the mandataire removed its only lots' do
+        grouping.update!(legal_type: :conjoint)
+        current_application = create(:market_application, public_market:, application_mode: :groupement)
+        current_member = create(:grouping_member, :co_traitant, grouping:, market_application: current_application,
+          status: :to_complete)
+        co_traitant_presenter = described_class.new(current_application, grouping:, current_member:)
+
+        expect(co_traitant_presenter.member_actions(current_member)).to eq([:choose_lots])
+      end
+
       it 'offers prepare on its own row when to_prepare' do
         current_application = create(:market_application, public_market:, application_mode: :groupement)
         current_member = create(:grouping_member, :co_traitant, grouping:, market_application: current_application,
@@ -246,6 +263,13 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
 
       expect(presenter.member_status_badge_class(member)).to eq('fr-badge--success fr-badge--no-icon')
+    end
+
+    it 'renders a member to complete with the orange warning badge and its label' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :to_complete)
+
+      expect(presenter.member_status_badge_class(member)).to eq('fr-badge--warning')
+      expect(presenter.member_status_label(member)).to eq('À compléter')
     end
   end
 

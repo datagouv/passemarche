@@ -2,7 +2,9 @@
 
 module Candidate
   class GroupingDashboardPresenter
-    OWN_ACTIONS = { invited: [:prepare], to_prepare: [:prepare], in_progress: [:edit], completed: [:edit] }.freeze
+    OWN_ACTIONS = {
+      invited: [:prepare], to_prepare: [:prepare], in_progress: [:edit], completed: [:edit], to_complete: [:complete]
+    }.freeze
     OTHER_MEMBER_ACTIONS_BY_VIEWER = {
       mandataire: %i[copy_link],
       co_traitant: []
@@ -14,6 +16,7 @@ module Candidate
     STATUS_BADGE_CLASSES = {
       in_progress: 'fr-badge--info fr-badge--no-icon',
       completed: 'fr-badge--success fr-badge--no-icon',
+      to_complete: 'fr-badge--warning',
       submitted: 'fr-badge--success fr-badge--no-icon'
     }.freeze
 
@@ -123,8 +126,13 @@ module Candidate
     def own_actions
       status = current_member.status.to_sym
       return transmitted_once? ? [:consult] : [] if grouping.locked?
+      return [:choose_lots] if left_without_lot?(current_member)
 
       OWN_ACTIONS.fetch(status)
+    end
+
+    def left_without_lot?(member)
+      member.co_traitant? && member.status_to_complete? && !grouping.legal_type_solidaire? && member.declared_lots.empty?
     end
 
     def transmitted_once?

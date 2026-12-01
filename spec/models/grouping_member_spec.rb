@@ -279,6 +279,15 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '.started' do
+    it 'keeps the members who started their application, including those to complete' do
+      started = %i[in_progress completed to_complete].map { |status| create(:grouping_member, :co_traitant, grouping:, status:) }
+      create(:grouping_member, :co_traitant, grouping:, status: :to_prepare)
+
+      expect(grouping.grouping_members.started).to match_array(started)
+    end
+  end
+
   describe '#mark_to_complete!' do
     it 'moves a completed member to to_complete' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)

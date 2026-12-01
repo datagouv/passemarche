@@ -45,6 +45,13 @@ class GroupingLotsChange
     MODAL_CASES.find { |impact| impacts.value?(impact) }
   end
 
+  def members_to_complete
+    return [] unless grouping.composition_confirmed?
+
+    members = solidaire_new_typology? ? grouping.grouping_members.to_a : impacts.select { |_member, impact| impact == :no_lot_left }.keys
+    members.select(&:started?)
+  end
+
   def solidaire_new_typology?
     grouping.legal_type_solidaire? && new_codes?(@previous_lot_ids, @groupement_lot_ids)
   end

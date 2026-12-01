@@ -52,6 +52,21 @@ RSpec.describe Candidate::CompleteGroupingMember, type: :interactor do
         expect { result }.to have_enqueued_mail(GroupingMemberCompletionMailer, :completed)
       end
 
+      context 'when the mandataire removed its only lot on a market with lots' do
+        before do
+          create(:lot, public_market:)
+          grouping.update!(legal_type: :conjoint)
+          market_application.complete!
+          market_application.grouping_member.update!(status: :to_complete)
+        end
+
+        it 'refuses to transmit the application again without any lot' do
+          expect(result).to be_failure
+          expect(result.message).to eq(I18n.t('candidate.market_applications.lots_missing_error'))
+          expect(market_application.grouping_member.reload).to be_status_to_complete
+        end
+      end
+
       context 'when the co_traitant transmits again after editing its application' do
         before do
           market_application.complete!

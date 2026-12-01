@@ -16,18 +16,31 @@ module Candidate
     def complete_application
       validate_retransmitted_application if context.already_transmitted
 
-      completed = market_application.with_grouping_lock do
-        MarkApplicationAsCompleted.call!(context) unless context.already_transmitted
-        market_application.grouping_member&.mark_completed!
-        true
-      end
-      context.fail!(message: I18n.t('candidate.market_applications.grouping_locked_error')) unless completed
+      outcome = market_application.with_grouping_lock { transmit }
+      fail_with('lots_missing_error') if outcome == :lots_missing
+      fail_with('grouping_locked_error') unless outcome
+    end
+
+    def transmit
+      return :lots_missing if lots_missing?
+
+      MarkApplicationAsCompleted.call!(context) unless context.already_transmitted
+      market_application.grouping_member&.mark_completed!
+      true
+    end
+
+    def fail_with(message_key)
+      context.fail!(message: I18n.t("candidate.market_applications.#{message_key}"))
+    end
+
+    def lots_missing?
+      market_application.lots_expected_from_grouping_member? && market_application.declared_lots.empty?
     end
 
     def validate_retransmitted_application
       return if market_application.valid?
 
-      context.fail!(message: I18n.t('candidate.market_applications.completion_error'))
+      fail_with('completion_error')
     end
   end
 end

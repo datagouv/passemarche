@@ -3,6 +3,8 @@
 class GroupingSubmissionWebhookJob < WebhookJob
   include WebhookSyncable
 
+  PUBLIC_MEMBER_STATUSES = { 'to_complete' => 'in_progress' }.freeze
+
   private
 
   def find_entity(entity_id)
@@ -37,7 +39,7 @@ class GroupingSubmissionWebhookJob < WebhookJob
       role: member.role,
       company_name: member.company_name,
       siret: member.siret,
-      status: member.status,
+      status: PUBLIC_MEMBER_STATUSES.fetch(member.status, member.status),
       market_application: member_application_payload(member.market_application)
     }
   end

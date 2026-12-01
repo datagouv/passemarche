@@ -24,7 +24,7 @@ class Grouping < ApplicationRecord
   end
 
   def any_member_started?
-    grouping_members.exists?(status: %i[in_progress completed])
+    grouping_members.started.exists?
   end
 
   def composition_confirmed?
