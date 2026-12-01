@@ -930,6 +930,17 @@ RSpec.describe MarketApplication, type: :model do
         .to contain_exactly(services_attribute, untyped_attribute)
     end
 
+    it 'keeps the responses of a grouping member when the declared lots are updated' do
+      allow(SiretValidator).to receive(:valid?).and_return(true)
+      market_application.update!(application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: market_application)
+
+      market_application.reload.update_declared_lots!([public_market.lots.find_by!(name: 'Prestations SI').id])
+
+      expect(market_application.market_attribute_responses.map(&:market_attribute))
+        .to contain_exactly(works_attribute, services_attribute, untyped_attribute)
+    end
+
     it 'keeps everything when every lot type is declared again' do
       market_application.lots = public_market.lots
 

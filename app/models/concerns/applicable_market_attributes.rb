@@ -16,7 +16,10 @@ module ApplicableMarketAttributes
   end
 
   def applicable_market_type_codes
-    public_market.applicable_market_type_codes_for(declared_lot_types)
+    lot_types = declared_lot_types
+    return public_market.defense_industry? ? ['defense'] : [] if lot_types.empty? && lots_expected_from_grouping_member?
+
+    public_market.applicable_market_type_codes_for(lot_types)
   end
 
   def applicable_market_attributes
@@ -39,7 +42,7 @@ module ApplicableMarketAttributes
   def update_declared_lots!(lot_ids)
     transaction do
       self.lot_ids = lot_ids
-      purge_inapplicable_data!
+      purge_inapplicable_data! unless part_of_grouping?
     end
   end
 
@@ -71,6 +74,10 @@ module ApplicableMarketAttributes
   end
 
   private
+
+  def lots_expected_from_grouping_member?
+    co_traitant_of_grouping? && !solidaire_co_traitant? && public_market.lots.exists?
+  end
 
   def assign_platform_lock(previous_type_codes)
     self.lots_locked = true
