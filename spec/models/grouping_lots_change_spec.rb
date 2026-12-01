@@ -114,6 +114,7 @@ RSpec.describe GroupingLotsChange do
       change = change_to([other_works_lot])
 
       expect(change.impacts).to eq(member => :lots_removed)
+      expect(change.members_to_complete).to be_empty
     end
 
     it 'reports a new typology when a lot is removed and a lot of a new typology added at once' do
@@ -171,6 +172,41 @@ RSpec.describe GroupingLotsChange do
       create(:grouping_member, :co_traitant, grouping:, market_application: application)
 
       expect(change_to([works_lot, other_works_lot])).not_to be_confirmation_required
+    end
+  end
+
+  describe '#members_to_complete' do
+    it 'lists the started co-traitants left without lot' do
+      member = invited_co_traitant(lots: [services_lot])
+      invited_co_traitant(lots: [works_lot, services_lot])
+
+      expect(change_to([works_lot, other_works_lot]).members_to_complete).to eq([member])
+    end
+
+    it 'leaves out a co-traitant who has not started yet' do
+      invited_co_traitant(lots: [services_lot]).update!(status: :to_prepare)
+
+      expect(change_to([works_lot, other_works_lot]).members_to_complete).to be_empty
+    end
+
+    context 'with a solidaire grouping' do
+      let(:legal_type) { :solidaire }
+
+      before { mandataire_application.lots = [works_lot] }
+
+      it 'lists every started member, the mandataire included, when a new typology comes in' do
+        grouping.mandataire_grouping_member.update!(status: :completed)
+        member = invited_co_traitant
+
+        expect(change_to([works_lot, services_lot]).members_to_complete)
+          .to contain_exactly(member, grouping.mandataire_grouping_member)
+      end
+
+      it 'lists nobody when the added lot has a known typology' do
+        invited_co_traitant
+
+        expect(change_to([works_lot, other_works_lot]).members_to_complete).to be_empty
+      end
     end
   end
 

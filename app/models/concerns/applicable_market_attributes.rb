@@ -39,6 +39,10 @@ module ApplicableMarketAttributes
     market_attribute_responses.select { |response| applicable_ids.include?(response.market_attribute_id) }
   end
 
+  def lots_expected_from_grouping_member?
+    co_traitant_of_grouping? && !solidaire_co_traitant? && public_market.lots.exists?
+  end
+
   def update_declared_lots!(lot_ids)
     transaction do
       self.lot_ids = lot_ids
@@ -74,10 +78,6 @@ module ApplicableMarketAttributes
   end
 
   private
-
-  def lots_expected_from_grouping_member?
-    co_traitant_of_grouping? && !solidaire_co_traitant? && public_market.lots.exists?
-  end
 
   def assign_platform_lock(previous_type_codes)
     self.lots_locked = true

@@ -48,6 +48,18 @@ RSpec.describe GroupingSubmissionWebhookJob, type: :job do
         }
     end
 
+    it 'sends a member to complete as in progress, keeping the statuses known by the editors' do
+      grouping.grouping_members.co_traitant.first.update!(status: :to_complete)
+
+      described_class.perform_now(grouping.id)
+
+      expect(WebMock).to have_requested(:post, editor.completion_webhook_url)
+        .with { |request|
+          statuses = JSON.parse(request.body).dig('grouping', 'members').pluck('status')
+          expect(statuses).to contain_exactly('completed', 'in_progress')
+        }
+    end
+
     context 'when webhook delivery fails' do
       before { stub_request(:post, editor.completion_webhook_url).to_return(status: 500, body: 'Internal Server Error') }
 

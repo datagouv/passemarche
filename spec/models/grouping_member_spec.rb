@@ -279,6 +279,15 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '.started' do
+    it 'keeps the members who started their application, including those to complete' do
+      started = %i[in_progress completed to_complete].map { |status| create(:grouping_member, :co_traitant, grouping:, status:) }
+      create(:grouping_member, :co_traitant, grouping:, status: :to_prepare)
+
+      expect(grouping.grouping_members.started).to match_array(started)
+    end
+  end
+
   describe '#mark_to_complete!' do
     it 'moves a completed member to to_complete' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
@@ -286,6 +295,22 @@ RSpec.describe GroupingMember, type: :model do
       member.mark_to_complete!
 
       expect(member).to be_status_to_complete
+    end
+  end
+
+  describe 'removal of a co-traitant who already transmitted' do
+    it 'is refused once a lots change moved the member to complete' do
+      application = create(:market_application, :completed, public_market:, siret: '80245139601003')
+      member = create(:grouping_member, :co_traitant, grouping:, market_application: application, status: :to_complete)
+
+      expect(member.destroy).to be(false)
+      expect(member.errors[:base]).to include(I18n.t('candidate.validations.grouping_member_already_completed'))
+    end
+
+    it 'is allowed for a member who never transmitted' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :in_progress)
+
+      expect(member.destroy).to be_truthy
     end
   end
 

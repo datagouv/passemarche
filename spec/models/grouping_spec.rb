@@ -54,6 +54,13 @@ RSpec.describe Grouping, type: :model do
 
       expect(grouping.any_member_started?).to be true
     end
+
+    it 'is true when a member has to complete its application after a lots change' do
+      grouping = create(:grouping, public_market:)
+      create(:grouping_member, :co_traitant, grouping:, status: :to_complete)
+
+      expect(grouping.any_member_started?).to be true
+    end
   end
 
   describe '#submitted?' do
