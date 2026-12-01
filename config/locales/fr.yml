@@ -821,14 +821,32 @@ fr:
       banner_text: "Vous devez sélectionner au moins un lot \"Seul\" et un lot \"En groupement\" pour continuer."
       back: "Précédent"
       continue: "Continuer"
-      removal_modal:
+      lots_change_saved: "La modification des lots du groupement a été enregistrée. Les co-traitants concernés ont été informés par e-mail."
+      confirmation_modal:
+        opener: "Afficher la confirmation de la modification des lots"
+        title: "Confirmer la modification des lots ?"
         close: "Fermer"
-        title_single: "Retirer le lot %{number} du groupement ?"
-        title_multiple: "Retirer les lots %{numbers} du groupement ?"
-        body: "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes."
-        body_warning: "Attention, la suppression des informations correspondantes est définitive. Le retrait est impossible si un co-traitant a déjà soumis sa candidature sur ce lot."
-        confirm: "Confirmer le retrait du lot"
         cancel: "Annuler"
+        confirm: "Confirmer la modification"
+        body:
+          lots_removed:
+            - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes."
+            - "Les co-traitants concernés recevront un e-mail."
+          typology_removed:
+            - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées. Attention, les informations correspondantes seront retirées. Les informations retirées sont conservées par mesure de sécurité jusqu’à ce que la candidature soit transmise."
+            - "Les co-traitants recevront un e-mail."
+          no_lot_left:
+            - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes. Attention, certains co-traitants n’auront plus de lot attribué, il faudra compléter leur candidature à nouveau."
+            - "Les co-traitants concernés recevront un e-mail."
+          lot_added:
+            - "Le lot sera ajouté à la candidature des co-traitants. Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Leurs candidatures ne changent pas de statut. Aucune action n’est attendue de leur part."
+            - "Les co-traitants concernés recevront un e-mail."
+          new_typology:
+            - "Vous êtes sur le point d’ajouter un lot qui a une typologie différente des lots actuels. Des candidatures devront être complétées car des informations complémentaires sont nécessaires avant de pouvoir soumettre la candidature du groupement."
+            - "Les co-traitants recevront un e-mail."
+          switched_to_solo:
+            - "Vous répondrez seul sur une partie des lots."
+            - "Les co-traitants concernés par cette modification recevront un e-mail."
     grouping_dashboard:
       title: "Suivi & soumission des candidatures"
       subtitle: "Vous pouvez suivre l'avancement des co-traitants et compléter votre formulaire de candidature."

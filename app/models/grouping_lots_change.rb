@@ -4,13 +4,14 @@ class GroupingLotsChange
   REMOVAL_IMPACTS = %i[no_lot_left typology_removed lots_removed].freeze
   MODAL_CASES = %i[no_lot_left typology_removed lots_removed new_typology lot_added].freeze
 
-  attr_reader :grouping
+  attr_reader :grouping, :impacts
 
   def initialize(grouping, groupement_lot_ids:, solo_lot_ids: [])
     @grouping = grouping
     @previous_lot_ids = grouping.mandataire_market_application.lot_ids
     @groupement_lot_ids = groupement_lot_ids.map(&:to_i)
     @solo_lot_ids = solo_lot_ids.map(&:to_i)
+    @impacts = co_traitants.index_with { |member| impact_for(member) }.compact
   end
 
   def removed_lot_ids
@@ -27,10 +28,6 @@ class GroupingLotsChange
 
   def added_lots
     lots_by_id.values_at(*added_lot_ids).compact
-  end
-
-  def impacts
-    @impacts ||= co_traitants.index_with { |member| impact_for(member) }.compact
   end
 
   def confirmation_required?

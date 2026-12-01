@@ -56,3 +56,34 @@ end
 def mode_key_for_label(label)
   %w[solo groupement none].find { |mode| I18n.t("candidate.lot_selection_modes.#{mode}") == label }
 end
+
+Given('the co-traitant transmitted its part on lot {string} only') do |lot_name|
+  member = mandataire_grouping.grouping_members.co_traitant.sole
+  application = create(:market_application, public_market: @market_application.public_market, siret: member.siret,
+    application_mode: :groupement, lots: [Lot.find_by!(name: lot_name)])
+  member.update!(market_application: application, status: :completed)
+end
+
+Then('I should see the lots change confirmation for a co-traitant left without lot') do
+  within('#lot-change-confirmation-modal') do
+    expect(page).to have_content(I18n.t('candidate.lot_selection_modes.confirmation_modal.title'))
+    I18n.t('candidate.lot_selection_modes.confirmation_modal.body.no_lot_left').each { |paragraph| expect(page).to have_content(paragraph) }
+  end
+end
+
+When('I confirm the lots change') do
+  within('#lot-change-confirmation-modal') do
+    click_button I18n.t('candidate.lot_selection_modes.confirmation_modal.confirm')
+  end
+end
+
+When('I cancel the lots change') do
+  within('#lot-change-confirmation-modal') do
+    click_button I18n.t('candidate.lot_selection_modes.confirmation_modal.cancel')
+  end
+end
+
+Then('the co-traitant should still have lot {string}') do |lot_name|
+  member = mandataire_grouping.grouping_members.co_traitant.sole
+  expect(member.market_application.reload.lots.map(&:name)).to eq([lot_name])
+end
