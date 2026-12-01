@@ -2,32 +2,42 @@
 
 module Candidate
   class SetLotSelectionModes < ApplicationInteractor
-    delegate :market_application, :lot_modes, to: :context
+    delegate :market_application, :lot_modes, :confirmed, to: :context
 
     def call
       assign_applications
+      validate_selection
 
-      return fail_groupement_application_not_found if groupement_application.blank?
-      return fail_invalid_lot_ids unless valid_lot_ids?
-      return fail_incomplete_selection unless selection_complete?
-      return fail_platform_lots_locked unless platform_lots_kept?
-
-      fail_grouping_locked unless groupement_application.with_grouping_edit_lock { update_locked_applications }
+      applied = groupement_application.with_grouping_edit_lock { update_locked_applications }
+      fail_confirmation_required if context.confirmation_required
+      fail_grouping_locked unless applied
     end
 
     private
 
     delegate :solo_application, :groupement_application, to: :context
 
+    def validate_selection
+      fail_groupement_application_not_found if groupement_application.blank?
+      fail_invalid_lot_ids unless valid_lot_ids?
+      fail_incomplete_selection unless selection_complete?
+      fail_platform_lots_locked unless platform_lots_kept?
+    end
+
     def update_locked_applications
       locked_co_traitant_applications = co_traitant_applications.each(&:lock!)
       groupement_application.lock!
-      context.lots_change = lots_change
-      members_to_complete = lots_change&.members_to_complete || []
+      members_to_complete = prepare_lots_change
 
       update_applications(locked_co_traitant_applications)
       members_to_complete.each(&:mark_to_complete!)
       true
+    end
+
+    def prepare_lots_change
+      context.lots_change = build_lots_change
+      hold_for_confirmation if !confirmed && context.lots_change&.confirmation_required?
+      context.lots_change&.members_to_complete || []
     end
 
     def update_applications(co_traitant_applications)
@@ -40,10 +50,17 @@ module Candidate
       [solo_application, groupement_application].compact.reject(&:part_of_grouping?).each(&:purge_inapplicable_data!)
     end
 
-    def lots_change
-      return if grouping.nil?
+    def build_lots_change
+      grouping&.reload&.lots_change(groupement_lot_ids:, solo_lot_ids:)
+    end
 
-      @lots_change ||= grouping.lots_change(groupement_lot_ids:, solo_lot_ids:)
+    def hold_for_confirmation
+      context.confirmation_required = true
+      raise ActiveRecord::Rollback
+    end
+
+    def fail_confirmation_required
+      context.fail!(confirmation_required: true)
     end
 
     def grouping

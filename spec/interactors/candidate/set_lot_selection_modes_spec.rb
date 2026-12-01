@@ -173,7 +173,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
         it 'removes the lot and asks the co-traitant left without lot to complete its application' do
           result = described_class.call(
-            market_application: groupement_application,
+            market_application: groupement_application, confirmed: true,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
 
@@ -186,7 +186,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
           co_traitant_application.lots << lot2
 
           described_class.call(
-            market_application: groupement_application,
+            market_application: groupement_application, confirmed: true,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
 
@@ -198,16 +198,40 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
           member.update!(status: :to_prepare)
 
           described_class.call(
-            market_application: groupement_application,
+            market_application: groupement_application, confirmed: true,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
 
           expect(member.reload).to be_status_to_prepare
         end
 
-        it 'exposes the change for the confirmation and the emails' do
+        it 'asks for a confirmation without changing anything' do
           result = described_class.call(
             market_application: groupement_application,
+            lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
+          )
+
+          expect(result).to be_failure
+          expect(result.confirmation_required).to be true
+          expect(result.lots_change.modal_case).to eq(:no_lot_left)
+          expect(co_traitant_application.reload.lots).to contain_exactly(lot1)
+          expect(member.reload).to be_status_completed
+        end
+
+        it 'leaves the mandataire status untouched while the confirmation is pending' do
+          grouping.mandataire_grouping_member.update!(status: :completed)
+
+          described_class.call(
+            market_application: groupement_application,
+            lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
+          )
+
+          expect(grouping.mandataire_grouping_member.reload).to be_status_completed
+        end
+
+        it 'exposes the change for the confirmation and the emails' do
+          result = described_class.call(
+            market_application: groupement_application, confirmed: true,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
 
@@ -239,7 +263,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'asks every started member to complete its application, the mandataire included' do
         described_class.call(
-          market_application: groupement_application,
+          market_application: groupement_application, confirmed: true,
           lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'groupement' }
         )
 

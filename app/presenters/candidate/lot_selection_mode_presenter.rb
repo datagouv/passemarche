@@ -2,8 +2,10 @@
 
 module Candidate
   class LotSelectionModePresenter
-    def initialize(market_application)
+    def initialize(market_application, submitted_lot_modes: nil, pending_lots_change: nil)
       @market_application = market_application
+      @submitted_lot_modes = submitted_lot_modes
+      @pending_lots_change = pending_lots_change
       @solo_application = market_application.solo? ? market_application : market_application.solo_counterpart
       @groupement_application = market_application.groupement? ? market_application : market_application.groupement_counterpart
     end
@@ -19,12 +21,21 @@ module Candidate
     end
 
     def mode_for(lot)
+      return @submitted_lot_modes.fetch(lot.id.to_s, 'none').to_s if @submitted_lot_modes
+
       mode_by_lot_id.fetch(lot.id) { default_mode_for }
     end
 
-    def confirm_lot_removal?
-      grouping = market_application.mandataire_grouping
-      !!grouping&.composition_confirmed?
+    def confirmation_pending?
+      @pending_lots_change.present?
+    end
+
+    def confirmation_paragraphs
+      I18n.t("candidate.lot_selection_modes.confirmation_modal.body.#{@pending_lots_change.modal_case}")
+    end
+
+    def confirmation_params
+      { lot_modes: @submitted_lot_modes.to_h, confirmed: 1 }
     end
 
     private

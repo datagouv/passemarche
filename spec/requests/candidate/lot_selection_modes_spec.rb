@@ -92,5 +92,47 @@ RSpec.describe 'Candidate::LotSelectionModes', type: :request do
       rendered = Nokogiri::HTML(response.body)
       expect(rendered.text).to include(I18n.t('candidate.validations.lot_selection_mode_incomplete'))
     end
+
+    context 'once the co-traitants have been invited' do
+      let(:grouping) { market_application.mandataire_grouping }
+      let(:co_traitant_application) do
+        create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement, lots: [lot1])
+      end
+      let(:lot_modes) { { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' } }
+
+      before do
+        market_application.lots = [lot1, lot2]
+        grouping.update!(legal_type: :conjoint)
+        create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application,
+          siret: co_traitant_application.siret, status: :completed, invitation_token_created_at: Time.current)
+      end
+
+      it 'asks for a confirmation before removing a lot taken by a co-traitant' do
+        patch lot_selection_mode_candidate_market_application_path(market_application.identifier), params: { lot_modes: }
+
+        rendered = Nokogiri::HTML(response.body)
+        modal = rendered.at_css('#lot-change-confirmation-modal')
+        expect(modal.text).to include(I18n.t('candidate.lot_selection_modes.confirmation_modal.title'))
+        expect(modal.css('p').map(&:text)).to include(*I18n.t('candidate.lot_selection_modes.confirmation_modal.body.no_lot_left'))
+        expect(market_application.reload.lots).to contain_exactly(lot1, lot2)
+      end
+
+      it 'applies the confirmed change and goes back to the dashboard with a success alert' do
+        patch lot_selection_mode_candidate_market_application_path(market_application.identifier),
+          params: { lot_modes:, confirmed: 1 }
+
+        expect(response).to redirect_to(grouping_dashboard_candidate_market_application_path(market_application.identifier))
+        expect(flash[:notice]).to eq(I18n.t('candidate.lot_selection_modes.lots_change_saved'))
+        expect(co_traitant_application.reload.lots).to be_empty
+      end
+
+      it 'goes back to the dashboard without alert when no co-traitant is concerned' do
+        patch lot_selection_mode_candidate_market_application_path(market_application.identifier),
+          params: { lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'none' } }
+
+        expect(response).to redirect_to(grouping_dashboard_candidate_market_application_path(market_application.identifier))
+        expect(flash[:notice]).to be_nil
+      end
+    end
   end
 end
