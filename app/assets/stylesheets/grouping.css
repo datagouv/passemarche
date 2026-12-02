@@ -123,6 +123,11 @@
   width: 50%;
 }
 
+.grouping-dashboard-lots-table__row--removed td {
+  background-color: var(--background-alt-grey);
+  color: var(--text-mention-grey);
+}
+
 /* Dashboard members table */
 .grouping-dashboard-members-table__col--company {
   width: 26%;
