@@ -6,6 +6,7 @@ class MarketApplicationPresenter
   include LotLabelConcern
   include MultiTypeLotConcern
   include MarketInformationLotsConcern
+  include CoTraitantLotsChangeConcern
 
   delegate :name, :siret, to: :public_market, prefix: :market
   delegate :attestation, :solidaire_co_traitant?, :part_of_grouping?, :co_traitant_of_grouping?,

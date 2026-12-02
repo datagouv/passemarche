@@ -14,12 +14,8 @@ class MarketApplicationLotsHistory
     lot_ids_whose_events_start_and_end_with('destroy')
   end
 
-  def dropped_lot_ids
-    events_by_lot_id.select { |_lot_id, events| events.last == 'destroy' }.keys
-  end
-
-  def changed_at
-    versions.last&.created_at
+  def present_added_lot_ids
+    events_by_lot_id.select { |_lot_id, events| events.last == 'create' }.keys
   end
 
   private

@@ -12,17 +12,15 @@ module Candidate
       @grouping = grouping
     end
 
-    def changed_at
-      return if @grouping.submitted? || (history.added_lot_ids.empty? && history.removed_lot_ids.empty?)
-
-      history.changed_at
+    def changed_at_for(member)
+      member.lots_changed_at if since_last_submission?(member.lots_changed_at)
     end
 
     def status_reason(member)
-      return unless member.status_to_complete? && changed_at
+      return unless member.status_to_complete? && member.to_complete_reason.present? && member.to_complete_at
 
-      reason = @grouping.legal_type_solidaire? ? :lot_added : :lots_removed
-      I18n.t("candidate.grouping_dashboard.status_reason.#{reason}", date: I18n.l(changed_at.to_date, format: :day_month))
+      I18n.t("candidate.grouping_dashboard.status_reason.#{member.to_complete_reason}",
+        date: I18n.l(member.to_complete_at.to_date, format: :day_month))
     end
 
     def left_without_lot?(member)
@@ -30,17 +28,17 @@ module Candidate
     end
 
     def lots_modified?(member)
-      return false if member.mandataire? || member.declared_lots.empty? || member.market_application.nil?
+      return false if member.mandataire? || member.declared_lots.empty?
 
-      member_history(member).dropped_lot_ids.intersect?(history.removed_lot_ids)
+      since_last_submission?(member.lots_removed_at)
     end
 
     def removed_lots
-      @removed_lots ||= changed_at ? lots_with_ids(history.removed_lot_ids) : []
+      @removed_lots ||= groupement_lots_changed? ? lots_with_ids(history.removed_lot_ids) : []
     end
 
     def lot_tag(lot)
-      return unless changed_at
+      return unless groupement_lots_changed?
       return :removed if history.removed_lot_ids.include?(lot.id)
 
       :added if history.added_lot_ids.include?(lot.id)
@@ -49,7 +47,17 @@ module Candidate
     def new_lot_ids_for(member)
       return [] if @grouping.legal_type_solidaire?
 
-      @grouping.lots_history(since: member.lots_reviewed_at || member.invitation_token_created_at).added_lot_ids
+      @grouping.lots_history(since: member.lots_reviewed_at || member.invitation_token_created_at).present_added_lot_ids
+    end
+
+    def new_typology_lot_ids_for(member)
+      return [] unless member.status_completed? || member.status_before_to_complete.present?
+
+      application = member.market_application
+      known_codes = member.type_codes_before_to_complete.presence || application.applicable_market_type_codes
+      application.groupement_scope_lots.includes(:market_type, :platform_market_type)
+        .select { |lot| (type_codes_of(lot) - known_codes).any? }
+        .map(&:id)
     end
 
     def alerts_for(member)
@@ -65,7 +73,7 @@ module Candidate
 
     def truncated_type_codes(member)
       kept_codes = member.market_application&.kept_inapplicable_market_type_codes || []
-      kept_codes & removed_type_codes
+      kept_codes & member.lost_type_codes
     end
 
     def truncated_typologies(member)
@@ -74,16 +82,21 @@ module Candidate
 
     private
 
-    def removed_type_codes
-      @removed_type_codes ||= lots_with_ids(history.removed_lot_ids).filter_map { |lot| lot.effective_market_type&.code }.uniq
+    def type_codes_of(lot)
+      @grouping.public_market.applicable_market_type_codes_for([lot.effective_market_type])
+    end
+
+    def since_last_submission?(time)
+      since = @grouping.invitations_sent_at
+      time.present? && since.present? && !@grouping.submitted? && time >= since
+    end
+
+    def groupement_lots_changed?
+      !@grouping.submitted? && (history.added_lot_ids.any? || history.removed_lot_ids.any?)
     end
 
     def history
       @history ||= @grouping.lots_history
-    end
-
-    def member_history(member)
-      MarketApplicationLotsHistory.new(member.market_application, since: @grouping.invitations_sent_at)
     end
 
     def lots_with_ids(lot_ids)

@@ -30,8 +30,18 @@ module Candidate
       members_to_complete = prepare_lots_change
 
       update_applications(locked_co_traitant_applications)
-      members_to_complete.each(&:mark_to_complete!)
+      record_lots_change(members_to_complete)
       true
+    end
+
+    def record_lots_change(members_to_complete)
+      lots_change = context.lots_change
+      return if lots_change.nil?
+
+      lots_change.impacts.each_key do |member|
+        member.record_lots_change!(removal: lots_change.removal_for?(member), lost_type_codes: lots_change.lost_type_codes_for(member))
+      end
+      members_to_complete.each { |member| member.mark_to_complete!(reason: lots_change.reason_to_complete(member)) }
     end
 
     def prepare_lots_change

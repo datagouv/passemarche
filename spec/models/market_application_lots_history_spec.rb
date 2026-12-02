@@ -38,12 +38,12 @@ RSpec.describe MarketApplicationLotsHistory do
     expect(history(since:).added_lot_ids).to be_empty
   end
 
-  it 'reports the lots an application created after the given time no longer holds' do
+  it 'lists as present the lots added since the given time, including a lot removed then put back' do
     since = Time.current
-    late_application = create(:market_application, public_market:, lot_ids: [kept_lot.id, removed_lot.id])
-    late_application.update!(lot_ids: [kept_lot.id])
+    market_application.update!(lot_ids: [kept_lot.id])
+    market_application.update!(lot_ids: [kept_lot.id, removed_lot.id, added_lot.id])
 
-    expect(described_class.new(late_application, since:).dropped_lot_ids).to eq([removed_lot.id])
+    expect(history(since:).present_added_lot_ids).to contain_exactly(removed_lot.id, added_lot.id)
   end
 
   it 'does not report a lot added then removed' do
@@ -55,17 +55,10 @@ RSpec.describe MarketApplicationLotsHistory do
     expect(history(since:).removed_lot_ids).to be_empty
   end
 
-  it 'dates the last change' do
-    since = Time.current
-    travel_to(1.hour.from_now) { market_application.update!(lot_ids: [kept_lot.id]) }
-
-    expect(history(since:).changed_at).to be_within(1.second).of(1.hour.from_now)
-  end
-
   it 'reports nothing without a starting time' do
     market_application.update!(lot_ids: [kept_lot.id])
 
     expect(history(since: nil).removed_lot_ids).to be_empty
-    expect(history(since: nil).changed_at).to be_nil
+    expect(history(since: nil).present_added_lot_ids).to be_empty
   end
 end
