@@ -13,6 +13,7 @@ module Candidate
       submitted: { key: 'co_traitant_submission_done', color: :success },
       deadline_passed: { key: 'co_traitant_deadline_passed', color: :warning }
     }.freeze
+    LOT_TAG_BADGE_CLASSES = { removed: 'fr-badge--warning', added: 'fr-badge--info' }.freeze
     STATUS_BADGE_CLASSES = {
       in_progress: 'fr-badge--info fr-badge--no-icon',
       completed: 'fr-badge--success fr-badge--no-icon',
@@ -74,6 +75,47 @@ module Candidate
       grouping.mandataire_market_application.lots.ordered.includes(:market_type, :platform_market_type)
     end
 
+    def lots_rows
+      return lots.map { |lot| [lot, nil] } unless viewing_as_co_traitant?
+
+      (lots.to_a + lots_notices.removed_lots).sort_by(&:position).map { |lot| [lot, lots_notices.lot_tag(lot)] }
+    end
+
+    def lot_tag_badge_class(tag)
+      LOT_TAG_BADGE_CLASSES.fetch(tag)
+    end
+
+    def lots_changed_on
+      changed_at = lots_notices.changed_at
+      I18n.l(changed_at.to_date) if viewing_as_co_traitant? && changed_at
+    end
+
+    def own_lots_alerts
+      viewing_as_co_traitant? ? lots_notices.alerts_for(current_member) : []
+    end
+
+    def lots_alert_type(alert)
+      Candidate::GroupingLotsNoticesPresenter.alert_type(alert)
+    end
+
+    def truncated_typologies
+      lots_notices.truncated_typologies(current_member)
+    end
+
+    def member_status_reason(member)
+      lots_notices.status_reason(member)
+    end
+
+    def declared_lots_badge(member)
+      return I18n.t('candidate.grouping_dashboard.declared_lots_none') if left_without_lot?(member)
+
+      I18n.t('candidate.grouping_dashboard.declared_lots_modified') if member_lots_modified?(member)
+    end
+
+    def member_lots_modified?(member)
+      viewing_as_co_traitant? && member == current_member && lots_notices.lots_modified?(member)
+    end
+
     def declared_lots_label(member)
       return I18n.t('candidate.grouping_dashboard.declared_lots_all') if grouping.legal_type_solidaire?
 
@@ -123,16 +165,20 @@ module Candidate
 
     attr_reader :market_application
 
+    def lots_notices
+      @lots_notices ||= Candidate::GroupingLotsNoticesPresenter.new(grouping)
+    end
+
     def own_actions
       status = current_member.status.to_sym
       return transmitted_once? ? [:consult] : [] if grouping.locked?
-      return [:choose_lots] if left_without_lot?
+      return [:choose_lots] if left_without_lot?(current_member)
 
       OWN_ACTIONS.fetch(status)
     end
 
-    def left_without_lot?
-      current_member.started? && current_member.market_application&.grouping_lots_missing?
+    def left_without_lot?(member)
+      lots_notices.left_without_lot?(member)
     end
 
     def transmitted_once?

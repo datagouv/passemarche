@@ -1,0 +1,7 @@
+<% presenter.own_lots_alerts.each do |alert| %>
+  <%= render Grouping::AlertComponent.new(
+        type: presenter.lots_alert_type(alert),
+        title: t("candidate.grouping_dashboard.lots_alerts.#{alert}.title")) do %>
+    <%= t("candidate.grouping_dashboard.lots_alerts.#{alert}.body", typology: presenter.truncated_typologies) %>
+  <% end %>
+<% end %>

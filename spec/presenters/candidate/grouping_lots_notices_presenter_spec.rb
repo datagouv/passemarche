@@ -1,0 +1,162 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe Candidate::GroupingLotsNoticesPresenter do
+  subject(:notices) { described_class.new(grouping.reload) }
+
+  before { allow(SiretValidator).to receive(:valid?).and_return(true) }
+
+  let(:public_market) { create(:public_market, :completed, :multi_type) }
+  let(:works_lot) { public_market.lots.find_by!(name: 'Gros œuvre') }
+  let(:other_works_lot) { public_market.lots.find_by!(name: 'Charpente') }
+  let(:services_lot) { public_market.lots.find_by!(name: 'Prestations SI') }
+  let(:legal_type) { :conjoint }
+  let(:mandataire_application) { create(:market_application, public_market:, application_mode: :groupement) }
+  let(:grouping) { create(:grouping, public_market:, legal_type:, mandataire_market_application: mandataire_application) }
+  let(:co_traitant_application) { create(:market_application, public_market:, application_mode: :groupement) }
+  let!(:member) do
+    create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application, status: :completed,
+      invitation_token_created_at: 1.day.ago)
+  end
+
+  before do
+    travel_to(2.days.ago) do
+      mandataire_application.update!(lot_ids: [works_lot.id, other_works_lot.id])
+      co_traitant_application.update!(lot_ids: [works_lot.id, other_works_lot.id])
+    end
+  end
+
+  def change_lots(groupement_lot_ids)
+    Candidate::SetLotSelectionModes.call(
+      market_application: mandataire_application, confirmed: true,
+      lot_modes: public_market.lots.to_h { |lot| [lot.id.to_s, groupement_lot_ids.include?(lot.id) ? 'groupement' : 'none'] }
+    )
+  end
+
+  context 'without change since the invitations' do
+    it 'has nothing to say' do
+      expect(notices.changed_at).to be_nil
+      expect(notices.alerts_for(member)).to be_empty
+      expect(notices.status_reason(member)).to be_nil
+    end
+  end
+
+  context 'when a lot is removed and the co-traitant keeps lots' do
+    before { change_lots([works_lot.id]) }
+
+    it 'dates the change of the groupement lots' do
+      expect(notices.changed_at).to be_within(1.minute).of(Time.current)
+    end
+
+    it 'flags the declared lots of the co-traitant as modified' do
+      expect(notices.lots_modified?(member.reload)).to be true
+    end
+
+    it 'tags the removed lot and keeps it in the lots table' do
+      expect(notices.removed_lots).to eq([other_works_lot])
+      expect(notices.lot_tag(other_works_lot)).to eq(:removed)
+      expect(notices.lot_tag(works_lot)).to be_nil
+    end
+  end
+
+  context 'when the only lots of the co-traitant are removed' do
+    before do
+      mandataire_application.update!(lot_ids: [works_lot.id, other_works_lot.id, services_lot.id])
+      co_traitant_application.update!(lot_ids: [works_lot.id])
+      change_lots([other_works_lot.id, services_lot.id])
+    end
+
+    it 'gives the dated reason of the status' do
+      expect(notices.status_reason(member.reload)).to eq("Lots retirés le #{I18n.l(Date.current, format: :day_month)}.")
+    end
+
+    it 'alerts the co-traitant it has no lot left' do
+      expect(notices.alerts_for(member.reload)).to eq([:no_lot_left])
+    end
+
+    it 'keeps the reason of the removal once the co-traitant chose another lot' do
+      co_traitant_application.update!(lot_ids: [other_works_lot.id])
+
+      expect(notices.status_reason(member.reload)).to eq("Lots retirés le #{I18n.l(Date.current, format: :day_month)}.")
+    end
+  end
+
+  context 'when a typology leaves the application of the co-traitant' do
+    let(:services_attribute) do
+      create(:market_attribute, public_markets: [public_market], market_types: [MarketType.find_by!(code: 'services')])
+    end
+
+    before do
+      travel_to(2.days.ago) do
+        mandataire_application.update!(lot_ids: [works_lot.id, services_lot.id])
+        co_traitant_application.update!(lot_ids: [works_lot.id, services_lot.id])
+      end
+      MarketAttributeResponse.build_for_attribute(services_attribute, market_application: co_traitant_application).save!
+      change_lots([works_lot.id])
+    end
+
+    it 'alerts the co-traitant its application is truncated' do
+      expect(notices.alerts_for(member.reload)).to eq([:truncated])
+      expect(notices.truncated_type_codes(member)).to eq(['services'])
+    end
+  end
+
+  context 'when the co-traitant deselects a typology the groupement still covers' do
+    let(:services_attribute) do
+      create(:market_attribute, public_markets: [public_market], market_types: [MarketType.find_by!(code: 'services')])
+    end
+
+    before do
+      travel_to(2.days.ago) do
+        mandataire_application.update!(lot_ids: [works_lot.id, services_lot.id])
+        co_traitant_application.update!(lot_ids: [works_lot.id, services_lot.id])
+      end
+      MarketAttributeResponse.build_for_attribute(services_attribute, market_application: co_traitant_application).save!
+      co_traitant_application.update!(lot_ids: [works_lot.id])
+    end
+
+    it 'does not say the mandataire removed a lot' do
+      expect(notices.alerts_for(member.reload)).not_to include(:truncated)
+    end
+  end
+
+  context 'when a lot is added to a conjoint grouping' do
+    before { change_lots([works_lot.id, other_works_lot.id, services_lot.id]) }
+
+    it 'tags the added lot and proposes it as new to the co-traitant' do
+      expect(notices.lot_tag(services_lot)).to eq(:added)
+      expect(notices.new_lot_ids_for(member)).to eq([services_lot.id])
+      expect(notices.alerts_for(member)).to eq([:lot_added])
+    end
+
+    it 'stops proposing it as new once the co-traitant validated its selection' do
+      member.update!(lots_reviewed_at: 1.minute.from_now)
+
+      expect(notices.new_lot_ids_for(member)).to be_empty
+    end
+  end
+
+  context 'when a lot of a new typology is added to a solidaire grouping' do
+    let(:legal_type) { :solidaire }
+
+    before { change_lots([works_lot.id, other_works_lot.id, services_lot.id]) }
+
+    it 'asks the co-traitant for additional information' do
+      expect(notices.alerts_for(member.reload)).to eq([:new_typology])
+      expect(notices.status_reason(member)).to eq("Lot ajouté le #{I18n.l(Date.current, format: :day_month)}.")
+    end
+  end
+
+  context 'once the grouping is submitted' do
+    before do
+      change_lots([works_lot.id])
+      grouping.update!(submitted_at: Time.current, submission_mode: :partial)
+    end
+
+    it 'no longer mentions the change' do
+      expect(notices.changed_at).to be_nil
+      expect(notices.alerts_for(member)).to be_empty
+    end
+  end
+end

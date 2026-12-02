@@ -965,6 +965,30 @@ RSpec.describe MarketApplication, type: :model do
     end
   end
 
+  describe '#kept_inapplicable_market_type_codes' do
+    let(:public_market) { create(:public_market, :completed, :multi_type) }
+    let(:market_application) { create(:market_application, public_market:) }
+    let(:services_attribute) do
+      create(:market_attribute, public_markets: [public_market], market_types: [MarketType.find_by!(code: 'services')])
+    end
+
+    before do
+      MarketAttributeResponse.build_for_attribute(services_attribute, market_application:).save!
+    end
+
+    it 'names the lot types whose answers are kept but no longer part of the application' do
+      market_application.lots = [public_market.lots.find_by!(name: 'Gros œuvre')]
+
+      expect(market_application.kept_inapplicable_market_type_codes).to eq(['services'])
+    end
+
+    it 'is empty when every kept answer is still applicable' do
+      market_application.lots = [public_market.lots.find_by!(name: 'Prestations SI')]
+
+      expect(market_application.kept_inapplicable_market_type_codes).to be_empty
+    end
+  end
+
   describe '#lock_reason' do
     let(:market_application) { create(:market_application, public_market:, application_mode: :groupement) }
 

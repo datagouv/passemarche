@@ -124,6 +124,35 @@ RSpec.describe 'Candidate::GroupingDashboards', type: :request do
         expect(response).to have_http_status(:ok)
       end
 
+      context 'when the mandataire removed the only lot of the co-traitant' do
+        let(:removed_lot) { create(:lot, public_market:, name: 'Menuiseries') }
+        let(:kept_lot) { create(:lot, public_market:, name: 'Peinture') }
+
+        before do
+          travel_to(2.days.ago) do
+            mandataire_application.update!(lot_ids: [removed_lot.id, kept_lot.id])
+            co_traitant_application.update!(lot_ids: [removed_lot.id])
+          end
+          grouping.update!(legal_type: :conjoint)
+          co_traitant_member.update!(status: :completed, invitation_token_created_at: 1.day.ago)
+          Candidate::SetLotSelectionModes.call(
+            market_application: mandataire_application, confirmed: true,
+            lot_modes: { removed_lot.id.to_s => 'none', kept_lot.id.to_s => 'groupement' }
+          )
+        end
+
+        it 'tells the co-traitant what changed and what to do' do
+          get grouping_dashboard_candidate_market_application_path(co_traitant_application.identifier)
+
+          body = Nokogiri::HTML(response.body).text
+          expect(body).to include(I18n.t('candidate.grouping_dashboard.lots_alerts.no_lot_left.title'))
+          expect(body).to include(I18n.t('candidate.grouping_dashboard.declared_lots_none'))
+          expect(body).to include("Lots retirés le #{I18n.l(Date.current, format: :day_month)}.")
+          expect(body).to include("La liste des lots a été modifiée par le mandataire le #{I18n.l(Date.current)}")
+          expect(body).to include(I18n.t('candidate.grouping_dashboard.lot_tag_removed'))
+        end
+      end
+
       it 'does not offer editing the composition' do
         get grouping_dashboard_candidate_market_application_path(co_traitant_application.identifier)
 

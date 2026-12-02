@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_070100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -90,6 +90,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
     t.bigint "grouping_id", null: false
     t.string "invitation_token"
     t.datetime "invitation_token_created_at"
+    t.datetime "lots_reviewed_at"
     t.bigint "market_application_id"
     t.bigint "public_market_id", null: false
     t.integer "role", null: false
