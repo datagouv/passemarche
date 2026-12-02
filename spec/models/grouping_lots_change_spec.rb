@@ -175,6 +175,21 @@ RSpec.describe GroupingLotsChange do
     end
   end
 
+  describe '#lots_concerning' do
+    it 'names the removed lots the co-traitant had taken' do
+      member = invited_co_traitant(lots: [works_lot, services_lot])
+
+      expect(change_to([works_lot]).lots_concerning(member)).to contain_exactly(services_lot)
+    end
+
+    it 'names the added lots for an addition' do
+      mandataire_application.lots = [works_lot]
+      member = invited_co_traitant(lots: [works_lot])
+
+      expect(change_to([works_lot, services_lot]).lots_concerning(member)).to contain_exactly(services_lot)
+    end
+  end
+
   describe '#members_to_complete' do
     it 'lists the started co-traitants left without lot' do
       member = invited_co_traitant(lots: [services_lot])
