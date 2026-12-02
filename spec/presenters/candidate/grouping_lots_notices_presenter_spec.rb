@@ -130,6 +130,16 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
       expect(notices.alerts_for(member)).to eq([:lot_added])
     end
 
+    it 'flags the added lot of a typology the completed co-traitant does not carry yet' do
+      expect(notices.new_typology_lot_ids_for(member.reload)).to eq([services_lot.id])
+    end
+
+    it 'explains the status of a co-traitant who took a lot of a new typology by the added lot' do
+      member.update!(status: :to_complete, status_before_to_complete: 'completed', type_codes_before_to_complete: ['works'])
+
+      expect(notices.status_reason(member)).to eq("Lot ajouté le #{I18n.l(Date.current, format: :day_month)}.")
+    end
+
     it 'stops proposing it as new once the co-traitant validated its selection' do
       member.update!(lots_reviewed_at: 1.minute.from_now)
 

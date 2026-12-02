@@ -64,7 +64,7 @@ class GroupingMember < ApplicationRecord
   end
 
   def mark_in_progress!
-    status_in_progress! unless status_in_progress?
+    update!(status: :in_progress, status_before_to_complete: nil, type_codes_before_to_complete: []) unless status_in_progress?
   end
 
   def with_edit_lock
@@ -83,7 +83,7 @@ class GroupingMember < ApplicationRecord
   end
 
   def mark_completed!
-    status_completed! unless status_completed?
+    update!(status: :completed, status_before_to_complete: nil, type_codes_before_to_complete: [])
   end
 
   def started?
@@ -91,7 +91,15 @@ class GroupingMember < ApplicationRecord
   end
 
   def mark_to_complete!
-    status_to_complete! unless status_to_complete?
+    update!(status: :to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
+  end
+
+  def follow_own_lots_change!(type_codes_before:, type_codes_after:)
+    if status_completed? && (type_codes_after - type_codes_before).any?
+      update!(status: :to_complete, status_before_to_complete: status, type_codes_before_to_complete: type_codes_before)
+    elsif status_to_complete? && status_before_to_complete.present? && (type_codes_after - type_codes_before_to_complete).empty?
+      update!(status: status_before_to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
+    end
   end
 
   private

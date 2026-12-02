@@ -21,7 +21,7 @@ module Candidate
     def status_reason(member)
       return unless member.status_to_complete? && changed_at
 
-      reason = @grouping.legal_type_solidaire? ? :lot_added : :lots_removed
+      reason = @grouping.legal_type_solidaire? || member.status_before_to_complete.present? ? :lot_added : :lots_removed
       I18n.t("candidate.grouping_dashboard.status_reason.#{reason}", date: I18n.l(changed_at.to_date, format: :day_month))
     end
 
@@ -50,6 +50,16 @@ module Candidate
       return [] if @grouping.legal_type_solidaire?
 
       @grouping.lots_history(since: member.lots_reviewed_at || member.invitation_token_created_at).added_lot_ids
+    end
+
+    def new_typology_lot_ids_for(member)
+      return [] unless member.status_completed? || member.status_before_to_complete.present?
+
+      application = member.market_application
+      known_codes = member.type_codes_before_to_complete.presence || application.applicable_market_type_codes
+      application.groupement_scope_lots.includes(:market_type, :platform_market_type)
+        .select { |lot| lot.effective_market_type && known_codes.exclude?(lot.effective_market_type.code) }
+        .map(&:id)
     end
 
     def alerts_for(member)

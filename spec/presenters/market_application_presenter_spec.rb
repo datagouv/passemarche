@@ -432,6 +432,26 @@ RSpec.describe MarketApplicationPresenter, type: :presenter do
     end
   end
 
+  describe '#mandatory_fields_complete?' do
+    before do
+      identity_attr.update!(mandatory: true)
+      [exclusion_attr, economic_attr].each { |attribute| attribute.update!(mandatory: false) }
+      MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: identity_attr, value: { text: 'ACME Corp' })
+      market_application.reload
+    end
+
+    it 'is true when every mandatory field is filled, even with optional fields left blank' do
+      expect(presenter.mandatory_fields_complete?).to be true
+      expect(presenter.fields_complete?).to be false
+    end
+
+    it 'is false while a mandatory field is blank' do
+      exclusion_attr.update!(mandatory: true)
+
+      expect(described_class.new(market_application.reload).mandatory_fields_complete?).to be false
+    end
+  end
+
   describe '#fields_complete?' do
     context 'when no fields exist' do
       let(:empty_market) { create(:public_market, :completed, editor:) }

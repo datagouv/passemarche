@@ -298,6 +298,17 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '#mark_completed!' do
+    it 'forgets the status it had before a lots change' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :to_complete,
+        status_before_to_complete: 'completed', type_codes_before_to_complete: ['works'])
+
+      member.mark_completed!
+
+      expect(member.reload).to have_attributes(status: 'completed', status_before_to_complete: nil, type_codes_before_to_complete: [])
+    end
+  end
+
   describe '#invitation_expired?' do
     it 'is false when the invitation is still pending and nothing has changed' do
       member = create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: Time.current)
