@@ -57,11 +57,59 @@ def mode_key_for_label(label)
   %w[solo groupement none].find { |mode| I18n.t("candidate.lot_selection_modes.#{mode}") == label }
 end
 
+def grouping_co_traitant
+  mandataire_grouping.grouping_members.co_traitant.sole
+end
+
+def lots_named(names)
+  names.split(', ').map { |name| Lot.find_by!(name:) }
+end
+
+def transmit_co_traitant_part(lots)
+  application = create(:market_application, public_market: @market_application.public_market, siret: grouping_co_traitant.siret,
+    application_mode: :groupement, lots:, completed_at: Time.current)
+  grouping_co_traitant.update!(market_application: application, status: :completed)
+end
+
 Given('the co-traitant transmitted its part on lot {string} only') do |lot_name|
-  member = mandataire_grouping.grouping_members.co_traitant.sole
-  application = create(:market_application, public_market: @market_application.public_market, siret: member.siret,
-    application_mode: :groupement, lots: [Lot.find_by!(name: lot_name)])
-  member.update!(market_application: application, status: :completed)
+  transmit_co_traitant_part(lots_named(lot_name))
+end
+
+Given('the co-traitant transmitted its part on the lots {string}') do |lot_names|
+  transmit_co_traitant_part(lots_named(lot_names))
+end
+
+Given('the groupement only covered the lots {string} when the co-traitants were invited') do |lot_names|
+  travel_to(1.minute.ago) { @market_application.update!(lot_ids: lots_named(lot_names).map(&:id)) }
+end
+
+When('I remove the lot {string} from the groupement and confirm') do |lot_name|
+  visit lot_selection_mode_candidate_market_application_path(@market_application.identifier)
+  find("label[for='lot_mode_#{Lot.find_by!(name: lot_name).id}_none']").click
+  click_on 'Continuer'
+  within('#lot-change-confirmation-modal') do
+    click_button I18n.t('candidate.lot_selection_modes.confirmation_modal.confirm')
+  end
+end
+
+Then('the co-traitant should receive the email {string}') do |subject|
+  expect(ActionMailer::Base.deliveries.map { |mail| [mail.to, mail.subject] }).to include([[grouping_co_traitant.email], subject])
+end
+
+When('the co-traitant visits its grouping dashboard') do
+  authenticate_as_candidate_for(grouping_co_traitant.market_application)
+  visit grouping_dashboard_candidate_market_application_path(grouping_co_traitant.market_application.identifier)
+end
+
+When('the co-traitant visits its lot selection') do
+  authenticate_as_candidate_for(grouping_co_traitant.market_application)
+  visit lot_selection_candidate_market_application_path(grouping_co_traitant.market_application.identifier, edit: 1)
+end
+
+Then('the lot {string} should carry the new badge') do |lot_name|
+  within("label[for='lot_#{Lot.find_by!(name: lot_name).id}']") do
+    expect(page).to have_content(/#{I18n.t('candidate.lot_selection.new_lot_badge')}/i)
+  end
 end
 
 Then('I should see the lots change confirmation for a co-traitant left without lot') do
@@ -86,4 +134,10 @@ end
 Then('the co-traitant should still have lot {string}') do |lot_name|
   member = mandataire_grouping.grouping_members.co_traitant.sole
   expect(member.market_application.reload.lots.map(&:name)).to eq([lot_name])
+end
+
+Then('my declared lots should show the badge {string}') do |label|
+  within("#grouping_member_row_#{grouping_co_traitant.id}") do
+    expect(page).to have_css('.fr-badge', text: /#{Regexp.escape(label)}/i)
+  end
 end
