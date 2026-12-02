@@ -13,7 +13,7 @@ module Candidate
     end
 
     def update
-      result = Candidate::SetLotSelectionModes.call(
+      result = Candidate::ChangeLotSelectionModes.call(
         market_application: @market_application, lot_modes: lot_modes_param, confirmed: params[:confirmed].present?
       )
 

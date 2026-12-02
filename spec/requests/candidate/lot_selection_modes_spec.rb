@@ -126,6 +126,19 @@ RSpec.describe 'Candidate::LotSelectionModes', type: :request do
         expect(co_traitant_application.reload.lots).to be_empty
       end
 
+      it 'emails the co-traitant left without lot once the change is confirmed' do
+        expect do
+          patch lot_selection_mode_candidate_market_application_path(market_application.identifier),
+            params: { lot_modes:, confirmed: 1 }
+        end.to have_enqueued_mail(GroupingLotsChangeMailer, :changed).once
+      end
+
+      it 'emails nobody while the change waits for confirmation' do
+        expect do
+          patch lot_selection_mode_candidate_market_application_path(market_application.identifier), params: { lot_modes: }
+        end.not_to have_enqueued_mail(GroupingLotsChangeMailer, :changed)
+      end
+
       it 'goes back to the dashboard without alert when no co-traitant is concerned' do
         patch lot_selection_mode_candidate_market_application_path(market_application.identifier),
           params: { lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'none' } }

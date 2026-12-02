@@ -11,6 +11,7 @@ class GroupingLotsChange
     @previous_lot_ids = grouping.mandataire_market_application.lot_ids
     @groupement_lot_ids = groupement_lot_ids.map(&:to_i)
     @solo_lot_ids = solo_lot_ids.map(&:to_i)
+    @member_lot_ids = {}
     @impacts = co_traitants.index_with { |member| impact_for(member) }.compact
   end
 
@@ -42,6 +43,12 @@ class GroupingLotsChange
     MODAL_CASES.find { |impact| impacts.value?(impact) }
   end
 
+  def lots_concerning(member)
+    return added_lots unless REMOVAL_IMPACTS.include?(impacts[member])
+
+    lots_by_id.values_at(*(@member_lot_ids[member] & removed_lot_ids)).compact
+  end
+
   def members_to_complete
     return [] unless grouping.composition_confirmed?
 
@@ -56,7 +63,7 @@ class GroupingLotsChange
   private
 
   def impact_for(member)
-    previous_ids = member_lot_ids(member)
+    previous_ids = @member_lot_ids[member] = member_lot_ids(member)
     return :new_typology if solidaire_new_typology?
     return removal_impact(previous_ids, remaining_lot_ids(previous_ids)) if previous_ids.intersect?(removed_lot_ids)
 

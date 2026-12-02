@@ -73,6 +73,45 @@ fr:
       intro: "%{mandataire_name} vous a retiré du groupement pour le marché : %{market_name}. Aucune action n’est attendue de votre part, vous n’apparaîtrez pas dans la candidature du groupement."
       contact: "Vous pouvez contacter directement le mandataire pour plus d’informations."
 
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " et "
+      last_word_connector: " et "
+
+  grouping_lots_change_mailer:
+    lot_label: "%{number} – %{name}"
+    lots:
+      one: "le lot %{lots}"
+      other: "les lots %{lots}"
+    lots_removed:
+      subject: "Les lots de votre groupement ont été modifiés"
+      intro: "%{mandataire_name} a retiré %{lots} du groupement pour le marché : %{market_name}."
+      body: "Vous restez engagé sur vos lots restants. Aucune action n'est attendue de votre part."
+    typology_removed:
+      subject: "Les lots de votre groupement ont été modifiés"
+      intro: "%{mandataire_name} a retiré %{lots} du groupement pour le marché : %{market_name}."
+      body: "Vous restez engagé sur vos lots restants. Votre candidature est tronquée : les informations liées à ce lot n'en font plus partie. Elles sont cependant conservées jusqu’à la soumission de la candidature. Aucune action n'est attendue de votre part."
+    no_lot_left:
+      subject: "Action requise : choisissez un nouveau lot"
+      intro: "%{mandataire_name} a retiré %{lots} du groupement pour le marché : %{market_name}."
+      body: "Vous n'avez plus de lot dans cette candidature. Choisissez un autre lot, puis transmettez à nouveau votre candidature."
+      cta: "Choisir mes lots"
+    lot_added:
+      subject: "Un lot a été ajouté à votre groupement"
+      intro: "%{mandataire_name} a ajouté %{lots} au groupement pour le marché : %{market_name}."
+      body: "Vous pouvez y répondre si vous le souhaitez. Sans action de votre part, votre candidature ne change pas."
+      cta: "Voir les lots"
+    new_typology:
+      subject: "Action requise : complétez votre candidature"
+      intro: "%{mandataire_name} a ajouté %{lots}, de type %{typology}, au groupement pour le marché : %{market_name}."
+      body: "Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Des informations complémentaires vous sont demandées."
+      cta: "Compléter ma candidature"
+    solidaire_lot_added:
+      subject: "Un lot a été ajouté à votre groupement"
+      intro: "%{mandataire_name} a ajouté %{lots} au groupement pour le marché : %{market_name}."
+      body: "Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Ce lot fait désormais partie de votre candidature. Aucune action n'est attendue de votre part."
+
   source_types:
     authentic_source:
       label: Récupéré automatiquement
