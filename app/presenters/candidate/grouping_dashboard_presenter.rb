@@ -86,8 +86,10 @@ module Candidate
     end
 
     def lots_changed_on
-      changed_at = lots_notices.changed_at
-      I18n.l(changed_at.to_date) if viewing_as_co_traitant? && changed_at
+      return unless viewing_as_co_traitant?
+
+      changed_at = lots_notices.changed_at_for(current_member)
+      I18n.l(changed_at.to_date) if changed_at
     end
 
     def own_lots_alerts

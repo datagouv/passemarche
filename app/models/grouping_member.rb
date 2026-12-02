@@ -64,7 +64,7 @@ class GroupingMember < ApplicationRecord
   end
 
   def mark_in_progress!
-    status_in_progress! unless status_in_progress?
+    update!(status: :in_progress, status_before_to_complete: nil, type_codes_before_to_complete: []) unless status_in_progress?
   end
 
   def with_edit_lock
@@ -83,7 +83,7 @@ class GroupingMember < ApplicationRecord
   end
 
   def mark_completed!
-    status_completed! unless status_completed?
+    update!(status: :completed, status_before_to_complete: nil, type_codes_before_to_complete: [])
   end
 
   def started?
@@ -94,8 +94,24 @@ class GroupingMember < ApplicationRecord
     status_completed? || market_application&.completed? || false
   end
 
-  def mark_to_complete!
-    status_to_complete! unless status_to_complete?
+  def mark_to_complete!(reason:)
+    update!(status: :to_complete, to_complete_reason: reason, to_complete_at: Time.current,
+      status_before_to_complete: nil, type_codes_before_to_complete: [])
+  end
+
+  def record_lots_change!(removal:, lost_type_codes:)
+    changed_at = Time.current
+    update!(lots_changed_at: changed_at, lots_removed_at: removal ? changed_at : lots_removed_at,
+      lost_type_codes: self.lost_type_codes | lost_type_codes)
+  end
+
+  def follow_own_lots_change!(type_codes_before:, type_codes_after:)
+    if status_completed? && (type_codes_after - type_codes_before).any?
+      update!(status: :to_complete, to_complete_reason: :lot_added, to_complete_at: Time.current,
+        status_before_to_complete: status, type_codes_before_to_complete: type_codes_before)
+    elsif status_to_complete? && status_before_to_complete.present? && (type_codes_after - type_codes_before_to_complete).empty?
+      update!(status: status_before_to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
+    end
   end
 
   private

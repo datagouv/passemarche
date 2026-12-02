@@ -40,6 +40,24 @@ class GroupingLotsChange
     members.select(&:started?)
   end
 
+  def removal_for?(member)
+    REMOVAL_IMPACTS.include?(impacts[member])
+  end
+
+  def lost_type_codes_for(member)
+    return [] unless removal_for?(member)
+
+    previous_ids = @member_lot_ids[member]
+    remaining_ids = remaining_lot_ids(previous_ids)
+    return type_codes_for(previous_ids) if remaining_ids.empty?
+
+    type_codes_for(previous_ids) - type_codes_for(remaining_ids)
+  end
+
+  def reason_to_complete(member)
+    impacts[member] == :no_lot_left ? :lots_removed : :lot_added
+  end
+
   private
 
   def removed_lot_ids

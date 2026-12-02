@@ -31,6 +31,8 @@ module Candidate
     private
 
     def save_lot_selection
+      return Candidate::SaveCoTraitantLotSelection.call(market_application: @market_application, lot_ids: lot_ids_param) if @market_application.co_traitant_of_grouping?
+
       @market_application.with_grouping_edit_lock do
         @market_application.update_declared_lots!(lot_ids_param)
       end
