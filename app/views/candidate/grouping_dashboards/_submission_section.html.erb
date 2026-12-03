@@ -3,17 +3,24 @@
     <%= render StatusNoticeComponent.new(title: t('candidate.grouping_dashboard.submission_done_title'), color: :success) do %>
       <%= t('candidate.grouping_dashboard.submission_done_body') %>
     <% end %>
+    <% if presenter.reopenable? %>
+      <%= link_to t('candidate.grouping_reopening.dashboard_action'),
+            grouping_reopening_candidate_market_application_path(presenter.identifier),
+            class: "fr-btn fr-btn--secondary fr-icon-edit-line fr-btn--icon-left" %>
+    <% end %>
   <% elsif presenter.submittable? %>
-    <%= render StatusNoticeComponent.new(title: t('candidate.grouping_dashboard.submission_ready_title'), color: :success) do %>
-      <%= t('candidate.grouping_dashboard.submission_ready_body') %>
+    <% notice = presenter.submission_notice(:ready) %>
+    <%= render StatusNoticeComponent.new(title: t("candidate.grouping_dashboard.#{notice[:key]}_title"), color: notice[:color]) do %>
+      <%= t("candidate.grouping_dashboard.#{notice[:key]}_body", date: notice[:date]) %>
     <% end %>
     <%= button_to t('candidate.grouping_dashboard.submit_full'),
           grouping_submission_candidate_market_application_path(presenter.identifier),
           params: { submission_mode: 'full' },
           class: "fr-btn fr-btn--lg fr-icon-send-plane-line fr-btn--icon-right" %>
   <% else %>
-    <%= render StatusNoticeComponent.new(title: t('candidate.grouping_dashboard.submission_pending_title'), color: :warning) do %>
-      <%= t('candidate.grouping_dashboard.submission_pending_body') %>
+    <% notice = presenter.submission_notice(:pending) %>
+    <%= render StatusNoticeComponent.new(title: t("candidate.grouping_dashboard.#{notice[:key]}_title"), color: notice[:color]) do %>
+      <%= t("candidate.grouping_dashboard.#{notice[:key]}_body", date: notice[:date]) %>
     <% end %>
     <div class="grouping-submission-section__actions">
       <button type="button" class="fr-btn fr-btn--lg fr-icon-send-plane-line fr-btn--icon-right" disabled>

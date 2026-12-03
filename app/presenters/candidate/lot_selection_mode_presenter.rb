@@ -26,6 +26,13 @@ module Candidate
       mode_by_lot_id.fetch(lot.id) { default_mode_for }
     end
 
+    def submitted_grouping_notice
+      grouping = @groupement_application&.mandataire_grouping
+      return unless grouping&.reopened?
+
+      { date: I18n.l(grouping.last_submitted_at.to_date), deadline: I18n.l(public_market.deadline, format: '%d/%m/%Y à %H:%M') }
+    end
+
     def confirmation_pending?
       @pending_lots_change.present?
     end

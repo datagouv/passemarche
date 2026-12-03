@@ -4,6 +4,12 @@
   <h1 class="fr-h2 fr-mb-1w"><%= t('candidate.grouping_dashboard.title') %></h1>
   <p class="fr-text--sm fr-text--mention-grey fr-mb-4w"><%= t('candidate.grouping_dashboard.subtitle') %></p>
 
+  <% if @presenter.co_traitant_reopened_notice? %>
+    <%= render Grouping::AlertComponent.new(type: :info, title: t('candidate.grouping_dashboard.reopened_co_traitant_title')) do %>
+      <%= t('candidate.grouping_dashboard.reopened_co_traitant_body') %>
+    <% end %>
+  <% end %>
+
   <%= render 'market_info', presenter: @presenter %>
 
   <% if @presenter.mixed_scope? %>

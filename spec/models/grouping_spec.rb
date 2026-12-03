@@ -98,6 +98,42 @@ RSpec.describe Grouping, type: :model do
     end
   end
 
+  describe '#lots_changes_since' do
+    it 'starts from the last submission once the grouping was reopened' do
+      grouping = create(:grouping, public_market:, last_submitted_at: 1.hour.ago)
+      create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: 2.days.ago)
+
+      expect(grouping.lots_changes_since).to be_within(1.second).of(1.hour.ago)
+    end
+  end
+
+  describe '#submittable? once reopened' do
+    let(:grouping) { create(:grouping, public_market:, last_submitted_at: 1.day.ago) }
+    let!(:co_traitant) do
+      create(:grouping_member, :co_traitant, grouping:, status: :transmitted, invitation_token_created_at: 2.days.ago)
+    end
+
+    before { grouping.mandataire_grouping_member.update!(status: :transmitted) }
+
+    it 'is not submittable while nothing has been completed again' do
+      expect(grouping).not_to be_submittable
+    end
+
+    it 'is submittable once a member completed again and nobody is in progress or to complete' do
+      co_traitant.update!(status: :completed)
+
+      expect(grouping).to be_submittable
+    end
+
+    it 'is not submittable while a member is to complete' do
+      co_traitant.update!(status: :completed)
+      grouping.mandataire_grouping_member.update!(status: :to_complete)
+
+      expect(grouping).not_to be_submittable
+      expect(grouping).to be_partially_submittable
+    end
+  end
+
   describe '#submittable?' do
     it 'is false when not every member is completed' do
       grouping = create(:grouping, public_market:)
@@ -192,6 +228,83 @@ RSpec.describe Grouping, type: :model do
       grouping = create(:grouping, public_market:, submitted_at: Time.current)
 
       expect { grouping.submit!(mode: :full) }.to raise_error(Grouping::AlreadySubmittedError)
+    end
+
+    it 'marks the completed members as transmitted and leaves the others untouched' do
+      grouping = create(:grouping, public_market:)
+      grouping.mandataire_grouping_member.update!(status: :completed)
+      in_progress = create(:grouping_member, :co_traitant, grouping:, status: :in_progress, invitation_token_created_at: Time.current)
+
+      grouping.submit!(mode: :partial)
+
+      expect(grouping.mandataire_grouping_member.reload).to be_status_transmitted
+      expect(in_progress.reload).to be_status_in_progress
+    end
+  end
+
+  describe '#submit! after a reopening' do
+    it 'sends the new submission to the platform again' do
+      grouping = create(:grouping, public_market:, last_submitted_at: 1.day.ago, sync_status: :sync_completed)
+      grouping.mandataire_grouping_member.update!(status: :completed)
+
+      grouping.submit!(mode: :full)
+
+      expect(grouping.reload).to be_sync_pending
+    end
+  end
+
+  describe '#reopenable?' do
+    let(:grouping) { create(:grouping, public_market:, submitted_at: 1.day.ago, submission_mode: :full, sync_status: :sync_completed) }
+
+    it 'is true once the submission reached the platform, before the deadline' do
+      expect(grouping).to be_reopenable
+    end
+
+    it 'is true when the delivery to the platform failed' do
+      grouping.update!(sync_status: :sync_failed)
+
+      expect(grouping).to be_reopenable
+    end
+
+    it 'waits until the submission has been sent to the platform' do
+      grouping.update!(sync_status: :sync_processing)
+
+      expect(grouping).not_to be_reopenable
+    end
+  end
+
+  describe '#reopen!' do
+    let(:grouping) { create(:grouping, public_market:, submitted_at: Time.zone.local(2026, 4, 8, 10), submission_mode: :full) }
+
+    it 'keeps the date of the submission held by the buyer and unlocks the grouping' do
+      grouping.reopen!
+
+      expect(grouping.reload).to have_attributes(submitted_at: nil, submission_mode: nil,
+        last_submitted_at: Time.zone.local(2026, 4, 8, 10))
+      expect(grouping).to be_reopened
+      expect(grouping).not_to be_locked
+    end
+
+    it 'leaves the statuses of the members untouched' do
+      grouping.mandataire_grouping_member.update!(status: :transmitted)
+
+      grouping.reopen!
+
+      expect(grouping.mandataire_grouping_member.reload).to be_status_transmitted
+    end
+
+    it 'raises when the grouping is not submitted' do
+      grouping.update!(submitted_at: nil)
+
+      expect { grouping.reopen! }.to raise_error(Grouping::NotSubmittedError)
+    end
+
+    it 'is no longer reopened once submitted again' do
+      grouping.reopen!
+      grouping.mandataire_grouping_member.update!(status: :completed)
+      grouping.submit!(mode: :full)
+
+      expect(grouping).not_to be_reopened
     end
   end
 
