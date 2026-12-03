@@ -106,6 +106,12 @@ en:
       intro: "%{mandataire_name} has added %{lots} to the group for the tender: %{market_name}."
       body: "In a joint and several group, each member is committed to every lot. This lot is now part of your application. No action is required on your part."
 
+  grouping_reopening_mailer:
+    reopened:
+      subject: "Your application can be edited again"
+      intro: "%{mandataire_name} has reopened the group application for the tender: %{market_name}."
+      body: "You can edit yours until they submit it again. The application already submitted remains valid until then."
+
   source_types:
     authentic_source:
       label: Retrieved automatically
@@ -843,6 +849,8 @@ en:
       how_it_works_step_1: "Complete the application form"
       how_it_works_step_2: "Submit your application (you can submit even if not all information has been completed)"
     lot_selection_modes:
+      submitted_grouping_title: "The group application was submitted on %{date}"
+      submitted_grouping_body: "If you change the lots, you will have to submit it again before %{deadline}."
       title: "Select the lots for the application"
       subtitle_mixte: "Select the lots you will apply for alone or as a group."
       subtitle_groupement: "Select the lots the group will apply for."
@@ -869,6 +877,13 @@ en:
         cancel: "Cancel"
         confirm: "Confirm the change"
         body:
+          after_submission_removal:
+            - "If you confirm the removal, the applications of the co-contractors in progress will be updated to remove the related information. Their status does not change, but for these changes to reach the procurement platform, you will have to submit the group application again."
+            - "The co-contractors concerned will receive an email."
+          after_submission_conjoint_addition:
+            - "If you confirm the addition, the lot will be offered to the co-contractors of the group. Their status does not change, but for this change to reach the procurement platform, you will have to submit the group application again."
+          after_submission_solidaire_addition:
+            - "If you confirm the addition, the lot will be added to the applications of the co-contractors of the group. Their status does not change, but for this change to reach the procurement platform, you will have to submit the group application again."
           lots_removed:
             - "If you confirm the removal, the applications of the co-contractors in progress will be updated to remove the related information."
             - "The co-contractors concerned will receive an email."
@@ -887,7 +902,27 @@ en:
           switched_to_solo:
             - "You will answer alone on part of the lots."
             - "The co-contractors concerned by this change will receive an email."
+    grouping_reopening:
+      title: "Editing the group application"
+      subtitle: "The application submitted on %{date} remains valid as long as you do not submit a new one."
+      choice_title: "Which information do you want to edit?"
+      application_title: "The application information (equivalent to DC1 and DC2)"
+      application_description: "The lots, the members, the application forms"
+      application_notice: "Your co-contractors will be able to edit their application again."
+      application_action: "Edit"
+      dashboard_action: "Edit the application"
+      not_submitted: "The group application has not been submitted: it can already be edited."
+      market_closed: "The deadline has passed: the group application can no longer be edited."
+      sync_in_progress: "The submitted application is being sent to the procurement platform. Please try again in a few moments."
     grouping_dashboard:
+      reopened_ready_title: "Some changes have not been submitted to the buyer yet"
+      reopened_ready_body: "Submit the group application again before the deadline. The application submitted on %{date} remains valid until then."
+      reopened_pending_title: "Change in progress"
+      reopened_pending_body: "An application is being changed. The application submitted on %{date} remains valid as long as you do not submit a new one."
+      reopened_unchanged_title: "No change yet"
+      reopened_unchanged_body: "The application submitted on %{date} remains valid as long as you do not submit a new one."
+      reopened_co_traitant_title: "The lead contractor reopened the group application"
+      reopened_co_traitant_body: "You can edit your application until they submit it again. The application already submitted remains valid until then."
       title: "Group applications tracking & submission"
       subtitle: "You can track the co-contractors' progress and complete your application form."
       market_info_title: "Tender information"
@@ -924,7 +959,7 @@ en:
       status_reason:
         lots_removed: "Lots removed on %{date}."
         lot_added: "Lot added on %{date}."
-      status_submitted: "Submitted"
+      status_transmitted: "Submitted"
       declared_lots_not_provided: "Not provided"
       declared_lots_none: "No lot"
       declared_lots_modified: "lots changed"
@@ -977,6 +1012,8 @@ en:
         confirm: "Confirm submission"
         close: "Close"
       confirmation:
+        resubmitted_title: "The new application has been sent!"
+        replaces: "It replaces the one of %{date}."
         title: "The application has been submitted!"
         body: "We have automatically transmitted all the necessary information to your procurement platform. To finalize your submission, please return to your procurement platform."
         attestation_hint: "You can download your application certificate as proof of submission."

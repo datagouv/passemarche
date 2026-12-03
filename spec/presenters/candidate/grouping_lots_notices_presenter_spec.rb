@@ -211,6 +211,25 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
     end
   end
 
+  context 'once the grouping is submitted then reopened' do
+    before do
+      travel_to(18.hours.ago) { change_lots([works_lot.id]) }
+      travel_to(12.hours.ago) { grouping.update!(submitted_at: Time.current, submission_mode: :full) }
+      grouping.reload.reopen!
+    end
+
+    it 'no longer tags the changes made before the last submission' do
+      expect(notices.removed_lots_for(member)).to be_empty
+      expect(notices.lot_tag_for(member, other_works_lot)).to be_nil
+    end
+
+    it 'tags the changes made since the reopening' do
+      change_lots([works_lot.id, services_lot.id])
+
+      expect(notices.lot_tag_for(member, services_lot)).to eq(:added)
+    end
+  end
+
   context 'when several changes happen on different days' do
     before { member.update!(invitation_token_created_at: 36.hours.ago) }
 

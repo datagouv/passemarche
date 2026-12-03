@@ -14,8 +14,12 @@
     <h1 class="fr-h1 fr-mb-3w"><%= t('candidate.grouping_submissions.confirmation.sync_failed.title') %></h1>
     <p class="fr-text--lead"><%= t('candidate.grouping_submissions.confirmation.sync_failed.body_html').html_safe %></p>
   <% else %>
-    <h1 class="fr-h1 fr-mb-3w"><%= t('candidate.grouping_submissions.confirmation.title') %></h1>
+    <% previous_submission_at = @grouping.last_submitted_at %>
+    <h1 class="fr-h1 fr-mb-3w"><%= t(previous_submission_at ? 'candidate.grouping_submissions.confirmation.resubmitted_title' : 'candidate.grouping_submissions.confirmation.title') %></h1>
     <p class="fr-text--lead">
+      <% if previous_submission_at %>
+        <%= t('candidate.grouping_submissions.confirmation.replaces', date: l(previous_submission_at.to_date)) %>
+      <% end %>
       <%= t('candidate.grouping_submissions.confirmation.body') %>
       <% if @grouping.attestation.attached? %>
         <%= t('candidate.grouping_submissions.confirmation.attestation_hint') %>

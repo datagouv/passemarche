@@ -127,6 +127,21 @@ RSpec.describe Candidate::DashboardApplicationPresenter do
       end
     end
 
+    context 'when the grouping is reopened after its submission' do
+      before { grouping.update!(last_submitted_at: Time.zone.local(2026, 10, 21, 10)) }
+
+      it 'stays submitted, the previous submission being held by the buyer' do
+        expect(presenter.status).to eq(:submitted)
+        expect(presenter.dated_on_label).to eq('Déposée le 21 octobre 2026')
+      end
+
+      it 'stays submitted once the deadline has passed' do
+        public_market.update_column(:deadline, 1.day.ago)
+
+        expect(presenter.status).to eq(:submitted)
+      end
+    end
+
     context 'when the deadline has passed before the grouping submission' do
       before { public_market.update_column(:deadline, 1.day.ago) }
 

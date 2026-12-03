@@ -51,7 +51,7 @@ module Candidate
     end
 
     def new_typology_lot_ids_for(member)
-      return [] unless member.status_completed? || member.status_before_to_complete.present?
+      return [] unless member.done? || member.status_before_to_complete.present?
 
       application = member.market_application
       known_codes = member.type_codes_before_to_complete.presence || application.applicable_market_type_codes
@@ -87,7 +87,7 @@ module Candidate
     end
 
     def since_last_submission?(time)
-      since = @grouping.invitations_sent_at
+      since = @grouping.lots_changes_since
       time.present? && since.present? && !@grouping.submitted? && time >= since
     end
 
@@ -98,7 +98,7 @@ module Candidate
 
     def history_for(member)
       @histories ||= {}
-      @histories[member.id] ||= @grouping.lots_history(since: member.invitation_token_created_at)
+      @histories[member.id] ||= @grouping.lots_history(since: [member.invitation_token_created_at, @grouping.last_submitted_at].compact.max)
     end
 
     def lots_with_ids(lot_ids)

@@ -288,6 +288,13 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '#done?' do
+    it 'is true for a member who completed or transmitted its application' do
+      expect(%i[completed transmitted].map { |status| build(:grouping_member, grouping:, status:).done? }).to all(be true)
+      expect(build(:grouping_member, grouping:, status: :to_complete).done?).to be false
+    end
+  end
+
   describe '#mark_to_complete!' do
     it 'moves a completed member to to_complete' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
