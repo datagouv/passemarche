@@ -53,6 +53,18 @@
           </div>
         <% end %>
 
+        <% if @presenter.left_without_lot? %>
+          <%= render Grouping::AlertComponent.new(type: :warning) do %>
+            <%= t('candidate.grouping_dashboard.lots_alerts.no_lot_left.body') %>
+          <% end %>
+        <% end %>
+
+        <div data-lot-selection-target="newTypologyAlert" hidden>
+          <%= render Grouping::AlertComponent.new(type: :info) do %>
+            <%= t('candidate.lot_selection.new_typology_alert') %>
+          <% end %>
+        </div>
+
         <%= form_with url: lot_selection_candidate_market_application_path(@market_application.identifier),
                       method: :patch,
                       local: true,
@@ -123,10 +135,14 @@
                             lot_selection_target: "checkbox",
                             action: "change->lot-selection#toggle",
                             lot_name: t('candidate.lot_selection.lot_number', number: lot.position),
-                            lot_type: @presenter.lot_type_label(lot)
+                            lot_type: @presenter.lot_type_label(lot),
+                            new_typology: @presenter.new_typology_lot?(lot)
                           } %>
                     <label class="fr-label" for="lot_<%= lot.id %>">
                       <%= lot.name %>
+                      <% if @presenter.new_lot?(lot) %>
+                        <span class="fr-badge fr-badge--sm fr-badge--new fr-ml-1w"><%= t('candidate.lot_selection.new_lot_badge') %></span>
+                      <% end %>
                       <span class="fr-hint-text">
                         <%= t('candidate.lot_selection.lot_number', number: lot.position) %>
                       </span>
@@ -209,6 +225,19 @@
 
       <%# Colonne droite : dossier de candidature %>
       <div class="fr-col-12 fr-col-md-7">
+        <% @presenter.dossier_lots_alerts.each do |alert| %>
+          <%= render Grouping::AlertComponent.new(type: @presenter.lots_alert_type(alert),
+                title: t("candidate.grouping_dashboard.lots_alerts.#{alert}.title")) do %>
+            <%= t("candidate.grouping_dashboard.lots_alerts.#{alert}.body", typology: @presenter.truncated_typologies) %>
+          <% end %>
+        <% end %>
+
+        <% if @presenter.retransmission_pending? %>
+          <%= render Grouping::AlertComponent.new(type: :info, title: t('candidate.lot_selection.retransmission_title')) do %>
+            <%= t('candidate.lot_selection.retransmission_body') %>
+          <% end %>
+        <% end %>
+
         <div class="fr-mb-3w fr-border-default--grey fr-px-3w fr-py-2w">
           <div class="fr-tags-group fr-tags-group--market-types fr-mb-2w">
             <% @presenter.selected_lot_types.each do |type| %>
@@ -227,9 +256,15 @@
           </p>
 
           <div style="display: flex; justify-content: flex-end;">
-            <%= link_to step_candidate_market_application_path(@market_application.identifier, :api_data_recovery_status),
-                  class: "fr-btn fr-icon-arrow-right-line fr-btn--icon-right" do %>
-              <%= t(@presenter.cta_translation_key) %>
+            <% if @presenter.retransmission_pending? %>
+              <%= link_to t('candidate.lot_selection.verify_and_transmit'),
+                    step_candidate_market_application_path(@market_application.identifier, :summary),
+                    class: "fr-btn fr-icon-arrow-right-line fr-btn--icon-right" %>
+            <% else %>
+              <%= link_to step_candidate_market_application_path(@market_application.identifier, :api_data_recovery_status),
+                    class: "fr-btn fr-icon-arrow-right-line fr-btn--icon-right" do %>
+                <%= t(@presenter.cta_translation_key) %>
+              <% end %>
             <% end %>
           </div>
         </div>

@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["checkbox", "checkboxGroup", "submitButton", "selectAllButton",
-                    "noLotsText", "selectedLotsTags", "selectedLotsCount", "limitError"]
+                    "noLotsText", "selectedLotsTags", "selectedLotsCount", "limitError", "newTypologyAlert"]
   static values = { limit: Number, storageKey: String }
 
   connect() {
@@ -79,6 +79,10 @@ export default class extends Controller {
 
     if (this.hasLimitErrorTarget) {
       this.limitErrorTarget.hidden = !limitReached
+    }
+
+    if (this.hasNewTypologyAlertTarget) {
+      this.newTypologyAlertTarget.hidden = !allChecked.some(cb => cb.dataset.newTypology === "true")
     }
 
     this._updateSelectAllButtons()

@@ -187,6 +187,28 @@ RSpec.describe Candidate::DashboardApplicationPresenter do
       end
     end
 
+    context 'when its part was sent but a lots change asks it to complete it' do
+      before do
+        market_application.update!(completed_at: Time.zone.local(2026, 10, 19, 10))
+        market_application.grouping_member.update!(status: :to_complete)
+      end
+
+      it 'asks the co-traitant to complete its application' do
+        expect(presenter.status_label).to eq('À compléter')
+      end
+
+      it 'can be edited' do
+        expect(presenter.actions).to eq(%i[edit])
+      end
+
+      it 'only offers to view the transmitted part once the market is closed' do
+        public_market.update_column(:deadline, 1.day.ago)
+
+        expect(presenter.status).to eq(:sent_to_mandataire)
+        expect(presenter.actions).to eq(%i[view])
+      end
+    end
+
     context 'when the grouping is submitted without its part' do
       before { grouping.update!(submitted_at: Time.zone.now, submission_mode: :partial) }
 
@@ -241,6 +263,19 @@ RSpec.describe Candidate::DashboardApplicationPresenter do
         market_application: co_traitant_application)
 
       expect(described_class.status_counts(market_applications)).to eq(in_progress: 1, completed: 3)
+    end
+
+    it 'counts a co-traitant part to complete after a lots change as in progress' do
+      mandataire_application = create(:market_application, public_market: create(:public_market, :completed),
+        siret: '41816609600069', application_mode: :groupement)
+      grouping = create(:grouping, public_market: mandataire_application.public_market,
+        mandataire_market_application: mandataire_application)
+      co_traitant_application = create(:market_application, public_market: mandataire_application.public_market,
+        user:, application_mode: :groupement, completed_at: Time.zone.now)
+      create(:grouping_member, :co_traitant, grouping:, siret: co_traitant_application.siret,
+        market_application: co_traitant_application, status: :to_complete)
+
+      expect(described_class.status_counts(market_applications)).to eq(in_progress: 2, completed: 2)
     end
 
     it 'counts an application whose deadline passed before its submission in neither count' do

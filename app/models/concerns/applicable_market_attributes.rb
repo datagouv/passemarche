@@ -43,6 +43,13 @@ module ApplicableMarketAttributes
     co_traitant_of_grouping? && !solidaire_co_traitant? && public_market.lots.exists?
   end
 
+  def kept_inapplicable_market_type_codes
+    applicable_ids = applicable_market_attribute_ids
+    kept_responses = market_attribute_responses.includes(market_attribute: :market_types)
+      .reject { |response| applicable_ids.include?(response.market_attribute_id) }
+    kept_responses.flat_map { |response| response.market_attribute.market_types.map(&:code) }.uniq - applicable_market_type_codes
+  end
+
   def update_declared_lots!(lot_ids)
     transaction do
       self.lot_ids = lot_ids
