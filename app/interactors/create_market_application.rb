@@ -7,7 +7,7 @@ class CreateMarketApplication < ApplicationInteractor
     current_application = find_application
 
     return create_new_application unless current_application
-    return handle_recandidature(current_application) if current_application.completed?
+    return handle_recandidature(current_application) if current_application.completed? && !current_application.part_of_grouping?
 
     context.market_application = current_application
   end

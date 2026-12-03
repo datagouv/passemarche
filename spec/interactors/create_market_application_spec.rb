@@ -120,6 +120,24 @@ RSpec.describe CreateMarketApplication, type: :interactor do
       end
     end
 
+    context 'when the completed application belongs to the mandataire of a submitted grouping' do
+      let(:public_market) { create(:public_market, :completed, editor:) }
+      let!(:mandataire_application) do
+        create(:market_application, :completed, public_market:, siret:, application_mode: :groupement)
+      end
+
+      subject { described_class.call(public_market:, siret:, application_mode: :groupement) }
+
+      before do
+        create(:grouping, public_market:, mandataire_market_application: mandataire_application, submitted_at: Time.current)
+      end
+
+      it 'returns the application without resetting it, the grouping being reopened instead' do
+        expect(subject.market_application).to eq(mandataire_application)
+        expect(mandataire_application.reload).to be_completed
+      end
+    end
+
     context 'when application_mode is not specified' do
       let(:public_market) { create(:public_market, :completed, editor:) }
 

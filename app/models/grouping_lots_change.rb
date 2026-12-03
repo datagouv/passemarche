@@ -34,11 +34,12 @@ class GroupingLotsChange
   def confirmation_required?
     return false unless grouping.composition_confirmed?
 
-    impacts.values.intersect?(REMOVAL_IMPACTS) || (grouping.legal_type_solidaire? && impacts.any?)
+    impacts.values.intersect?(REMOVAL_IMPACTS) || ((grouping.legal_type_solidaire? || grouping.reopened?) && impacts.any?)
   end
 
   def modal_case
     return :switched_to_solo if switched_to_solo?
+    return after_submission_modal_case if grouping.reopened?
 
     MODAL_CASES.find { |impact| impacts.value?(impact) }
   end
@@ -61,6 +62,13 @@ class GroupingLotsChange
   end
 
   private
+
+  def after_submission_modal_case
+    return :after_submission_removal if impacts.values.intersect?(REMOVAL_IMPACTS)
+    return :new_typology if impacts.value?(:new_typology)
+
+    grouping.legal_type_solidaire? ? :after_submission_solidaire_addition : :after_submission_conjoint_addition
+  end
 
   def impact_for(member)
     previous_ids = @member_lot_ids[member] = member_lot_ids(member)

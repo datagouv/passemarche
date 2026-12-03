@@ -6,6 +6,7 @@ class Grouping < ApplicationRecord
   has_paper_trail
 
   class AlreadySubmittedError < StandardError; end
+  class NotSubmittedError < StandardError; end
 
   belongs_to :public_market
 
@@ -20,7 +21,7 @@ class Grouping < ApplicationRecord
   enum :submission_mode, { full: 0, partial: 1 }, prefix: true, validate: { allow_nil: true }
 
   def all_members_completed?
-    grouping_members.where.not(status: :completed).none?
+    grouping_members.where.not(status: GroupingMember::DONE_STATUSES).none?
   end
 
   def any_member_started?
@@ -40,7 +41,7 @@ class Grouping < ApplicationRecord
   end
 
   def submittable?
-    !submitted? && composition_confirmed? && all_members_completed?
+    !submitted? && composition_confirmed? && all_members_completed? && grouping_members.status_completed.exists?
   end
 
   def partially_submittable?
@@ -51,7 +52,11 @@ class Grouping < ApplicationRecord
     grouping_members.co_traitant.minimum(:invitation_token_created_at)
   end
 
-  def lots_history(since: invitations_sent_at)
+  def lots_changes_since
+    [invitations_sent_at, last_submitted_at].compact.max
+  end
+
+  def lots_history(since: lots_changes_since)
     MarketApplicationLotsHistory.new(mandataire_market_application, since:)
   end
 
@@ -59,9 +64,26 @@ class Grouping < ApplicationRecord
     GroupingLotsChange.new(self, groupement_lot_ids:, solo_lot_ids:)
   end
 
+  def reopenable?
+    submitted? && public_market.open?
+  end
+
+  def reopened?
+    last_submitted_at.present? && !submitted?
+  end
+
   def submit!(mode:)
     raise AlreadySubmittedError if submitted?
 
-    update!(submitted_at: Time.zone.now, submission_mode: mode)
+    transaction do
+      update!(submitted_at: Time.zone.now, submission_mode: mode)
+      grouping_members.status_completed.find_each(&:mark_transmitted!)
+    end
+  end
+
+  def reopen!
+    raise NotSubmittedError unless submitted?
+
+    update!(last_submitted_at: submitted_at, submitted_at: nil, submission_mode: nil)
   end
 end

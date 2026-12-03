@@ -225,6 +225,37 @@ RSpec.describe GroupingLotsChange do
     end
   end
 
+  describe 'once the grouping was submitted and reopened' do
+    before { grouping.update!(last_submitted_at: 1.day.ago) }
+
+    it 'asks for a confirmation for a lot added to a conjoint grouping' do
+      mandataire_application.lots = [works_lot]
+      invited_co_traitant(lots: [works_lot])
+
+      change = change_to([works_lot, services_lot])
+
+      expect(change).to be_confirmation_required
+      expect(change.modal_case).to eq(:after_submission_conjoint_addition)
+    end
+
+    it 'uses the after submission text for a removal' do
+      invited_co_traitant(lots: [services_lot])
+
+      expect(change_to([works_lot, other_works_lot]).modal_case).to eq(:after_submission_removal)
+    end
+
+    context 'with a solidaire grouping' do
+      let(:legal_type) { :solidaire }
+
+      it 'uses the after submission text for a lot of a known typology' do
+        mandataire_application.lots = [works_lot]
+        invited_co_traitant
+
+        expect(change_to([works_lot, other_works_lot]).modal_case).to eq(:after_submission_solidaire_addition)
+      end
+    end
+  end
+
   describe '#modal_case' do
     it 'names a simple removal' do
       invited_co_traitant(lots: [works_lot, other_works_lot])

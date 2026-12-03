@@ -9,9 +9,10 @@ class GroupingMember < ApplicationRecord
   belongs_to :market_application, optional: true, dependent: :destroy
 
   enum :role, { mandataire: 0, co_traitant: 1 }
-  enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3, to_complete: 4 }, prefix: true
+  enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3, to_complete: 4, transmitted: 5 }, prefix: true
 
-  STARTED_STATUSES = %w[in_progress completed to_complete].freeze
+  STARTED_STATUSES = %w[in_progress completed to_complete transmitted].freeze
+  DONE_STATUSES = %w[completed transmitted].freeze
 
   scope :started, -> { where(status: STARTED_STATUSES) }
   scope :mandataire_for, ->(public_market:, siret:) { mandataire.where(public_market:, siret:) }
@@ -90,12 +91,20 @@ class GroupingMember < ApplicationRecord
     STARTED_STATUSES.include?(status)
   end
 
+  def done?
+    DONE_STATUSES.include?(status)
+  end
+
+  def mark_transmitted!
+    status_transmitted!
+  end
+
   def mark_to_complete!
     update!(status: :to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
   end
 
   def follow_own_lots_change!(type_codes_before:, type_codes_after:)
-    if status_completed? && (type_codes_after - type_codes_before).any?
+    if done? && (type_codes_after - type_codes_before).any?
       update!(status: :to_complete, status_before_to_complete: status, type_codes_before_to_complete: type_codes_before)
     elsif status_to_complete? && status_before_to_complete.present? && (type_codes_after - type_codes_before_to_complete).empty?
       update!(status: status_before_to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
@@ -120,7 +129,7 @@ class GroupingMember < ApplicationRecord
   end
 
   def abort_if_completed
-    return unless status_completed?
+    return unless done?
 
     errors.add(:base, I18n.t('candidate.validations.grouping_member_already_completed'))
     throw :abort
