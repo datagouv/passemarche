@@ -163,30 +163,177 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         expect(co_traitant_application.reload.lots).to contain_exactly(lot1)
       end
 
-      context 'when the co-traitant application is already completed' do
-        before { co_traitant_application.complete! }
+      context 'when the co-traitant has been invited and transmitted its part' do
+        let(:member) { co_traitant_application.grouping_member }
 
-        it 'fails instead of silently dropping the lot' do
+        before do
+          co_traitant_application.complete!
+          member.update!(status: :completed, invitation_token_created_at: Time.current)
+        end
+
+        it 'removes the lot and asks the co-traitant left without lot to complete its application' do
+          result = described_class.call(
+            market_application: groupement_application, confirmed: true,
+            lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
+          )
+
+          expect(result).to be_success
+          expect(co_traitant_application.reload.lots).to be_empty
+          expect(member.reload).to be_status_to_complete
+        end
+
+        it 'keeps the status of a co-traitant who keeps lots' do
+          co_traitant_application.lots << lot2
+
+          described_class.call(
+            market_application: groupement_application, confirmed: true,
+            lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
+          )
+
+          expect(co_traitant_application.reload.lots).to contain_exactly(lot2)
+          expect(member.reload).to be_status_completed
+        end
+
+        it 'keeps the status of a co-traitant who has not started yet' do
+          member.update!(status: :to_prepare)
+
+          described_class.call(
+            market_application: groupement_application, confirmed: true,
+            lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
+          )
+
+          expect(member.reload).to be_status_to_prepare
+        end
+
+        it 'asks for a confirmation without changing anything' do
           result = described_class.call(
             market_application: groupement_application,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
 
           expect(result).to be_failure
-          expect(result.errors[:base]).to be_present
+          expect(result.confirmation_required).to be true
+          expect(result.lots_change.modal_case).to eq(:no_lot_left)
           expect(co_traitant_application.reload.lots).to contain_exactly(lot1)
+          expect(member.reload).to be_status_completed
         end
 
-        it 'succeeds when the completed co-traitant is not affected by the removal' do
-          groupement_application.lots << (lot3 = create(:lot, public_market:))
+        it 'leaves the mandataire status untouched while the confirmation is pending' do
+          grouping.mandataire_grouping_member.update!(status: :completed)
+
+          described_class.call(
+            market_application: groupement_application,
+            lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
+          )
+
+          expect(grouping.mandataire_grouping_member.reload).to be_status_completed
+        end
+
+        it 'exposes the change for the confirmation and the emails' do
+          result = described_class.call(
+            market_application: groupement_application, confirmed: true,
+            lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
+          )
+
+          expect(result.lots_change.removed_lots).to contain_exactly(lot1)
+          expect(result.lots_change.impacts.transform_keys(&:id)).to eq(member.id => :no_lot_left)
+        end
+      end
+    end
+
+    context 'when a solidaire grouping receives a lot of a new typology' do
+      let(:public_market) { create(:public_market, :completed, :multi_type, editor:) }
+      let(:works_lot) { public_market.lots.find_by!(name: 'Gros œuvre') }
+      let(:services_lot) { public_market.lots.find_by!(name: 'Prestations SI') }
+      let!(:groupement_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+      let(:grouping) do
+        create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :solidaire)
+      end
+      let!(:completed_member) do
+        create(:grouping_member, :co_traitant, grouping:, status: :completed, invitation_token_created_at: Time.current)
+      end
+      let!(:invited_member) do
+        create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: Time.current)
+      end
+
+      before do
+        groupement_application.lots << works_lot
+        grouping.mandataire_grouping_member.update!(status: :completed)
+      end
+
+      it 'asks every started member to complete its application, the mandataire included' do
+        described_class.call(
+          market_application: groupement_application, confirmed: true,
+          lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'groupement' }
+        )
+
+        expect(completed_member.reload).to be_status_to_complete
+        expect(grouping.mandataire_grouping_member.reload).to be_status_to_complete
+        expect(invited_member.reload).to be_status_invited
+      end
+    end
+
+    context 'when the lots were sent by the platform' do
+      let!(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo) }
+      let!(:groupement_application) do
+        create(:market_application, public_market:, siret:, application_mode: :groupement, lots_locked: true)
+      end
+
+      before do
+        solo_application.lots << lot1
+        groupement_application.lots << lot2
+      end
+
+      it 'lets the mandataire switch a lot between solo and groupement' do
+        result = described_class.call(
+          market_application: groupement_application,
+          lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'solo' }
+        )
+
+        expect(result).to be_success
+        expect(groupement_application.reload.lots).to contain_exactly(lot1)
+      end
+
+      it 'refuses to remove a lot' do
+        groupement_application.lots << (lot3 = create(:lot, public_market:))
+
+        result = described_class.call(
+          market_application: groupement_application,
+          lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'groupement', lot3.id.to_s => 'none' }
+        )
+
+        expect(result).to be_failure
+        expect(result.errors[:base]).to eq([I18n.t('candidate.validations.platform_lots_locked')])
+      end
+
+      it 'refuses to add a lot' do
+        lot3 = create(:lot, public_market:)
+
+        result = described_class.call(
+          market_application: groupement_application,
+          lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'groupement', lot3.id.to_s => 'groupement' }
+        )
+
+        expect(result).to be_failure
+        expect(groupement_application.reload.lots).to contain_exactly(lot2)
+      end
+
+      context 'when the platform lock was kept on the solo application, as in mixte' do
+        before do
+          groupement_application.update!(lots_locked: false)
+          solo_application.update!(lots_locked: true)
+        end
+
+        it 'refuses to add a lot in solo' do
+          lot3 = create(:lot, public_market:)
 
           result = described_class.call(
             market_application: groupement_application,
-            lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'groupement', lot3.id.to_s => 'none' }
+            lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'groupement', lot3.id.to_s => 'solo' }
           )
 
-          expect(result).to be_success
-          expect(co_traitant_application.reload.lots).to contain_exactly(lot1)
+          expect(result.errors[:base]).to eq([I18n.t('candidate.validations.platform_lots_locked')])
+          expect(solo_application.reload.lots).to contain_exactly(lot1)
         end
       end
     end
@@ -280,15 +427,38 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         end
       end
 
-      it 'destroys the responses to the pieces of that type for the mandataire and the solidaire co-traitants' do
+      it 'keeps the responses to the pieces of that type until the grouping is submitted' do
         result = described_class.call(
           market_application: groupement_application,
           lot_modes: { works_lot.id.to_s => 'none', services_lot.id.to_s => 'groupement' }
         )
 
         expect(result).to be_success
-        expect(groupement_application.market_attribute_responses.reload).to be_empty
-        expect(co_traitant_application.market_attribute_responses.reload).to be_empty
+        expect(groupement_application.market_attribute_responses.reload.map(&:market_attribute)).to contain_exactly(works_attribute)
+        expect(co_traitant_application.market_attribute_responses.reload.map(&:market_attribute)).to contain_exactly(works_attribute)
+      end
+
+      it 'hides the responses to the pieces of that type while they are kept' do
+        described_class.call(
+          market_application: groupement_application,
+          lot_modes: { works_lot.id.to_s => 'none', services_lot.id.to_s => 'groupement' }
+        )
+
+        expect(co_traitant_application.reload.applicable_market_attribute_responses).to be_empty
+      end
+
+      it 'brings the responses back when the lot is put back before the submission' do
+        described_class.call(
+          market_application: groupement_application,
+          lot_modes: { works_lot.id.to_s => 'none', services_lot.id.to_s => 'groupement' }
+        )
+        described_class.call(
+          market_application: groupement_application,
+          lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'groupement' }
+        )
+
+        expect(co_traitant_application.reload.applicable_market_attribute_responses.map(&:market_attribute))
+          .to contain_exactly(works_attribute)
       end
 
       it 'keeps the responses when the lot type stays in the groupement' do

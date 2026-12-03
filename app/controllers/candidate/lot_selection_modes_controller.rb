@@ -13,11 +13,16 @@ module Candidate
     end
 
     def update
-      result = Candidate::SetLotSelectionModes.call(market_application: @market_application, lot_modes: lot_modes_param)
+      result = Candidate::ChangeLotSelectionModes.call(
+        market_application: @market_application, lot_modes: lot_modes_param, confirmed: params[:confirmed].present?
+      )
 
-      return handle_success if result.success?
+      return handle_success(result) if result.success?
 
-      @presenter = Candidate::LotSelectionModePresenter.new(@market_application)
+      pending_lots_change = result.lots_change if result.confirmation_required
+      @presenter = Candidate::LotSelectionModePresenter.new(
+        @market_application, submitted_lot_modes: lot_modes_param, pending_lots_change:
+      )
       @errors = result.errors
       render :show, status: :unprocessable_content
     end
@@ -34,8 +39,12 @@ module Candidate
       redirect_to grouping_legal_type_candidate_market_application_path(@market_application.identifier)
     end
 
-    def handle_success
-      redirect_to grouping_legal_type_candidate_market_application_path(@market_application.identifier)
+    def handle_success(result)
+      grouping_application = @market_application.confirmed_mandataire_grouping_application
+      return redirect_to grouping_legal_type_candidate_market_application_path(@market_application.identifier) unless grouping_application
+
+      flash[:notice] = t('candidate.lot_selection_modes.lots_change_saved') if result.lots_change&.impacts.present?
+      redirect_to grouping_dashboard_candidate_market_application_path(grouping_application.identifier)
     end
   end
 end

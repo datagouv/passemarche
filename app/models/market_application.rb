@@ -20,7 +20,7 @@ class MarketApplication < ApplicationRecord
   has_one_attached :documents_package
   has_many :market_attribute_responses, dependent: :destroy
   has_many :market_application_lots, dependent: :destroy
-  has_many :lots, through: :market_application_lots
+  has_many :lots, through: :market_application_lots, dependent: :destroy
 
   accepts_nested_attributes_for :market_attribute_responses, allow_destroy: true, reject_if: :all_blank
 
@@ -57,6 +57,10 @@ class MarketApplication < ApplicationRecord
 
   def co_traitant_of_grouping?
     !!grouping_member&.co_traitant?
+  end
+
+  def mandataire_of_grouping?
+    !!grouping_member&.mandataire?
   end
 
   def grouping_submitted?

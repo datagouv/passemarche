@@ -220,6 +220,64 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
       end
     end
 
+    context 'when the market_application belongs to the mandataire of a grouping' do
+      let(:other_lot) { create(:lot, public_market:, name: 'Lot 2') }
+      let(:market_application) do
+        create(:market_application, public_market:, siret: '73282932000074', application_mode: :groupement, lots: [lot])
+      end
+      let(:co_traitant_application) do
+        create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement, lots: [lot])
+      end
+
+      before do
+        allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+        grouping = create(:grouping, public_market:, mandataire_market_application: market_application)
+        create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application,
+          siret: co_traitant_application.siret, invitation_token_created_at: Time.current)
+      end
+
+      it 'keeps the lots, which are only distributed on the lot selection mode screen' do
+        patch lot_selection_candidate_market_application_path(market_application.identifier),
+          params: { market_application: { lot_ids: [other_lot.id] } }
+
+        expect(response).to redirect_to(lot_selection_candidate_market_application_path(market_application.identifier))
+        expect(market_application.reload.lots).to contain_exactly(lot)
+        expect(co_traitant_application.reload.lots).to contain_exactly(lot)
+      end
+
+      it 'points the lots edit button to the lot selection mode screen' do
+        get lot_selection_candidate_market_application_path(market_application.identifier)
+
+        expect(response.body).to include(lot_selection_mode_candidate_market_application_path(market_application.identifier))
+      end
+    end
+
+    context 'when the market_application is the solo part of a mandataire answering in mixte mode' do
+      let(:market_application) do
+        create(:market_application, public_market:, siret: '73282932000074', application_mode: :solo, lots: [lot])
+      end
+      let(:groupement_application) do
+        create(:market_application, public_market:, siret: '73282932000074', application_mode: :groupement, user:)
+      end
+      let(:other_lot) { create(:lot, public_market:, name: 'Lot 2') }
+
+      before do
+        allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+        market_application.update!(user:)
+        groupement_application.lots << other_lot
+        grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application)
+        create(:grouping_member, :co_traitant, grouping:, siret: '80245139601003', invitation_token_created_at: Time.current)
+      end
+
+      it 'refuses to take a lot already answered as a group' do
+        patch lot_selection_candidate_market_application_path(market_application.identifier),
+          params: { market_application: { lot_ids: [lot.id, other_lot.id] } }
+
+        expect(response).to redirect_to(lot_selection_candidate_market_application_path(market_application.identifier))
+        expect(market_application.reload.lots).to contain_exactly(lot)
+      end
+    end
+
     context 'when the market_application belongs to a co_traitant of a solidaire grouping' do
       let(:mandataire_application) { create(:market_application, public_market:, application_mode: :groupement) }
       let(:grouping) do

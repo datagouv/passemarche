@@ -9,8 +9,11 @@ class GroupingMember < ApplicationRecord
   belongs_to :market_application, optional: true, dependent: :destroy
 
   enum :role, { mandataire: 0, co_traitant: 1 }
-  enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3 }, prefix: true
+  enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3, to_complete: 4 }, prefix: true
 
+  STARTED_STATUSES = %w[in_progress completed to_complete].freeze
+
+  scope :started, -> { where(status: STARTED_STATUSES) }
   scope :mandataire_for, ->(public_market:, siret:) { mandataire.where(public_market:, siret:) }
 
   before_validation :set_public_market
@@ -81,6 +84,14 @@ class GroupingMember < ApplicationRecord
 
   def mark_completed!
     status_completed! unless status_completed?
+  end
+
+  def started?
+    STARTED_STATUSES.include?(status)
+  end
+
+  def mark_to_complete!
+    status_to_complete! unless status_to_complete?
   end
 
   private

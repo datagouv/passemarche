@@ -2,29 +2,42 @@
 
 module Candidate
   class SetLotSelectionModes < ApplicationInteractor
-    delegate :market_application, :lot_modes, to: :context
+    delegate :market_application, :lot_modes, :confirmed, to: :context
 
     def call
       assign_applications
+      validate_selection
 
-      return fail_groupement_application_not_found if groupement_application.blank?
-      return fail_invalid_lot_ids unless valid_lot_ids?
-      return fail_incomplete_selection unless selection_complete?
-
-      fail_grouping_locked unless groupement_application.with_grouping_edit_lock { update_locked_applications }
+      applied = groupement_application.with_grouping_edit_lock { update_locked_applications }
+      fail_confirmation_required if context.confirmation_required
+      fail_grouping_locked unless applied
     end
 
     private
 
     delegate :solo_application, :groupement_application, to: :context
 
+    def validate_selection
+      fail_groupement_application_not_found if groupement_application.blank?
+      fail_invalid_lot_ids unless valid_lot_ids?
+      fail_incomplete_selection unless selection_complete?
+      fail_platform_lots_locked unless platform_lots_kept?
+    end
+
     def update_locked_applications
       locked_co_traitant_applications = co_traitant_applications.each(&:lock!)
       groupement_application.lock!
-      fail_completed_co_traitant_application if completed_co_traitant_application_affected?(locked_co_traitant_applications)
+      members_to_complete = prepare_lots_change
 
       update_applications(locked_co_traitant_applications)
+      members_to_complete.each(&:mark_to_complete!)
       true
+    end
+
+    def prepare_lots_change
+      context.lots_change = build_lots_change
+      hold_for_confirmation if !confirmed && context.lots_change&.confirmation_required?
+      context.lots_change&.members_to_complete || []
     end
 
     def update_applications(co_traitant_applications)
@@ -34,7 +47,24 @@ module Candidate
       groupement_application.update!(lot_ids: groupement_lot_ids)
       remove_lots_from_co_traitants(co_traitant_applications, previous_groupement_lot_ids - groupement_lot_ids)
 
-      [solo_application, groupement_application, *co_traitant_applications].compact.each(&:purge_inapplicable_data!)
+      [solo_application, groupement_application].compact.reject(&:part_of_grouping?).each(&:purge_inapplicable_data!)
+    end
+
+    def build_lots_change
+      grouping&.reload&.lots_change(groupement_lot_ids:, solo_lot_ids:)
+    end
+
+    def hold_for_confirmation
+      context.confirmation_required = true
+      raise ActiveRecord::Rollback
+    end
+
+    def fail_confirmation_required
+      context.fail!(confirmation_required: true)
+    end
+
+    def grouping
+      @grouping ||= groupement_application.mandataire_grouping
     end
 
     def remove_lots_from_co_traitants(co_traitant_applications, removed_lot_ids)
@@ -47,17 +77,7 @@ module Candidate
       end
     end
 
-    def completed_co_traitant_application_affected?(co_traitant_applications)
-      removed_lot_ids = groupement_application.lot_ids - groupement_lot_ids
-      return false if removed_lot_ids.empty?
-
-      co_traitant_applications.any? do |co_traitant_application|
-        co_traitant_application.completed? && co_traitant_application.lot_ids.intersect?(removed_lot_ids)
-      end
-    end
-
     def co_traitant_applications
-      grouping = groupement_application.mandataire_grouping
       return [] if grouping.nil?
 
       grouping.grouping_members.co_traitant.includes(:market_application).filter_map(&:market_application)
@@ -82,6 +102,13 @@ module Candidate
       solo_lot_ids.any? && groupement_lot_ids.any?
     end
 
+    def platform_lots_kept?
+      return true unless [groupement_application, solo_application].compact.any?(&:lots_locked?)
+
+      current_lot_ids = groupement_application.lot_ids + (solo_application&.lot_ids || [])
+      (solo_lot_ids + groupement_lot_ids).sort == current_lot_ids.sort
+    end
+
     def valid_lot_ids?
       known_ids = market_application.public_market.lots.pluck(:id)
       lot_modes.keys.map(&:to_i).all? { |id| known_ids.include?(id) }
@@ -103,8 +130,8 @@ module Candidate
       context.fail!(errors: { base: [I18n.t('candidate.market_applications.grouping_locked_error')] })
     end
 
-    def fail_completed_co_traitant_application
-      context.fail!(errors: { base: [I18n.t('candidate.validations.completed_co_traitant_application')] })
+    def fail_platform_lots_locked
+      context.fail!(errors: { base: [I18n.t('candidate.validations.platform_lots_locked')] })
     end
   end
 end

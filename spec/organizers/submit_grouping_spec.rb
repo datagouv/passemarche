@@ -24,6 +24,12 @@ RSpec.describe SubmitGrouping, type: :organizer do
       expect { result }.to change { grouping.reload.submitted? }.from(false).to(true)
     end
 
+    it 'purges the data kept for the lot types no longer declared' do
+      expect(PurgeRemovedTypologyAnswers).to receive(:call!).and_call_original
+
+      result
+    end
+
     it 'queues the submission webhook' do
       expect { result }.to have_enqueued_job(GroupingSubmissionWebhookJob).with(grouping.id)
     end

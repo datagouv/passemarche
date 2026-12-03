@@ -1,0 +1,12 @@
+<%= t("grouping_lots_change_mailer.#{@variant}.subject") %>
+
+<%= t("grouping_lots_change_mailer.#{@variant}.intro", **@details) %>
+
+<%= t("grouping_lots_change_mailer.#{@variant}.body") %>
+<% if @url %>
+
+<%= t("grouping_lots_change_mailer.#{@variant}.cta") %> : <%= @url %>
+<% end %>
+
+<%= t('mailer.shared_footer.copyright') %>
+<%= t('mailer.shared_footer.contact') %>

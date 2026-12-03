@@ -24,7 +24,7 @@ class Grouping < ApplicationRecord
   end
 
   def any_member_started?
-    grouping_members.exists?(status: %i[in_progress completed])
+    grouping_members.started.exists?
   end
 
   def composition_confirmed?
@@ -45,6 +45,10 @@ class Grouping < ApplicationRecord
 
   def partially_submittable?
     !submitted? && composition_confirmed? && any_member_started? && !all_members_completed?
+  end
+
+  def lots_change(groupement_lot_ids:, solo_lot_ids: [])
+    GroupingLotsChange.new(self, groupement_lot_ids:, solo_lot_ids:)
   end
 
   def submit!(mode:)

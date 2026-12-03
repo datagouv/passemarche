@@ -279,6 +279,25 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '.started' do
+    it 'keeps the members who started their application, including those to complete' do
+      started = %i[in_progress completed to_complete].map { |status| create(:grouping_member, :co_traitant, grouping:, status:) }
+      create(:grouping_member, :co_traitant, grouping:, status: :to_prepare)
+
+      expect(grouping.grouping_members.started).to match_array(started)
+    end
+  end
+
+  describe '#mark_to_complete!' do
+    it 'moves a completed member to to_complete' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.mark_to_complete!
+
+      expect(member).to be_status_to_complete
+    end
+  end
+
   describe '#invitation_expired?' do
     it 'is false when the invitation is still pending and nothing has changed' do
       member = create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: Time.current)
