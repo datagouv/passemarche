@@ -279,7 +279,7 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
     before { grouping.update!(submitted_at: Time.current, submission_mode: :partial) }
 
     it 'labels every member as submitted' do
-      expect(presenter.member_status_label(member)).to eq(I18n.t('candidate.grouping_dashboard.status_submitted'))
+      expect(presenter.member_status_label(member)).to eq(I18n.t('candidate.grouping_dashboard.status_transmitted'))
     end
 
     it 'renders every member with the green success badge' do

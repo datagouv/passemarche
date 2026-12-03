@@ -16,7 +16,7 @@ module Candidate
     end
 
     def following_lots_change?
-      member.status_completed? || member.status_to_complete?
+      member.done? || member.status_to_complete?
     end
 
     def save_lots

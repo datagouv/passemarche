@@ -53,7 +53,7 @@ module Candidate
     end
 
     def new_typology_lot_ids_for(member)
-      return [] unless member.status_completed? || member.status_before_to_complete.present?
+      return [] unless member.done? || member.status_before_to_complete.present?
 
       application = member.market_application
       known_codes = member.type_codes_before_to_complete.presence || application.applicable_market_type_codes
@@ -93,7 +93,7 @@ module Candidate
     end
 
     def member_history(member)
-      MarketApplicationLotsHistory.new(member.market_application, since: @grouping.invitations_sent_at)
+      MarketApplicationLotsHistory.new(member.market_application, since: @grouping.lots_changes_since)
     end
 
     def lots_with_ids(lot_ids)

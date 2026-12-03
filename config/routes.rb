@@ -103,6 +103,8 @@ Rails.application.routes.draw do
         get 'suivi', to: 'grouping_dashboards#show', as: :grouping_dashboard
         post 'grouping_submission', to: 'grouping_submissions#create', as: :grouping_submission
         get 'grouping_submission', to: 'grouping_submissions#show'
+        get 'grouping_reopening', to: 'grouping_reopenings#show', as: :grouping_reopening
+        post 'grouping_reopening', to: 'grouping_reopenings#create'
         get 'company_identification', to: 'company_identifications#show', as: :company_identification
         patch 'company_identification', to: 'company_identifications#update'
         get 'lots', to: 'lot_selections#show', as: :lot_selection
