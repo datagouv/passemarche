@@ -68,7 +68,7 @@ group :test do
   gem 'selenium-webdriver'
   gem 'shoulda-matchers', '~> 8.0'
   gem 'simplecov', require: false
-  gem 'webmock', '~> 3.42'
+  gem 'webmock', '~> 4.1'
 end
 
 gem "combine_pdf", "~> 1.0"
