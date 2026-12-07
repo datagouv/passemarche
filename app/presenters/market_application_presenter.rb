@@ -5,11 +5,12 @@ class MarketApplicationPresenter
   include MarketPresenterConcern
   include LotLabelConcern
   include MultiTypeLotConcern
+  include MarketInformationLotsConcern
 
   delegate :name, :siret, to: :public_market, prefix: :market
-  delegate :attestation, :solidaire_co_traitant?, to: :@market_application
+  delegate :attestation, :solidaire_co_traitant?, :part_of_grouping?, :co_traitant_of_grouping?,
+    :lot_selection_editable?, :lots_locked?, :lots_changed_by_platform?, to: :@market_application
   delegate :attached?, to: :attestation, prefix: true
-  delegate :part_of_grouping?, :co_traitant_of_grouping?, to: :@market_application
 
   INITIAL_WIZARD_STEPS = %i[api_data_recovery_status market_information].freeze
   FINAL_WIZARD_STEP = :summary
@@ -110,10 +111,6 @@ class MarketApplicationPresenter
   def selected_lots
     @selected_lots ||= @market_application.declared_lots.includes(:market_type, :platform_market_type).sort_by(&:position)
   end
-
-  def public_market_lots = @public_market_lots ||= public_market.lots.ordered.to_a
-
-  def public_market_has_lots? = public_market_lots.any?
 
   def co_traitant? = @market_application.grouping_member&.co_traitant? || false
 
