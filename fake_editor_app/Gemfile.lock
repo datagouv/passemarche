@@ -86,7 +86,7 @@ GEM
       prism (>= 1.7)
       racc
     ruby-progressbar (1.13.0)
-    sequel (5.110.0)
+    sequel (5.111.0)
       bigdecimal
     sinatra (4.2.2)
       logger (>= 1.6.0)
