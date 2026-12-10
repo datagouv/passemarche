@@ -24,12 +24,6 @@ RSpec.describe SubmitGrouping, type: :organizer do
       expect { result }.to change { grouping.reload.submitted? }.from(false).to(true)
     end
 
-    it 'purges the data kept for the lot types no longer declared' do
-      expect(PurgeRemovedTypologyAnswers).to receive(:call!).and_call_original
-
-      result
-    end
-
     it 'queues the submission webhook' do
       expect { result }.to have_enqueued_job(GroupingSubmissionWebhookJob).with(grouping.id)
     end
@@ -38,6 +32,29 @@ RSpec.describe SubmitGrouping, type: :organizer do
       co_traitant = grouping.grouping_members.co_traitant.sole
 
       expect { result }.to have_enqueued_mail(GroupingSubmissionMailer, :submitted).with(co_traitant)
+    end
+
+    context 'when the mandataire kept answers for a lot type it no longer declares' do
+      let(:public_market) { create(:public_market, :completed, :multi_type, editor:) }
+      let(:mandataire_application) { grouping.mandataire_market_application }
+
+      before do
+        works_attribute = create(:market_attribute, public_markets: [public_market],
+          market_types: [MarketType.find_by!(code: 'works')])
+        mandataire_application.lots = [public_market.lots.find_by!(name: 'Prestations SI')]
+        MarketAttributeResponse.build_for_attribute(works_attribute, market_application: mandataire_application).save!
+      end
+
+      it 'purges them before queuing the submission webhook' do
+        responses_when_queued = nil
+        allow(GroupingSubmissionWebhookJob).to receive(:perform_later) do
+          responses_when_queued = mandataire_application.market_attribute_responses.reload.to_a
+        end
+
+        result
+
+        expect(responses_when_queued).to eq([])
+      end
     end
 
     context 'when the grouping is not submittable for the given mode' do
