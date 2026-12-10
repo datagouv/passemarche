@@ -92,8 +92,20 @@ RSpec.describe Candidate::LotSelectionModePresenter do
 
   describe 'confirmation of a pending lots change' do
     let(:market_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
-    let(:lots_change) { instance_double(GroupingLotsChange, modal_case: :no_lot_left) }
+    let(:grouping) do
+      create(:grouping, public_market:, legal_type: :conjoint, mandataire_market_application: market_application)
+    end
+    let(:lots_change) { grouping.lots_change(groupement_lot_ids: [lot1.id]) }
     let(:submitted_lot_modes) { { lot1.id.to_s => 'groupement', lot2.id.to_s => 'none' } }
+
+    before do
+      market_application.lots = [lot1, lot2]
+      co_traitant_application = create(:market_application, public_market:, siret: '80245139600027',
+        application_mode: :groupement)
+      co_traitant_application.lots = [lot2]
+      create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application,
+        siret: co_traitant_application.siret, invitation_token_created_at: Time.current)
+    end
 
     it 'has no pending confirmation by default' do
       expect(presenter.confirmation_pending?).to be false
