@@ -43,6 +43,10 @@ module ApplicableMarketAttributes
     co_traitant_of_grouping? && !solidaire_co_traitant? && public_market.lots.exists?
   end
 
+  def grouping_lots_missing?
+    lots_expected_from_grouping_member? && declared_lots.empty?
+  end
+
   def update_declared_lots!(lot_ids)
     transaction do
       self.lot_ids = lot_ids

@@ -34,7 +34,7 @@ module Candidate
     end
 
     def lots_missing?
-      market_application.lots_expected_from_grouping_member? && market_application.declared_lots.empty?
+      market_application.grouping_lots_missing?
     end
 
     def validate_retransmitted_application

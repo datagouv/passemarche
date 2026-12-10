@@ -108,14 +108,17 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
     end
 
     context 'when viewing as a co_traitant' do
-      it 'offers to choose lots on its own row when the mandataire removed its only lots' do
-        grouping.update!(legal_type: :conjoint)
-        current_application = create(:market_application, public_market:, application_mode: :groupement)
-        current_member = create(:grouping_member, :co_traitant, grouping:, market_application: current_application,
-          status: :to_complete)
-        co_traitant_presenter = described_class.new(current_application, grouping:, current_member:)
+      %i[to_complete in_progress].each do |status|
+        it "offers to choose lots on its own row when it is #{status} without any lot" do
+          grouping.update!(legal_type: :conjoint)
+          create(:lot, public_market:)
+          current_application = create(:market_application, public_market:, application_mode: :groupement)
+          current_member = create(:grouping_member, :co_traitant, grouping:, market_application: current_application,
+            status:)
+          co_traitant_presenter = described_class.new(current_application, grouping:, current_member:)
 
-        expect(co_traitant_presenter.member_actions(current_member)).to eq([:choose_lots])
+          expect(co_traitant_presenter.member_actions(current_member)).to eq([:choose_lots])
+        end
       end
 
       it 'offers prepare on its own row when to_prepare' do

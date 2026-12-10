@@ -126,13 +126,13 @@ module Candidate
     def own_actions
       status = current_member.status.to_sym
       return transmitted_once? ? [:consult] : [] if grouping.locked?
-      return [:choose_lots] if left_without_lot?(current_member)
+      return [:choose_lots] if left_without_lot?
 
       OWN_ACTIONS.fetch(status)
     end
 
-    def left_without_lot?(member)
-      member.co_traitant? && member.status_to_complete? && !grouping.legal_type_solidaire? && member.declared_lots.empty?
+    def left_without_lot?
+      current_member.started? && current_member.market_application&.grouping_lots_missing?
     end
 
     def transmitted_once?
