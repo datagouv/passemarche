@@ -99,7 +99,7 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
       end
 
       context 'when the co_traitant has no lot left' do
-        before { market_application.grouping_member.update!(status: :to_complete) }
+        before { market_application.grouping_member.update!(status: :to_complete, lots_removed_at: Time.current) }
 
         it 'explains that another lot must be chosen' do
           get lot_selection_candidate_market_application_path(market_application.identifier)

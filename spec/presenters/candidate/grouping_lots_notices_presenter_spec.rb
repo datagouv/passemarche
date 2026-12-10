@@ -75,6 +75,12 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
       expect(notices.alerts_for(member.reload)).to eq([:no_lot_left])
     end
 
+    it 'keeps alerting the co-traitant once it saved a step without choosing a lot' do
+      member.reload.status_in_progress!
+
+      expect(notices.alerts_for(member)).to eq([:no_lot_left])
+    end
+
     it 'keeps the reason of the removal once the co-traitant chose another lot' do
       co_traitant_application.update!(lot_ids: [other_works_lot.id])
 

@@ -109,12 +109,12 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
 
     context 'when viewing as a co_traitant' do
       %i[to_complete in_progress].each do |status|
-        it "offers to choose lots on its own row when it is #{status} without any lot" do
+        it "offers to choose lots on its own row when it is #{status} after losing its lots" do
           grouping.update!(legal_type: :conjoint)
           create(:lot, public_market:)
           current_application = create(:market_application, public_market:, application_mode: :groupement)
           current_member = create(:grouping_member, :co_traitant, grouping:, market_application: current_application,
-            status:)
+            status:, lots_removed_at: Time.current)
           co_traitant_presenter = described_class.new(current_application, grouping:, current_member:)
 
           expect(co_traitant_presenter.member_actions(current_member)).to eq([:choose_lots])

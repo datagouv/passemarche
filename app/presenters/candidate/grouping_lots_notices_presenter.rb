@@ -24,7 +24,7 @@ module Candidate
     end
 
     def left_without_lot?(member)
-      member.status_to_complete? && member.market_application&.grouping_lots_missing?
+      member.lots_removed_at.present? && member.market_application&.grouping_lots_missing?
     end
 
     def lots_modified?(member)
