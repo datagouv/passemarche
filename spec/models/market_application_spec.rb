@@ -795,6 +795,22 @@ RSpec.describe MarketApplication, type: :model do
 
       expect(application.lot_selection_editable?).to be false
     end
+
+    it 'returns false for the mandataire, whose lots are distributed on the lot selection mode screen' do
+      mandataire_application = create(:market_application, public_market:, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: mandataire_application)
+
+      expect(mandataire_application.reload.lot_selection_editable?).to be false
+    end
+
+    it 'returns false for the solo application of a mandataire answering in mixte mode' do
+      mandataire_application = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: mandataire_application)
+      solo_application = create(:market_application, public_market:, siret: '80245139601003', application_mode: :solo)
+
+      expect(solo_application.lot_selection_editable?).to be false
+      expect(solo_application.lot_selection_mode_application).to eq(mandataire_application)
+    end
   end
 
   describe '#applicable_market_type_codes' do
@@ -928,6 +944,17 @@ RSpec.describe MarketApplication, type: :model do
 
       expect(market_application.market_attribute_responses.map(&:market_attribute))
         .to contain_exactly(services_attribute, untyped_attribute)
+    end
+
+    it 'keeps the responses of a grouping member when the declared lots are updated' do
+      allow(SiretValidator).to receive(:valid?).and_return(true)
+      market_application.update!(application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: market_application)
+
+      market_application.reload.update_declared_lots!([public_market.lots.find_by!(name: 'Prestations SI').id])
+
+      expect(market_application.market_attribute_responses.map(&:market_attribute))
+        .to contain_exactly(works_attribute, services_attribute, untyped_attribute)
     end
 
     it 'keeps everything when every lot type is declared again' do

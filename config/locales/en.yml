@@ -73,6 +73,39 @@ en:
       intro: "%{mandataire_name} has removed you from the group for the tender: %{market_name}. No action is required on your part, you will not appear in the group's application."
       contact: "You can contact the lead contractor directly for more information."
 
+  grouping_lots_change_mailer:
+    lot_label: "%{number} – %{name}"
+    lots:
+      one: "lot %{lots}"
+      other: "lots %{lots}"
+    lots_removed:
+      subject: "The lots of your group have changed"
+      intro: "%{mandataire_name} has removed %{lots} from the group for the tender: %{market_name}."
+      body: "You remain committed to your remaining lots. No action is required on your part."
+    typology_removed:
+      subject: "The lots of your group have changed"
+      intro: "%{mandataire_name} has removed %{lots} from the group for the tender: %{market_name}."
+      body: "You remain committed to your remaining lots. Your application is truncated: the information related to this lot is no longer part of it. It is kept until the application is submitted. No action is required on your part."
+    no_lot_left:
+      subject: "Action required: choose a new lot"
+      intro: "%{mandataire_name} has removed %{lots} from the group for the tender: %{market_name}."
+      body: "You no longer have any lot in this application. Choose another lot, then submit your application again."
+      cta: "Choose my lots"
+    lot_added:
+      subject: "A lot has been added to your group"
+      intro: "%{mandataire_name} has added %{lots} to the group for the tender: %{market_name}."
+      body: "You can answer it if you wish. Without any action on your part, your application does not change."
+      cta: "See the lots"
+    new_typology:
+      subject: "Action required: complete your application"
+      intro: "%{mandataire_name} has added %{lots}, of type %{typology}, to the group for the tender: %{market_name}."
+      body: "In a joint and several group, each member is committed to every lot. Additional information is requested from you."
+      cta: "Complete my application"
+    solidaire_lot_added:
+      subject: "A lot has been added to your group"
+      intro: "%{mandataire_name} has added %{lots} to the group for the tender: %{market_name}."
+      body: "In a joint and several group, each member is committed to every lot. This lot is now part of your application. No action is required on your part."
+
   source_types:
     authentic_source:
       label: Retrieved automatically
@@ -821,14 +854,32 @@ en:
       banner_text: "You must select at least one \"Alone\" lot and one \"As a group\" lot to continue."
       back: "Previous"
       continue: "Continue"
-      removal_modal:
+      lots_change_saved: "The change to the group lots has been saved. The co-contractors concerned have been informed by email."
+      confirmation_modal:
+        opener: "Show the lots change confirmation"
+        title: "Confirm the change of lots?"
         close: "Close"
-        title_single: "Remove lot %{number} from the group?"
-        title_multiple: "Remove lots %{numbers} from the group?"
-        body: "If you confirm the removal, the co-contractors' applications in progress will be modified to remove the corresponding information."
-        body_warning: "Warning, the removal of the corresponding information is permanent. The removal is not possible if a co-contractor has already submitted their application for this lot."
-        confirm: "Confirm lot removal"
         cancel: "Cancel"
+        confirm: "Confirm the change"
+        body:
+          lots_removed:
+            - "If you confirm the removal, the applications of the co-contractors in progress will be updated to remove the related information."
+            - "The co-contractors concerned will receive an email."
+          typology_removed:
+            - "If you confirm the removal, the applications of the co-contractors in progress will be updated. Please note that the related information will be removed. It is kept for safety until the application is submitted."
+            - "The co-contractors will receive an email."
+          no_lot_left:
+            - "If you confirm the removal, the applications of the co-contractors in progress will be updated to remove the related information. Please note that some co-contractors will no longer have any lot and will have to complete their application again."
+            - "The co-contractors concerned will receive an email."
+          lot_added:
+            - "The lot will be added to the applications of the co-contractors. In a joint and several group, each member is committed to every lot. Their applications keep their status. No action is expected from them."
+            - "The co-contractors concerned will receive an email."
+          new_typology:
+            - "You are about to add a lot of a different type from the current lots. Some applications will have to be completed with additional information before the group application can be submitted."
+            - "The co-contractors will receive an email."
+          switched_to_solo:
+            - "You will answer alone on part of the lots."
+            - "The co-contractors concerned by this change will receive an email."
     grouping_dashboard:
       title: "Group applications tracking & submission"
       subtitle: "You can track the co-contractors' progress and complete your application form."
@@ -862,10 +913,13 @@ en:
       status_to_prepare: "To prepare"
       status_in_progress: "In progress"
       status_completed: "Completed"
+      status_to_complete: "To complete"
       status_submitted: "Submitted"
       declared_lots_not_provided: "Not provided"
       declared_lots_all: "All lots"
       action_edit: "Edit my application"
+      action_complete: "Complete my application"
+      action_choose_lots: "Choose my lots"
       action_consult: "View form"
       action_prepare: "Prepare my application"
       action_copy_link: "Copy link"
@@ -922,7 +976,7 @@ en:
       groupement_application_not_found: "No group application found"
       lot_ids_invalid: "One or more selected lots do not belong to this tender"
       lot_selection_mode_incomplete: "You must select at least one \"Alone\" lot and one \"As a group\" lot to continue."
-      completed_co_traitant_application: "A co-contractor has already submitted their application for a removed lot, this allocation can no longer be changed"
+      platform_lots_locked: "The lots were sent by the procurement platform: you can only choose to answer alone or as a group on each of them."
     request_magic_link:
       no_application_found: "No application found for this SIRET number"
       no_market_context: "Please access Passe Marché from your public procurement platform"
@@ -1100,6 +1154,7 @@ en:
       sync_retry_initiated: "Synchronization has been restarted."
       completion_error: "An error occurred while finalizing your application. Please try again."
       grouping_locked_error: "The grouping application has already been submitted or the deadline has passed: your part can no longer be edited or transmitted."
+      lots_missing_error: "Choose at least one lot before sending your application to the lead contractor."
       draft_saved: "Your draft has been saved."
       draft_failed: "Your draft could not be saved, please fix the errors below."
       insee_api_error: "Unable to retrieve your company's information: %{error}"

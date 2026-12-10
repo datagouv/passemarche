@@ -90,32 +90,48 @@ RSpec.describe Candidate::LotSelectionModePresenter do
     end
   end
 
-  describe '#confirm_lot_removal?' do
+  describe 'confirmation of a pending lots change' do
     let(:market_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+    let(:grouping) do
+      create(:grouping, public_market:, legal_type: :conjoint, mandataire_market_application: market_application)
+    end
+    let(:lots_change) { grouping.lots_change(groupement_lot_ids: [lot1.id]) }
+    let(:submitted_lot_modes) { { lot1.id.to_s => 'groupement', lot2.id.to_s => 'none' } }
 
-    context 'when the market_application is not mandataire of any grouping' do
-      it 'returns false' do
-        expect(presenter.confirm_lot_removal?).to be false
-      end
+    before do
+      market_application.lots = [lot1, lot2]
+      co_traitant_application = create(:market_application, public_market:, siret: '80245139600027',
+        application_mode: :groupement)
+      co_traitant_application.lots = [lot2]
+      create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application,
+        siret: co_traitant_application.siret, invitation_token_created_at: Time.current)
     end
 
-    context 'when mandataire of a grouping whose composition is not confirmed yet' do
-      before { create(:grouping, public_market:, mandataire_market_application: market_application) }
-
-      it 'returns false' do
-        expect(presenter.confirm_lot_removal?).to be false
-      end
+    it 'has no pending confirmation by default' do
+      expect(presenter.confirmation_pending?).to be false
     end
 
-    context 'when mandataire of a grouping whose composition is confirmed' do
-      let(:grouping) { create(:grouping, public_market:, mandataire_market_application: market_application) }
-
-      before do
-        create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: Time.current)
+    context 'when a change waits for confirmation' do
+      subject(:presenter) do
+        described_class.new(market_application, submitted_lot_modes:, pending_lots_change: lots_change)
       end
 
-      it 'returns true' do
-        expect(presenter.confirm_lot_removal?).to be true
+      it 'is pending' do
+        expect(presenter.confirmation_pending?).to be true
+      end
+
+      it 'explains the change with the paragraphs of its case' do
+        expect(presenter.confirmation_paragraphs).to eq(I18n.t('candidate.lot_selection_modes.confirmation_modal.body.no_lot_left'))
+        expect(presenter.confirmation_paragraphs.last).to eq('Les co-traitants concernés recevront un e-mail.')
+      end
+
+      it 'sends back the submitted selection along with the confirmation' do
+        expect(presenter.confirmation_params).to eq(lot_modes: submitted_lot_modes, confirmed: 1)
+      end
+
+      it 'shows the submitted selection instead of the saved one' do
+        expect(presenter.mode_for(lot1)).to eq('groupement')
+        expect(presenter.mode_for(lot2)).to eq('none')
       end
     end
   end

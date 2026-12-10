@@ -65,6 +65,13 @@ class PublicMarket < ApplicationRecord
     market_type_codes.any?('defense')
   end
 
+  def applicable_market_type_codes_for(lot_types)
+    return effective_market_type_codes if lot_types.empty? || lot_types.any?(&:nil?)
+
+    lot_codes = lot_types.map(&:code).uniq
+    defense_industry? ? lot_codes + ['defense'] : lot_codes
+  end
+
   def update_lot_types(lot_ids, market_type)
     errors.clear
     updated_lots = lots.where(id: lot_ids).includes(:market_type, :platform_market_type).to_a

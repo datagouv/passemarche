@@ -31,6 +31,15 @@ RSpec.describe 'Candidate::GroupingDashboards', type: :request do
         expect(response).to have_http_status(:ok)
       end
 
+      it 'offers to complete its application when a lots change asks for it' do
+        grouping.mandataire_grouping_member.update!(status: :to_complete)
+
+        get grouping_dashboard_candidate_market_application_path(mandataire_application.identifier)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('À compléter', 'Compléter ma candidature')
+      end
+
       it "links the mandataire's edit action to the lot selection when the market has lots" do
         create(:lot, public_market:)
         grouping.mandataire_grouping_member.update!(status: :in_progress)

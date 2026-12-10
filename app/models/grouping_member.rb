@@ -9,8 +9,11 @@ class GroupingMember < ApplicationRecord
   belongs_to :market_application, optional: true, dependent: :destroy
 
   enum :role, { mandataire: 0, co_traitant: 1 }
-  enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3 }, prefix: true
+  enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3, to_complete: 4 }, prefix: true
 
+  STARTED_STATUSES = %w[in_progress completed to_complete].freeze
+
+  scope :started, -> { where(status: STARTED_STATUSES) }
   scope :mandataire_for, ->(public_market:, siret:) { mandataire.where(public_market:, siret:) }
 
   before_validation :set_public_market
@@ -83,6 +86,18 @@ class GroupingMember < ApplicationRecord
     status_completed! unless status_completed?
   end
 
+  def started?
+    STARTED_STATUSES.include?(status)
+  end
+
+  def already_transmitted?
+    status_completed? || market_application&.completed? || false
+  end
+
+  def mark_to_complete!
+    status_to_complete! unless status_to_complete?
+  end
+
   private
 
   def set_public_market
@@ -101,7 +116,7 @@ class GroupingMember < ApplicationRecord
   end
 
   def abort_if_completed
-    return unless status_completed?
+    return unless already_transmitted?
 
     errors.add(:base, I18n.t('candidate.validations.grouping_member_already_completed'))
     throw :abort

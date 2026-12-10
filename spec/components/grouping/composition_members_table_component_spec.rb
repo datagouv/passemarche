@@ -41,6 +41,15 @@ RSpec.describe Grouping::CompositionMembersTableComponent, type: :component do
 
       expect(page).not_to have_button(class: 'fr-icon-delete-line')
     end
+
+    it 'renders no remove button for a co_traitant to complete who already transmitted' do
+      application = create(:market_application, :completed, public_market: grouping.public_market, siret: '80245139601003')
+      create(:grouping_member, :co_traitant, grouping:, market_application: application, status: :to_complete)
+
+      render_inline(described_class.new(grouping:, market_application:, editable: true))
+
+      expect(page).not_to have_button(class: 'fr-icon-delete-line')
+    end
   end
 
   context 'when not editable' do

@@ -73,6 +73,45 @@ fr:
       intro: "%{mandataire_name} vous a retiré du groupement pour le marché : %{market_name}. Aucune action n’est attendue de votre part, vous n’apparaîtrez pas dans la candidature du groupement."
       contact: "Vous pouvez contacter directement le mandataire pour plus d’informations."
 
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " et "
+      last_word_connector: " et "
+
+  grouping_lots_change_mailer:
+    lot_label: "%{number} – %{name}"
+    lots:
+      one: "le lot %{lots}"
+      other: "les lots %{lots}"
+    lots_removed:
+      subject: "Les lots de votre groupement ont été modifiés"
+      intro: "%{mandataire_name} a retiré %{lots} du groupement pour le marché : %{market_name}."
+      body: "Vous restez engagé sur vos lots restants. Aucune action n'est attendue de votre part."
+    typology_removed:
+      subject: "Les lots de votre groupement ont été modifiés"
+      intro: "%{mandataire_name} a retiré %{lots} du groupement pour le marché : %{market_name}."
+      body: "Vous restez engagé sur vos lots restants. Votre candidature est tronquée : les informations liées à ce lot n'en font plus partie. Elles sont cependant conservées jusqu’à la soumission de la candidature. Aucune action n'est attendue de votre part."
+    no_lot_left:
+      subject: "Action requise : choisissez un nouveau lot"
+      intro: "%{mandataire_name} a retiré %{lots} du groupement pour le marché : %{market_name}."
+      body: "Vous n'avez plus de lot dans cette candidature. Choisissez un autre lot, puis transmettez à nouveau votre candidature."
+      cta: "Choisir mes lots"
+    lot_added:
+      subject: "Un lot a été ajouté à votre groupement"
+      intro: "%{mandataire_name} a ajouté %{lots} au groupement pour le marché : %{market_name}."
+      body: "Vous pouvez y répondre si vous le souhaitez. Sans action de votre part, votre candidature ne change pas."
+      cta: "Voir les lots"
+    new_typology:
+      subject: "Action requise : complétez votre candidature"
+      intro: "%{mandataire_name} a ajouté %{lots}, de type %{typology}, au groupement pour le marché : %{market_name}."
+      body: "Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Des informations complémentaires vous sont demandées."
+      cta: "Compléter ma candidature"
+    solidaire_lot_added:
+      subject: "Un lot a été ajouté à votre groupement"
+      intro: "%{mandataire_name} a ajouté %{lots} au groupement pour le marché : %{market_name}."
+      body: "Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Ce lot fait désormais partie de votre candidature. Aucune action n'est attendue de votre part."
+
   source_types:
     authentic_source:
       label: Récupéré automatiquement
@@ -821,14 +860,32 @@ fr:
       banner_text: "Vous devez sélectionner au moins un lot \"Seul\" et un lot \"En groupement\" pour continuer."
       back: "Précédent"
       continue: "Continuer"
-      removal_modal:
+      lots_change_saved: "La modification des lots du groupement a été enregistrée. Les co-traitants concernés ont été informés par e-mail."
+      confirmation_modal:
+        opener: "Afficher la confirmation de la modification des lots"
+        title: "Confirmer la modification des lots ?"
         close: "Fermer"
-        title_single: "Retirer le lot %{number} du groupement ?"
-        title_multiple: "Retirer les lots %{numbers} du groupement ?"
-        body: "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes."
-        body_warning: "Attention, la suppression des informations correspondantes est définitive. Le retrait est impossible si un co-traitant a déjà soumis sa candidature sur ce lot."
-        confirm: "Confirmer le retrait du lot"
         cancel: "Annuler"
+        confirm: "Confirmer la modification"
+        body:
+          lots_removed:
+            - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes."
+            - "Les co-traitants concernés recevront un e-mail."
+          typology_removed:
+            - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées. Attention, les informations correspondantes seront retirées. Les informations retirées sont conservées par mesure de sécurité jusqu’à ce que la candidature soit transmise."
+            - "Les co-traitants recevront un e-mail."
+          no_lot_left:
+            - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes. Attention, certains co-traitants n’auront plus de lot attribué, il faudra compléter leur candidature à nouveau."
+            - "Les co-traitants concernés recevront un e-mail."
+          lot_added:
+            - "Le lot sera ajouté à la candidature des co-traitants. Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Leurs candidatures ne changent pas de statut. Aucune action n’est attendue de leur part."
+            - "Les co-traitants concernés recevront un e-mail."
+          new_typology:
+            - "Vous êtes sur le point d’ajouter un lot qui a une typologie différente des lots actuels. Des candidatures devront être complétées car des informations complémentaires sont nécessaires avant de pouvoir soumettre la candidature du groupement."
+            - "Les co-traitants recevront un e-mail."
+          switched_to_solo:
+            - "Vous répondrez seul sur une partie des lots."
+            - "Les co-traitants concernés par cette modification recevront un e-mail."
     grouping_dashboard:
       title: "Suivi & soumission des candidatures"
       subtitle: "Vous pouvez suivre l'avancement des co-traitants et compléter votre formulaire de candidature."
@@ -862,10 +919,13 @@ fr:
       status_to_prepare: "À préparer"
       status_in_progress: "En cours"
       status_completed: "Complété"
+      status_to_complete: "À compléter"
       status_submitted: "Transmise"
       declared_lots_not_provided: "Non renseigné"
       declared_lots_all: "Tous les lots"
       action_edit: "Modifier ma candidature"
+      action_complete: "Compléter ma candidature"
+      action_choose_lots: "Choisir mes lots"
       action_consult: "Consulter le formulaire"
       action_prepare: "Préparer ma candidature"
       action_copy_link: "Copier le lien"
@@ -922,7 +982,7 @@ fr:
       groupement_application_not_found: "Aucune candidature en groupement trouvée"
       lot_ids_invalid: "Un ou plusieurs lots sélectionnés n'appartiennent pas à ce marché"
       lot_selection_mode_incomplete: "Vous devez sélectionner au moins un lot \"Seul\" et un lot \"En groupement\" pour continuer."
-      completed_co_traitant_application: "Un co-traitant a déjà soumis sa candidature sur un lot retiré, il n'est plus possible de modifier cette répartition"
+      platform_lots_locked: "Les lots ont été transmis par la plateforme de marché : vous pouvez seulement choisir de répondre seul ou en groupement sur chacun d'eux."
     request_magic_link:
       no_application_found: "Aucune candidature trouvée pour ce numéro SIRET"
       no_market_context: "Veuillez accéder à Passe Marché depuis votre plateforme de marchés publics"
@@ -1100,6 +1160,7 @@ fr:
       sync_retry_initiated: "La synchronisation a été relancée."
       completion_error: "Une erreur s'est produite lors de la finalisation de votre candidature. Veuillez réessayer."
       grouping_locked_error: "La candidature du groupement a déjà été soumise ou la date limite est dépassée : votre partie ne peut plus être modifiée ni transmise."
+      lots_missing_error: "Choisissez au moins un lot avant de transmettre votre candidature au mandataire."
       draft_saved: "Votre brouillon a été sauvegardé."
       draft_failed: "Votre brouillon n’a pas pu être sauvegardé, veuillez corriger les erreurs ci-dessous."
       insee_api_error: "Impossible de récupérer les informations de votre entreprise : %{error}"

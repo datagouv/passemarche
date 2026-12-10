@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -458,12 +458,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_120000) do
     t.string "invitation_token_digest"
     t.bigint "item_id", null: false
     t.string "item_type", null: false
+    t.bigint "market_application_id"
     t.text "object"
     t.text "object_changes"
     t.string "whodunnit"
     t.index ["created_at"], name: "index_versions_on_created_at"
     t.index ["invitation_token_digest"], name: "index_versions_on_invitation_token_digest"
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
+    t.index ["market_application_id"], name: "index_versions_on_market_application_id"
     t.index ["whodunnit"], name: "index_versions_on_whodunnit"
   end
 

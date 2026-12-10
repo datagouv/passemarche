@@ -20,6 +20,6 @@ class Grouping::CompositionMembersTableComponent < ViewComponent::Base
   end
 
   def removable?(member)
-    member.co_traitant? && !member.status_completed?
+    member.co_traitant? && !member.already_transmitted?
   end
 end

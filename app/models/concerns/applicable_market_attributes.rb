@@ -17,10 +17,9 @@ module ApplicableMarketAttributes
 
   def applicable_market_type_codes
     lot_types = declared_lot_types
-    return public_market.effective_market_type_codes if lot_types.empty? || lot_types.any?(&:nil?)
+    return public_market.defense_industry? ? ['defense'] : [] if lot_types.empty? && lots_expected_from_grouping_member?
 
-    lot_codes = lot_types.map(&:code).uniq
-    public_market.defense_industry? ? lot_codes + ['defense'] : lot_codes
+    public_market.applicable_market_type_codes_for(lot_types)
   end
 
   def applicable_market_attributes
@@ -40,10 +39,18 @@ module ApplicableMarketAttributes
     market_attribute_responses.select { |response| applicable_ids.include?(response.market_attribute_id) }
   end
 
+  def lots_expected_from_grouping_member?
+    co_traitant_of_grouping? && !solidaire_co_traitant? && public_market.lots.exists?
+  end
+
+  def grouping_lots_missing?
+    lots_expected_from_grouping_member? && declared_lots.empty?
+  end
+
   def update_declared_lots!(lot_ids)
     transaction do
       self.lot_ids = lot_ids
-      purge_inapplicable_data!
+      purge_inapplicable_data! unless part_of_grouping?
     end
   end
 
