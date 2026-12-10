@@ -235,7 +235,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
 
-          expect(result.lots_change.removed_lots).to contain_exactly(lot1)
+          expect(result.lots_change.lots_concerning(member)).to contain_exactly(lot1)
           expect(result.lots_change.impacts.transform_keys(&:id)).to eq(member.id => :no_lot_left)
         end
       end

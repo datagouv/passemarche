@@ -27,13 +27,25 @@ RSpec.describe GroupingLotsChange do
     grouping.lots_change(groupement_lot_ids: lots.map(&:id), solo_lot_ids: solo_lots.map(&:id))
   end
 
-  describe 'removed and added lots' do
-    it 'compares the new groupement lots with the current lots of the mandataire' do
-      change = grouping.lots_change(groupement_lot_ids: [works_lot.id, other_works_lot.id, create(:lot, public_market:).id])
+  describe '#lots_concerning' do
+    it 'names the removed lots that the co-traitant had taken' do
+      member = invited_co_traitant(lots: [works_lot, services_lot])
 
-      expect(change.removed_lots).to contain_exactly(services_lot)
-      expect(change.added_lots.map(&:public_market)).to eq([public_market])
-      expect(change.added_lots.size).to eq(1)
+      expect(change_to([works_lot, other_works_lot]).lots_concerning(member)).to contain_exactly(services_lot)
+    end
+
+    it 'names the added lots to a co-traitant who loses none' do
+      mandataire_application.lots = [works_lot]
+      member = invited_co_traitant(lots: [works_lot])
+
+      expect(change_to([works_lot, services_lot]).lots_concerning(member)).to contain_exactly(services_lot)
+    end
+
+    it 'names only the removed lot to a co-traitant left without lot while another lot is added' do
+      mandataire_application.lots = [works_lot, services_lot]
+      member = invited_co_traitant(lots: [services_lot])
+
+      expect(change_to([works_lot, other_works_lot]).lots_concerning(member)).to contain_exactly(services_lot)
     end
   end
 
@@ -94,7 +106,7 @@ RSpec.describe GroupingLotsChange do
       change = change_to([works_lot, other_works_lot])
 
       expect(change.impacts).to eq(member => :lot_added)
-      expect(change).not_to be_solidaire_new_typology
+      expect(change.members_to_complete).to be_empty
     end
 
     it 'reports a new typology when the added lot brings one' do
@@ -104,7 +116,7 @@ RSpec.describe GroupingLotsChange do
       change = change_to([works_lot, services_lot])
 
       expect(change.impacts).to eq(member => :new_typology)
-      expect(change).to be_solidaire_new_typology
+      expect(change.members_to_complete).to include(member)
     end
 
     it 'reports a simple removal when the only lot is replaced by another lot of the same typology' do
@@ -125,7 +137,7 @@ RSpec.describe GroupingLotsChange do
 
       expect(change.impacts).to eq(member => :new_typology)
       expect(change.modal_case).to eq(:new_typology)
-      expect(change).to be_solidaire_new_typology
+      expect(change.members_to_complete).to include(member)
     end
 
     it 'applies a removal to every co-traitant, who all follow the lots of the grouping' do

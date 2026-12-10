@@ -15,22 +15,6 @@ class GroupingLotsChange
     @impacts = co_traitants.index_with { |member| impact_for(member) }.compact
   end
 
-  def removed_lot_ids
-    @previous_lot_ids - @groupement_lot_ids
-  end
-
-  def added_lot_ids
-    @groupement_lot_ids - @previous_lot_ids
-  end
-
-  def removed_lots
-    lots_by_id.values_at(*removed_lot_ids).compact
-  end
-
-  def added_lots
-    lots_by_id.values_at(*added_lot_ids).compact
-  end
-
   def confirmation_required?
     return false unless grouping.composition_confirmed?
 
@@ -56,11 +40,23 @@ class GroupingLotsChange
     members.select(&:started?)
   end
 
+  private
+
+  def removed_lot_ids
+    @previous_lot_ids - @groupement_lot_ids
+  end
+
+  def added_lot_ids
+    @groupement_lot_ids - @previous_lot_ids
+  end
+
+  def added_lots
+    lots_by_id.values_at(*added_lot_ids).compact
+  end
+
   def solidaire_new_typology?
     grouping.legal_type_solidaire? && new_codes?(@previous_lot_ids, @groupement_lot_ids)
   end
-
-  private
 
   def impact_for(member)
     previous_ids = @member_lot_ids[member] = member_lot_ids(member)
