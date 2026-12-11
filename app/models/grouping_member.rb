@@ -112,12 +112,29 @@ class GroupingMember < ApplicationRecord
     if status_completed? && (type_codes_after - type_codes_before).any?
       update!(status: :to_complete, to_complete_reason: :lot_added, to_complete_at: Time.current,
         status_before_to_complete: status, type_codes_before_to_complete: type_codes_before)
-    elsif status_to_complete? && status_before_to_complete.present? && (type_codes_after - type_codes_before_to_complete).empty?
-      update!(status: status_before_to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
+    else
+      restore_status_if_back_to(type_codes_after)
     end
   end
 
+  def restore_status_if_back_to_known_typologies!
+    return unless holding_for_new_typology?
+
+    restore_status_if_back_to(market_application.reload.applicable_market_type_codes)
+  end
+
   private
+
+  def holding_for_new_typology?
+    status_to_complete? && status_before_to_complete.present?
+  end
+
+  def restore_status_if_back_to(type_codes)
+    return unless holding_for_new_typology?
+    return if (type_codes - type_codes_before_to_complete).any?
+
+    update!(status: status_before_to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
+  end
 
   def set_public_market
     self.public_market_id = grouping.public_market_id if grouping
