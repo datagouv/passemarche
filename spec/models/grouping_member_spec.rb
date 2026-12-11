@@ -297,6 +297,13 @@ RSpec.describe GroupingMember, type: :model do
       expect(member.reload).to have_attributes(status: 'to_complete', to_complete_reason: 'lots_removed')
       expect(member.to_complete_at).to be_within(1.minute).of(Time.current)
     end
+
+    it 'refuses a reason it cannot explain' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      expect { member.mark_to_complete!(reason: :unknown) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(member.reload).to be_status_completed
+    end
   end
 
   describe '#record_lots_change!' do

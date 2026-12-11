@@ -10,6 +10,8 @@ class GroupingMember < ApplicationRecord
 
   enum :role, { mandataire: 0, co_traitant: 1 }
   enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3, to_complete: 4 }, prefix: true
+  enum :to_complete_reason, { lots_removed: 'lots_removed', lot_added: 'lot_added' }, prefix: true,
+    validate: { allow_nil: true }
 
   STARTED_STATUSES = %w[in_progress completed to_complete].freeze
 
@@ -28,6 +30,7 @@ class GroupingMember < ApplicationRecord
   validates :email, presence: true, email: true, if: :co_traitant?
   validates :grouping_id, uniqueness: { scope: :role }, if: :mandataire?
   validates :market_application, presence: true, if: :mandataire?
+  validates :status_before_to_complete, inclusion: { in: statuses.keys }, allow_nil: true
   validate :siret_not_mandataire, if: :co_traitant?
 
   def self.digest_invitation_token(invitation_token)
