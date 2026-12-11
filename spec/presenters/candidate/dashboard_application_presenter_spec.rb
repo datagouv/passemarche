@@ -236,6 +236,49 @@ RSpec.describe Candidate::DashboardApplicationPresenter do
       end
     end
 
+    context 'when the grouping is reopened after a submission without its part' do
+      before do
+        grouping.update!(last_submitted_at: Time.zone.local(2026, 10, 21, 10))
+        market_application.grouping_member.update!(status: :in_progress)
+      end
+
+      it 'gives the co-traitant its application back to edit' do
+        expect(presenter.status).to eq(:in_progress)
+        expect(presenter.actions).to eq(%i[edit])
+      end
+    end
+
+    context 'when the grouping is reopened after a submission that included its part' do
+      before do
+        grouping.update!(last_submitted_at: Time.zone.local(2026, 10, 21, 10))
+        market_application.update!(completed_at: Time.zone.local(2026, 10, 19, 10))
+        market_application.grouping_member.update!(status: :transmitted)
+      end
+
+      it 'stays submitted, the previous submission being held by the buyer' do
+        expect(presenter.status).to eq(:submitted)
+      end
+    end
+
+    context 'when a lots change asks the co-traitant to complete its part' do
+      before do
+        market_application.update!(completed_at: Time.zone.local(2026, 10, 19, 10))
+        market_application.grouping_member.update!(status: :to_complete)
+      end
+
+      it 'asks it to complete its application while the grouping is reopened' do
+        grouping.update!(last_submitted_at: Time.zone.local(2026, 10, 21, 10))
+
+        expect(presenter.status).to eq(:to_complete)
+      end
+
+      it 'shows the submission once the grouping is submitted again' do
+        grouping.update!(submitted_at: Time.zone.local(2026, 10, 22, 10), submission_mode: :partial)
+
+        expect(presenter.status).to eq(:submitted)
+      end
+    end
+
     context 'when the deadline has passed before the grouping submission' do
       before { public_market.update_column(:deadline, 1.day.ago) }
 
