@@ -176,7 +176,7 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
     end
 
     it 'explains the status of a co-traitant who took a lot of a new typology by the added lot' do
-      member.reload.follow_own_lots_change!(type_codes_before: ['works'], type_codes_after: %w[works services])
+      member.reload.follow_own_lots_change!(type_codes_before: ['works'], type_codes_after: %w[works services], lots_changed: true)
 
       expect(notices.status_reason(member)).to eq("Lot ajouté le #{I18n.l(Date.current, format: :day_month)}.")
     end
@@ -208,6 +208,25 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
     it 'no longer mentions the change' do
       expect(notices.changed_at_for(member.reload)).to be_nil
       expect(notices.alerts_for(member)).to be_empty
+    end
+  end
+
+  context 'once the grouping is submitted then reopened' do
+    before do
+      travel_to(18.hours.ago) { change_lots([works_lot.id]) }
+      travel_to(12.hours.ago) { grouping.update!(submitted_at: Time.current, submission_mode: :full) }
+      grouping.reload.reopen!
+    end
+
+    it 'no longer tags the changes made before the last submission' do
+      expect(notices.removed_lots_for(member)).to be_empty
+      expect(notices.lot_tag_for(member, other_works_lot)).to be_nil
+    end
+
+    it 'tags the changes made since the reopening' do
+      change_lots([works_lot.id, services_lot.id])
+
+      expect(notices.lot_tag_for(member, services_lot)).to eq(:added)
     end
   end
 

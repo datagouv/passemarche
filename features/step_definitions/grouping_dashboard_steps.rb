@@ -118,3 +118,25 @@ end
 When('I visit the lot selection mode step') do
   visit lot_selection_mode_candidate_market_application_path(@market_application.identifier)
 end
+
+Given('the mandataire transmitted its part and submitted the grouping') do
+  mandataire_grouping.mandataire_grouping_member.mark_completed!
+  mandataire_grouping.submit!(mode: :full)
+  mandataire_grouping.update!(sync_status: :sync_completed)
+end
+
+Given('the mandataire reopened the grouping') do
+  ReopenGrouping.call!(grouping: mandataire_grouping)
+end
+
+Given('the co-traitant is editing its application again') do
+  grouping_co_traitant.mark_in_progress!
+end
+
+Given('the co-traitant transmitted its application again') do
+  grouping_co_traitant.mark_completed!
+end
+
+Then('the co-traitant {string} should be transmitted') do |siret|
+  expect(GroupingMember.find_by!(siret:)).to be_status_transmitted
+end

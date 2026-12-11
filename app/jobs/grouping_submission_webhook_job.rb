@@ -3,7 +3,7 @@
 class GroupingSubmissionWebhookJob < WebhookJob
   include WebhookSyncable
 
-  PUBLIC_MEMBER_STATUSES = { 'to_complete' => 'in_progress' }.freeze
+  PUBLIC_MEMBER_STATUSES = { 'to_complete' => 'in_progress', 'transmitted' => 'completed' }.freeze
 
   private
 

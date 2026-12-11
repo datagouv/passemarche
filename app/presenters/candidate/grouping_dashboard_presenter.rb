@@ -3,7 +3,8 @@
 module Candidate
   class GroupingDashboardPresenter
     OWN_ACTIONS = {
-      invited: [:prepare], to_prepare: [:prepare], in_progress: [:edit], completed: [:edit], to_complete: [:complete]
+      invited: [:prepare], to_prepare: [:prepare], in_progress: [:edit], completed: [:edit], to_complete: [:complete],
+      transmitted: [:edit]
     }.freeze
     OTHER_MEMBER_ACTIONS_BY_VIEWER = {
       mandataire: %i[copy_link],
@@ -18,7 +19,7 @@ module Candidate
       in_progress: 'fr-badge--info fr-badge--no-icon',
       completed: 'fr-badge--success fr-badge--no-icon',
       to_complete: 'fr-badge--warning',
-      submitted: 'fr-badge--success fr-badge--no-icon'
+      transmitted: 'fr-badge--success fr-badge--no-icon'
     }.freeze
 
     def initialize(market_application, grouping: nil, current_member: nil)
@@ -50,7 +51,21 @@ module Candidate
       current_member.co_traitant?
     end
 
-    delegate :submitted?, :submittable?, :partially_submittable?, to: :grouping
+    delegate :submitted?, :submittable?, :partially_submittable?, :reopenable?, :reopened?, to: :grouping
+
+    def submission_notice(state)
+      return { key: "submission_#{state}", color: state == :ready ? :success : :warning } unless reopened?
+
+      date = I18n.l(grouping.last_submitted_at.to_date, format: :day_month)
+      return { key: 'reopened_pending', color: :warning, date: } if grouping.any_member_editing?
+      return { key: 'reopened_ready', color: :warning, date: } if grouping.any_member_completed?
+
+      { key: 'reopened_unchanged', color: :success, date: }
+    end
+
+    def co_traitant_reopened_notice?
+      viewing_as_co_traitant? && reopened? && !grouping.locked?
+    end
 
     def co_traitant_lock_notice
       return CO_TRAITANT_LOCK_NOTICES[:submitted] if grouping.submitted?
@@ -185,11 +200,11 @@ module Candidate
     end
 
     def transmitted_once?
-      current_member.status_completed? || current_member.market_application&.completed?
+      current_member.done? || current_member.market_application&.completed?
     end
 
     def displayed_status(member)
-      grouping.submitted? ? :submitted : member.status.to_sym
+      grouping.submitted? ? :transmitted : member.status.to_sym
     end
   end
 end

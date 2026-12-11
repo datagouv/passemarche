@@ -112,6 +112,12 @@ fr:
       intro: "%{mandataire_name} a ajouté %{lots} au groupement pour le marché : %{market_name}."
       body: "Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Ce lot fait désormais partie de votre candidature. Aucune action n'est attendue de votre part."
 
+  grouping_reopening_mailer:
+    reopened:
+      subject: "Votre candidature peut à nouveau être modifiée"
+      intro: "%{mandataire_name} a rouvert la candidature du groupement pour le marché : %{market_name}."
+      body: "Vous pouvez modifier la vôtre jusqu'à ce qu'il la soumette à nouveau. La candidature déjà soumise reste valable d'ici là."
+
   source_types:
     authentic_source:
       label: Récupéré automatiquement
@@ -849,6 +855,8 @@ fr:
       how_it_works_step_1: "Complétez le formulaire de candidature"
       how_it_works_step_2: "Soumettez votre candidature (vous pouvez soumettre même si toutes les informations n'ont pas été complétées)"
     lot_selection_modes:
+      submitted_grouping_title: "La candidature du groupement a été soumise le %{date}"
+      submitted_grouping_body: "Si vous modifiez les lots, vous devrez la soumettre à nouveau avant le %{deadline}."
       title: "Sélectionnez les lots pour la candidature"
       subtitle_mixte: "Sélectionnez les lots auxquels vous allez candidater seul ou en groupement."
       subtitle_groupement: "Sélectionnez les lots auxquels le groupement va candidater."
@@ -875,6 +883,13 @@ fr:
         cancel: "Annuler"
         confirm: "Confirmer la modification"
         body:
+          after_submission_removal:
+            - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes. Le statut des candidatures ne change pas, cependant pour que ces changements soient pris en compte sur la plateforme de marché, vous devrez soumettre à nouveau la candidature du groupement."
+            - "Les co-traitants concernés recevront un e-mail."
+          after_submission_conjoint_addition:
+            - "Si vous confirmez l’ajout, le lot sera proposé aux co-traitants du groupement. Le statut des candidatures ne change pas, cependant pour que ce changement soit pris en compte sur la plateforme de marché, vous devrez soumettre à nouveau la candidature du groupement."
+          after_submission_solidaire_addition:
+            - "Si vous confirmez l’ajout, le lot sera ajouté à la candidature des co-traitants du groupement. Le statut des candidatures ne change pas, cependant pour que ce changement soit pris en compte sur la plateforme de marché, vous devrez soumettre à nouveau la candidature du groupement."
           lots_removed:
             - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes."
             - "Les co-traitants concernés recevront un e-mail."
@@ -893,7 +908,27 @@ fr:
           switched_to_solo:
             - "Vous répondrez seul sur une partie des lots."
             - "Les co-traitants concernés par cette modification recevront un e-mail."
+    grouping_reopening:
+      title: "Modification de la candidature du groupement"
+      subtitle: "La candidature soumise le %{date} reste valable tant que vous n'en soumettez pas une nouvelle."
+      choice_title: "Quelles informations souhaitez-vous modifier ?"
+      application_title: "Les informations de la candidature (équivalent DC1 et DC2)"
+      application_description: "Les lots, les membres, les informations des formulaires de candidature"
+      application_notice: "Vos co-traitants pourront à nouveau modifier leur candidature."
+      application_action: "Modifier"
+      dashboard_action: "Modifier la candidature"
+      not_submitted: "La candidature du groupement n'a pas été soumise : elle est déjà modifiable."
+      market_closed: "La date limite est dépassée : la candidature du groupement ne peut plus être modifiée."
+      sync_in_progress: "La candidature soumise est en cours d’envoi à la plateforme de marché. Réessayez dans quelques instants."
     grouping_dashboard:
+      reopened_ready_title: "Des modifications n’ont pas encore été soumises à l’acheteur"
+      reopened_ready_body: "Soumettez à nouveau la candidature du groupement avant la DLRO. La candidature soumise le %{date} reste valable d’ici là."
+      reopened_pending_title: "Modification en cours"
+      reopened_pending_body: "Une candidature est en cours de modification. La candidature soumise le %{date} reste valable tant que vous n’en soumettez pas une nouvelle."
+      reopened_unchanged_title: "Aucune modification pour le moment"
+      reopened_unchanged_body: "La candidature soumise le %{date} reste valable tant que vous n’en soumettez pas une nouvelle."
+      reopened_co_traitant_title: "Le mandataire a rouvert la candidature du groupement"
+      reopened_co_traitant_body: "Vous pouvez modifier votre candidature jusqu’à ce qu’il la soumette à nouveau. La candidature déjà soumise reste valable d’ici là."
       title: "Suivi & soumission des candidatures"
       subtitle: "Vous pouvez suivre l'avancement des co-traitants et compléter votre formulaire de candidature."
       market_info_title: "Les informations du marché"
@@ -930,7 +965,7 @@ fr:
       status_reason:
         lots_removed: "Lots retirés le %{date}."
         lot_added: "Lot ajouté le %{date}."
-      status_submitted: "Transmise"
+      status_transmitted: "Transmise"
       declared_lots_not_provided: "Non renseigné"
       declared_lots_none: "Aucun lot"
       declared_lots_modified: "lots modifiés"
@@ -983,10 +1018,13 @@ fr:
         confirm: "Confirmer la soumission"
         close: "Fermer"
       confirmation:
+        resubmitted_title: "La nouvelle candidature a été transmise !"
+        replaces: "Elle remplace celle du %{date}. L’ancienne n’est plus disponible."
         title: "La candidature a été transmise !"
         body: "Nous avons transmis automatiquement toutes les informations nécessaires à votre plateforme de marché. Pour finaliser votre dépôt, retournez sur votre plateforme de marché."
         attestation_hint: "Vous pouvez télécharger votre attestation de candidature qui vous servira de preuve de dépôt."
         co_traitants_notified: "Les co-traitants ont également été informés par email de la soumission de la candidature du groupement."
+        co_traitants_locked_again: "Vos co-traitants sont prévenus et ne peuvent plus modifier leur candidature."
         download_attestation: "Télécharger l'attestation de candidature"
         back_to_editor: "Revenir sur ma plateforme de marché"
         sync_failed:
