@@ -57,9 +57,10 @@ module Candidate
       return { key: "submission_#{state}", color: state == :ready ? :success : :warning } unless reopened?
 
       date = I18n.l(grouping.last_submitted_at.to_date, format: :day_month)
-      return { key: 'reopened_unchanged', color: :success, date: } if state == :pending && !grouping.any_member_editing?
+      return { key: 'reopened_pending', color: :warning, date: } if grouping.any_member_editing?
+      return { key: 'reopened_ready', color: :warning, date: } if grouping.any_member_completed?
 
-      { key: "reopened_#{state}", color: :warning, date: }
+      { key: 'reopened_unchanged', color: :success, date: }
     end
 
     def co_traitant_reopened_notice?

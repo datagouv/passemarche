@@ -313,6 +313,14 @@ RSpec.describe Grouping, type: :model do
       end
     end
 
+    it 'counts as transmitted the members of a grouping submitted before the transmitted status existed' do
+      grouping.mandataire_grouping_member.update!(status: :completed)
+
+      grouping.reopen!
+
+      expect(grouping.mandataire_grouping_member.reload).to be_status_transmitted
+    end
+
     it 'raises when the grouping is not submitted' do
       grouping.update!(submitted_at: nil)
 
