@@ -293,6 +293,26 @@ RSpec.describe Grouping, type: :model do
       expect(grouping.mandataire_grouping_member.reload).to be_status_transmitted
     end
 
+    context 'when the platform never received the submission' do
+      before do
+        grouping.update!(sync_status: :sync_failed)
+        grouping.mandataire_grouping_member.update!(status: :transmitted)
+      end
+
+      it 'does not count it as a submission held by the buyer' do
+        grouping.reopen!
+
+        expect(grouping.reload).to have_attributes(submitted_at: nil, last_submitted_at: nil)
+        expect(grouping).not_to be_reopened
+      end
+
+      it 'lets the mandataire submit the same application again' do
+        grouping.reopen!
+
+        expect(grouping.mandataire_grouping_member.reload).to be_status_completed
+      end
+    end
+
     it 'raises when the grouping is not submitted' do
       grouping.update!(submitted_at: nil)
 

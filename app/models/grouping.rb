@@ -91,7 +91,17 @@ class Grouping < ApplicationRecord
 
   def reopen!
     raise NotSubmittedError unless submitted?
+    return reopen_after_failed_delivery! if sync_failed?
 
     update!(last_submitted_at: submitted_at, submitted_at: nil, submission_mode: nil)
+  end
+
+  private
+
+  def reopen_after_failed_delivery!
+    transaction do
+      grouping_members.status_transmitted.find_each(&:status_completed!)
+      update!(submitted_at: nil, submission_mode: nil)
+    end
   end
 end
