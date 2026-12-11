@@ -173,7 +173,7 @@ class MarketApplicationPresenter
   end
 
   def cta_translation_key
-    form_started? ? 'candidate.lot_selection.modify' : 'candidate.lot_selection.start'
+    form_started? && !completion_requested? ? 'candidate.lot_selection.modify' : 'candidate.lot_selection.start'
   end
 
   # === PROGRESS METHODS ===

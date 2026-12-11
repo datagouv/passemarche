@@ -28,7 +28,11 @@ module CoTraitantLotsChangeConcern
   end
 
   def retransmission_pending?
-    co_traitant? && @market_application.grouping_member.status_to_complete? && lots_saved? && mandatory_fields_complete?
+    completion_requested? && @market_application.completed? && lots_saved? && mandatory_fields_complete?
+  end
+
+  def completion_requested?
+    co_traitant? && @market_application.grouping_member.status_to_complete?
   end
 
   def mandatory_fields_complete?
