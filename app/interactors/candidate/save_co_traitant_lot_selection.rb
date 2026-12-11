@@ -20,7 +20,7 @@ module Candidate
     end
 
     def save_lots
-      lots_changed = requested_lot_ids != market_application.lot_ids.sort
+      lots_changed = lot_ids.sort != market_application.lot_ids.sort
       type_codes_before = market_application.applicable_market_type_codes
       market_application.update_declared_lots!(lot_ids)
       member.update!(lots_reviewed_at: Time.current)
@@ -30,10 +30,6 @@ module Candidate
 
     def follow_own_lots_change(type_codes_before, lots_changed)
       member.follow_own_lots_change!(type_codes_before:, type_codes_after: market_application.applicable_market_type_codes, lots_changed:)
-    end
-
-    def requested_lot_ids
-      Array(lot_ids).map(&:to_i).sort
     end
   end
 end
