@@ -85,7 +85,9 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         before do
           market_application.update!(lot_ids: [lot.id], completed_at: 1.day.ago)
           market_application.grouping_member.update!(status: :to_complete)
-          allow_any_instance_of(MarketApplicationPresenter).to receive(:mandatory_fields_complete?).and_return(true)
+          mandatory_attribute = create(:market_attribute, :text_input, :mandatory, public_markets: [public_market])
+          MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: mandatory_attribute,
+            value: { text: 'ACME Corp' })
         end
 
         it 'does not ask to send again an application that was never sent' do
@@ -187,7 +189,8 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
 
       it 'asks to complete the application once a new typology is added, even if the form was started' do
         market_application.grouping_member.update!(status: :to_complete)
-        allow_any_instance_of(MarketApplicationPresenter).to receive(:form_started?).and_return(true)
+        attribute = create(:market_attribute, :text_input, public_markets: [public_market])
+        MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: attribute, value: { text: 'ACME Corp' })
 
         get lot_selection_candidate_market_application_path(market_application.identifier)
 
