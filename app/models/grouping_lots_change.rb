@@ -41,7 +41,7 @@ class GroupingLotsChange
   end
 
   def removal_for?(member)
-    REMOVAL_IMPACTS.include?(impacts[member])
+    @member_lot_ids.fetch(member, []).intersect?(removed_lot_ids)
   end
 
   def lost_type_codes_for(member)
