@@ -78,7 +78,8 @@ module Candidate
     def lots_rows
       return lots.map { |lot| [lot, nil] } unless viewing_as_co_traitant?
 
-      (lots.to_a + lots_notices.removed_lots).sort_by(&:position).map { |lot| [lot, lots_notices.lot_tag(lot)] }
+      (lots.to_a + lots_notices.removed_lots_for(current_member)).sort_by(&:position)
+        .map { |lot| [lot, lots_notices.lot_tag_for(current_member, lot)] }
     end
 
     def lot_tag_badge_class(tag)

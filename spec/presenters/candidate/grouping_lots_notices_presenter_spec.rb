@@ -54,9 +54,9 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
     end
 
     it 'tags the removed lot and keeps it in the lots table' do
-      expect(notices.removed_lots).to eq([other_works_lot])
-      expect(notices.lot_tag(other_works_lot)).to eq(:removed)
-      expect(notices.lot_tag(works_lot)).to be_nil
+      expect(notices.removed_lots_for(member)).to eq([other_works_lot])
+      expect(notices.lot_tag_for(member, other_works_lot)).to eq(:removed)
+      expect(notices.lot_tag_for(member, works_lot)).to be_nil
     end
   end
 
@@ -127,6 +127,25 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
     end
   end
 
+  context 'when a co-traitant is invited after a change of the lots' do
+    let(:late_application) { create(:market_application, public_market:, siret: '80245139600027', application_mode: :groupement) }
+    let(:late_member) do
+      create(:grouping_member, :co_traitant, grouping:, market_application: late_application, siret: late_application.siret,
+        invitation_token_created_at: Time.current)
+    end
+
+    before do
+      travel_to(12.hours.ago) { change_lots([works_lot.id, services_lot.id]) }
+      late_member
+    end
+
+    it 'does not show it the changes made before its invitation' do
+      expect(notices.removed_lots_for(late_member)).to be_empty
+      expect(notices.lot_tag_for(late_member, services_lot)).to be_nil
+      expect(notices.lot_tag_for(member, services_lot)).to eq(:added)
+    end
+  end
+
   context 'when a solidaire grouping replaces its lots by a lot of another typology' do
     let(:legal_type) { :solidaire }
 
@@ -147,7 +166,7 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
     before { change_lots([works_lot.id, other_works_lot.id, services_lot.id]) }
 
     it 'tags the added lot and proposes it as new to the co-traitant' do
-      expect(notices.lot_tag(services_lot)).to eq(:added)
+      expect(notices.lot_tag_for(member, services_lot)).to eq(:added)
       expect(notices.new_lot_ids_for(member)).to eq([services_lot.id])
       expect(notices.alerts_for(member)).to eq([:lot_added])
     end

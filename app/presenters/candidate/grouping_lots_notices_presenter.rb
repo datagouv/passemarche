@@ -33,15 +33,15 @@ module Candidate
       since_last_submission?(member.lots_removed_at)
     end
 
-    def removed_lots
-      @removed_lots ||= groupement_lots_changed? ? lots_with_ids(history.removed_lot_ids) : []
+    def removed_lots_for(member)
+      groupement_lots_changed_for?(member) ? lots_with_ids(history_for(member).removed_lot_ids) : []
     end
 
-    def lot_tag(lot)
-      return unless groupement_lots_changed?
-      return :removed if history.removed_lot_ids.include?(lot.id)
+    def lot_tag_for(member, lot)
+      return unless groupement_lots_changed_for?(member)
+      return :removed if history_for(member).removed_lot_ids.include?(lot.id)
 
-      :added if history.added_lot_ids.include?(lot.id)
+      :added if history_for(member).added_lot_ids.include?(lot.id)
     end
 
     def new_lot_ids_for(member)
@@ -91,12 +91,14 @@ module Candidate
       time.present? && since.present? && !@grouping.submitted? && time >= since
     end
 
-    def groupement_lots_changed?
+    def groupement_lots_changed_for?(member)
+      history = history_for(member)
       !@grouping.submitted? && (history.added_lot_ids.any? || history.removed_lot_ids.any?)
     end
 
-    def history
-      @history ||= @grouping.lots_history
+    def history_for(member)
+      @histories ||= {}
+      @histories[member.id] ||= @grouping.lots_history(since: member.invitation_token_created_at || @grouping.invitations_sent_at)
     end
 
     def lots_with_ids(lot_ids)
