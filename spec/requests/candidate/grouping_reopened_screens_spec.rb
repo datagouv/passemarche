@@ -54,6 +54,17 @@ RSpec.describe 'Grouping screens once reopened', type: :request do
       expect(body_text).to include('Des modifications n’ont pas encore été soumises à l’acheteur')
     end
 
+    it 'asks to submit the changes of a member even when another member has not finished' do
+      co_traitant.update!(status: :completed)
+      create(:grouping_member, :co_traitant, grouping:, siret: '41816609600069', invitation_token: 'late-token',
+        invitation_token_created_at: 1.day.ago)
+
+      get grouping_dashboard_candidate_market_application_path(mandataire_application.identifier)
+
+      expect(body_text).to include('Des modifications n’ont pas encore été soumises à l’acheteur')
+      expect(body_text).not_to include('Aucune modification pour le moment')
+    end
+
     it 'reminds the submission on the lot selection screen' do
       create(:lot, public_market:)
 

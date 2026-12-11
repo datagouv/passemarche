@@ -32,6 +32,10 @@ class Grouping < ApplicationRecord
     grouping_members.exists?(status: %i[in_progress to_complete])
   end
 
+  def any_member_completed?
+    grouping_members.status_completed.exists?
+  end
+
   def buyer_submission_at
     submitted_at || last_submitted_at
   end
@@ -93,7 +97,10 @@ class Grouping < ApplicationRecord
     raise NotSubmittedError unless submitted?
     return reopen_after_failed_delivery! if sync_failed?
 
-    update!(last_submitted_at: submitted_at, submitted_at: nil, submission_mode: nil)
+    transaction do
+      grouping_members.status_completed.find_each(&:mark_transmitted!)
+      update!(last_submitted_at: submitted_at, submitted_at: nil, submission_mode: nil)
+    end
   end
 
   private
