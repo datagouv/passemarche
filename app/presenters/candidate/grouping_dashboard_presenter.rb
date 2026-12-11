@@ -36,7 +36,7 @@ module Candidate
     end
 
     def members
-      grouping.grouping_members.includes(market_application: :lots).order(:role).sort_by { |member| member == current_member ? 0 : 1 }
+      grouping.grouping_members.includes(market_application: %i[lots public_market]).order(:role).sort_by { |member| member == current_member ? 0 : 1 }
     end
 
     def member_actions(member)
