@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -90,11 +90,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
     t.bigint "grouping_id", null: false
     t.string "invitation_token"
     t.datetime "invitation_token_created_at"
+    t.string "lost_type_codes", default: [], null: false, array: true
+    t.datetime "lots_changed_at"
+    t.datetime "lots_removed_at"
+    t.datetime "lots_reviewed_at"
     t.bigint "market_application_id"
     t.bigint "public_market_id", null: false
     t.integer "role", null: false
     t.string "siret", null: false
     t.integer "status", default: 0, null: false
+    t.string "status_before_to_complete"
+    t.datetime "to_complete_at"
+    t.string "to_complete_reason"
+    t.string "type_codes_before_to_complete", default: [], null: false, array: true
     t.datetime "updated_at", null: false
     t.index ["grouping_id", "siret"], name: "index_grouping_members_on_grouping_id_and_siret", unique: true
     t.index ["grouping_id"], name: "index_grouping_members_on_grouping_id"

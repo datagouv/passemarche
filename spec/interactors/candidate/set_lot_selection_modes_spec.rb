@@ -403,6 +403,38 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
       end
     end
 
+    context 'when the mandataire removes the lot of a new typology a co-traitant had just chosen' do
+      let(:public_market) { create(:public_market, :completed, :multi_type, editor:) }
+      let(:works_lot) { public_market.lots.find_by!(name: 'Gros œuvre') }
+      let(:services_lot) { public_market.lots.find_by!(name: 'Prestations SI') }
+      let!(:groupement_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+      let(:grouping) do
+        create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :conjoint)
+      end
+      let(:co_traitant_application) do
+        create(:market_application, public_market:, siret: '80245139600027', application_mode: :groupement)
+      end
+      let!(:member) do
+        create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application,
+          siret: co_traitant_application.siret, invitation_token_created_at: 1.day.ago, status: :to_complete,
+          to_complete_reason: :lot_added, status_before_to_complete: 'completed', type_codes_before_to_complete: ['works'])
+      end
+
+      before do
+        groupement_application.lots << [works_lot, services_lot]
+        co_traitant_application.lots << [works_lot, services_lot]
+      end
+
+      it 'gives the co-traitant back the status it had before choosing that lot' do
+        described_class.call(
+          market_application: groupement_application, confirmed: true,
+          lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'none' }
+        )
+
+        expect(member.reload).to be_status_completed
+      end
+    end
+
     context 'when a lot type leaves the groupement' do
       let(:public_market) { create(:public_market, :completed, :multi_type, editor:) }
       let(:works_lot) { public_market.lots.find_by!(name: 'Gros œuvre') }

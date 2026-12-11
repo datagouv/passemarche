@@ -135,6 +135,7 @@ fr:
       short: "%d %b"
       long: "%A %d %B %Y"
       day_month_year: "%-d %B %Y"
+      day_month: "%d/%m"
     day_names:
       - dimanche
       - lundi
@@ -690,6 +691,7 @@ fr:
           in_progress: "En cours"
           submitted: "Transmise à la plateforme"
           sent_to_mandataire: "Transmise au mandataire"
+          to_complete: "À compléter"
           deadline_passed: "Date limite dépassée"
         delete_modal:
           title: "Supprimer la candidature"
@@ -794,6 +796,11 @@ fr:
         modify: "Modifier la composition"
         submit: "Confirmer et envoyer les invitations"
     lot_selection:
+      retransmission_title: "Votre candidature est à transmettre à nouveau"
+      retransmission_body: "Vos informations sont déjà renseignées. Transmettez à nouveau votre candidature au mandataire."
+      verify_and_transmit: "Vérifier et transmettre"
+      new_lot_badge: "Nouveau"
+      new_typology_alert: "Vous avez choisi un lot qui possède un type différent de ceux présents dans votre candidature actuelle. Des informations supplémentaires vous seront demandées, et vous devrez transmettre à nouveau votre candidature au mandataire."
       title: "Sélectionnez un ou plusieurs lot(s)"
       subtitle: "Sélectionnez le ou les lots pour lequel/lesquels vous souhaitez soumettre une candidature."
       co_traitant_title: "Sélectionnez les lots de votre candidature"
@@ -920,8 +927,29 @@ fr:
       status_in_progress: "En cours"
       status_completed: "Complété"
       status_to_complete: "À compléter"
+      status_reason:
+        lots_removed: "Lots retirés le %{date}."
+        lot_added: "Lot ajouté le %{date}."
       status_submitted: "Transmise"
       declared_lots_not_provided: "Non renseigné"
+      declared_lots_none: "Aucun lot"
+      declared_lots_modified: "lots modifiés"
+      lots_changed_notice: "La liste des lots a été modifiée par le mandataire le %{date}"
+      lot_tag_removed: "Retiré"
+      lot_tag_added: "ajouté"
+      lots_alerts:
+        truncated:
+          title: "Votre candidature est tronquée"
+          body: "Le mandataire a retiré un lot de type %{typology} du groupement. Les informations de type %{typology} ne font plus partie de votre candidature. Elles sont conservées et reviendront si le mandataire remet ce lot. Aucune action n’est attendue de votre part."
+        no_lot_left:
+          title: "Vous n’avez plus de lot dans cette candidature"
+          body: "Le mandataire a retiré un lot du groupement, vous n’avez donc plus de lot attribué. Choisissez un autre lot pour que votre candidature soit complète, puis transmettez-la au mandataire."
+        lot_added:
+          title: "Un lot a été ajouté au groupement"
+          body: "Vous pouvez y répondre si vous le souhaitez en modifiant votre candidature. Sans action de votre part, votre candidature ne change pas."
+        new_typology:
+          title: "Des informations supplémentaires vous sont demandées"
+          body: "Le mandataire a ajouté des lots d’une autre typologie que les lots déjà sélectionnés. Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Complétez votre candidature, puis transmettez-la au mandataire."
       declared_lots_all: "Tous les lots"
       action_edit: "Modifier ma candidature"
       action_complete: "Compléter ma candidature"

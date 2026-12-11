@@ -63,6 +63,63 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         expect(response.body).to include(I18n.t('candidate.lot_selection.co_traitant_how_it_works_step_1'))
       end
 
+      context 'when the mandataire changed the lots after the invitation' do
+        let!(:added_lot) { create(:lot, public_market:, name: 'Lot ajouté') }
+
+        before do
+          market_application.grouping_member.update!(invitation_token_created_at: Time.current, status: :completed)
+          market_application.update!(lot_ids: [lot.id])
+          travel_to(1.minute.from_now) { mandataire_application.lots << added_lot }
+        end
+
+        it 'shows the added lot with the new badge until the selection is validated' do
+          get lot_selection_candidate_market_application_path(market_application.identifier, edit: 1)
+
+          rendered = Nokogiri::HTML(response.body)
+          expect(rendered.at_css("label[for='lot_#{added_lot.id}']").text).to include(I18n.t('candidate.lot_selection.new_lot_badge'))
+          expect(rendered.at_css("label[for='lot_#{lot.id}']").text).not_to include(I18n.t('candidate.lot_selection.new_lot_badge'))
+        end
+      end
+
+      context 'when the co_traitant chose a lot it already carries after losing its lots' do
+        before do
+          market_application.update!(lot_ids: [lot.id], completed_at: 1.day.ago)
+          market_application.grouping_member.update!(status: :to_complete)
+          mandatory_attribute = create(:market_attribute, :text_input, :mandatory, public_markets: [public_market])
+          MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: mandatory_attribute,
+            value: { text: 'ACME Corp' })
+        end
+
+        it 'does not ask to send again an application that was never sent' do
+          market_application.update!(completed_at: nil)
+
+          get lot_selection_candidate_market_application_path(market_application.identifier)
+
+          body = Nokogiri::HTML(response.body)
+          expect(body.text).not_to include(I18n.t('candidate.lot_selection.retransmission_title'))
+          expect(body.text).not_to include(I18n.t('candidate.lot_selection.verify_and_transmit'))
+        end
+
+        it 'offers to check and send the application again' do
+          get lot_selection_candidate_market_application_path(market_application.identifier)
+
+          body = Nokogiri::HTML(response.body)
+          expect(body.text).to include(I18n.t('candidate.lot_selection.retransmission_title'))
+          expect(body.at_css("a[href='#{step_candidate_market_application_path(market_application.identifier, :summary)}']").text)
+            .to include(I18n.t('candidate.lot_selection.verify_and_transmit'))
+        end
+      end
+
+      context 'when the co_traitant has no lot left' do
+        before { market_application.grouping_member.update!(status: :to_complete, lots_removed_at: Time.current) }
+
+        it 'explains that another lot must be chosen' do
+          get lot_selection_candidate_market_application_path(market_application.identifier)
+
+          expect(Nokogiri::HTML(response.body).text).to include(I18n.t('candidate.grouping_dashboard.lots_alerts.no_lot_left.body'))
+        end
+      end
+
       context 'when lots are already saved' do
         before { market_application.lots << lot }
 
@@ -130,6 +187,18 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         expect(response.body).not_to include(I18n.t('candidate.lot_selection.edit_lots'))
       end
 
+      it 'asks to complete the application once a new typology is added, even if the form was started' do
+        market_application.grouping_member.update!(status: :to_complete)
+        attribute = create(:market_attribute, :text_input, public_markets: [public_market])
+        MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: attribute, value: { text: 'ACME Corp' })
+
+        get lot_selection_candidate_market_application_path(market_application.identifier)
+
+        button = Nokogiri::HTML(response.body)
+          .at_css("a[href='#{step_candidate_market_application_path(market_application.identifier, :api_data_recovery_status)}']")
+        expect(button.text.strip).to eq(I18n.t('candidate.lot_selection.start'))
+      end
+
       it 'keeps the recap when the edit screen is requested' do
         get lot_selection_candidate_market_application_path(market_application.identifier, edit: 1)
 
@@ -194,14 +263,22 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         expect(market_application.reload.lot_ids).to be_empty
       end
 
-      it 'moves a co_traitant who had transmitted their form back to in progress' do
+      it 'keeps a co_traitant who had transmitted their form completed when the new lots need no additional information' do
+        market_application.update!(lot_ids: [lot.id])
         market_application.complete!
         market_application.grouping_member.mark_completed!
 
         patch lot_selection_candidate_market_application_path(market_application.identifier),
           params: { market_application: { lot_ids: [lot.id] } }
 
-        expect(market_application.grouping_member.reload).to be_status_in_progress
+        expect(market_application.grouping_member.reload).to be_status_completed
+      end
+
+      it 'remembers when the co_traitant validated its selection' do
+        patch lot_selection_candidate_market_application_path(market_application.identifier),
+          params: { market_application: { lot_ids: [lot.id] } }
+
+        expect(market_application.grouping_member.reload.lots_reviewed_at).to be_present
       end
     end
 

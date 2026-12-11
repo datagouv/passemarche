@@ -10,6 +10,8 @@ class GroupingMember < ApplicationRecord
 
   enum :role, { mandataire: 0, co_traitant: 1 }
   enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3, to_complete: 4 }, prefix: true
+  enum :to_complete_reason, { lots_removed: 'lots_removed', lot_added: 'lot_added' }, prefix: true,
+    validate: { allow_nil: true }
 
   STARTED_STATUSES = %w[in_progress completed to_complete].freeze
 
@@ -28,6 +30,7 @@ class GroupingMember < ApplicationRecord
   validates :email, presence: true, email: true, if: :co_traitant?
   validates :grouping_id, uniqueness: { scope: :role }, if: :mandataire?
   validates :market_application, presence: true, if: :mandataire?
+  validates :status_before_to_complete, inclusion: { in: statuses.keys }, allow_nil: true
   validate :siret_not_mandataire, if: :co_traitant?
 
   def self.digest_invitation_token(invitation_token)
@@ -64,7 +67,7 @@ class GroupingMember < ApplicationRecord
   end
 
   def mark_in_progress!
-    status_in_progress! unless status_in_progress?
+    update!(status: :in_progress, status_before_to_complete: nil, type_codes_before_to_complete: []) unless status_in_progress?
   end
 
   def with_edit_lock
@@ -83,7 +86,7 @@ class GroupingMember < ApplicationRecord
   end
 
   def mark_completed!
-    status_completed! unless status_completed?
+    update!(status: :completed, status_before_to_complete: nil, type_codes_before_to_complete: [])
   end
 
   def started?
@@ -94,11 +97,44 @@ class GroupingMember < ApplicationRecord
     status_completed? || market_application&.completed? || false
   end
 
-  def mark_to_complete!
-    status_to_complete! unless status_to_complete?
+  def mark_to_complete!(reason:)
+    update!(status: :to_complete, to_complete_reason: reason, to_complete_at: Time.current,
+      status_before_to_complete: nil, type_codes_before_to_complete: [])
+  end
+
+  def record_lots_change!(removal:, lost_type_codes:)
+    changed_at = Time.current
+    update!(lots_changed_at: changed_at, lots_removed_at: removal ? changed_at : lots_removed_at,
+      lost_type_codes: self.lost_type_codes | lost_type_codes)
+  end
+
+  def follow_own_lots_change!(type_codes_before:, type_codes_after:)
+    if status_completed? && (type_codes_after - type_codes_before).any?
+      update!(status: :to_complete, to_complete_reason: :lot_added, to_complete_at: Time.current,
+        status_before_to_complete: status, type_codes_before_to_complete: type_codes_before)
+    else
+      restore_status_if_back_to(type_codes_after)
+    end
+  end
+
+  def restore_status_if_back_to_known_typologies!
+    return unless holding_for_new_typology?
+
+    restore_status_if_back_to(market_application.reload.applicable_market_type_codes)
   end
 
   private
+
+  def holding_for_new_typology?
+    status_to_complete? && status_before_to_complete.present?
+  end
+
+  def restore_status_if_back_to(type_codes)
+    return unless holding_for_new_typology?
+    return if (type_codes - type_codes_before_to_complete).any?
+
+    update!(status: status_before_to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
+  end
 
   def set_public_market
     self.public_market_id = grouping.public_market_id if grouping
