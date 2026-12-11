@@ -17,8 +17,10 @@ class GroupingLotsChange
 
   def confirmation_required?
     return false unless grouping.composition_confirmed?
+    return true if impacts.values.intersect?(REMOVAL_IMPACTS)
+    return false if impacts.empty?
 
-    impacts.values.intersect?(REMOVAL_IMPACTS) || ((grouping.legal_type_solidaire? || grouping.reopened?) && impacts.any?)
+    grouping.legal_type_solidaire? || grouping.reopened?
   end
 
   def modal_case
