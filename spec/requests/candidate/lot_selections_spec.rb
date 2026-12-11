@@ -83,9 +83,19 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
 
       context 'when the co_traitant chose a lot it already carries after losing its lots' do
         before do
-          market_application.update!(lot_ids: [lot.id])
+          market_application.update!(lot_ids: [lot.id], completed_at: 1.day.ago)
           market_application.grouping_member.update!(status: :to_complete)
           allow_any_instance_of(MarketApplicationPresenter).to receive(:mandatory_fields_complete?).and_return(true)
+        end
+
+        it 'does not ask to send again an application that was never sent' do
+          market_application.update!(completed_at: nil)
+
+          get lot_selection_candidate_market_application_path(market_application.identifier)
+
+          body = Nokogiri::HTML(response.body)
+          expect(body.text).not_to include(I18n.t('candidate.lot_selection.retransmission_title'))
+          expect(body.text).not_to include(I18n.t('candidate.lot_selection.verify_and_transmit'))
         end
 
         it 'offers to check and send the application again' do
@@ -173,6 +183,17 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         get lot_selection_candidate_market_application_path(market_application.identifier)
 
         expect(response.body).not_to include(I18n.t('candidate.lot_selection.edit_lots'))
+      end
+
+      it 'asks to complete the application once a new typology is added, even if the form was started' do
+        market_application.grouping_member.update!(status: :to_complete)
+        allow_any_instance_of(MarketApplicationPresenter).to receive(:form_started?).and_return(true)
+
+        get lot_selection_candidate_market_application_path(market_application.identifier)
+
+        button = Nokogiri::HTML(response.body)
+          .at_css("a[href='#{step_candidate_market_application_path(market_application.identifier, :api_data_recovery_status)}']")
+        expect(button.text.strip).to eq(I18n.t('candidate.lot_selection.start'))
       end
 
       it 'keeps the recap when the edit screen is requested' do
