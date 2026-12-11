@@ -117,7 +117,7 @@ class GroupingMember < ApplicationRecord
       lost_type_codes: self.lost_type_codes | lost_type_codes)
   end
 
-  def follow_own_lots_change!(type_codes_before:, type_codes_after:, lots_changed: true)
+  def follow_own_lots_change!(type_codes_before:, type_codes_after:, lots_changed:)
     if done? && (type_codes_after - type_codes_before).any?
       hold_for_new_typology!(type_codes_before)
     elsif status_transmitted? && lots_changed
@@ -137,7 +137,7 @@ class GroupingMember < ApplicationRecord
 
   def hold_for_new_typology!(type_codes_before)
     update!(status: :to_complete, to_complete_reason: :lot_added, to_complete_at: Time.current,
-      status_before_to_complete: status, type_codes_before_to_complete: type_codes_before)
+      status_before_to_complete: status_transmitted? ? 'completed' : status, type_codes_before_to_complete: type_codes_before)
   end
 
   def holding_for_new_typology?

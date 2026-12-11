@@ -81,6 +81,13 @@ RSpec.describe Candidate::SaveCoTraitantLotSelection, type: :interactor do
       expect(member.reload).to be_status_completed
     end
 
+    it 'moves a transmitted co-traitant to completed when it comes back to a known typology with other lots' do
+      save([works_lot, services_lot])
+      save([other_works_lot])
+
+      expect(member.reload).to be_status_completed
+    end
+
     it 'keeps a transmitted co-traitant transmitted when its lots do not change' do
       save([works_lot])
 
