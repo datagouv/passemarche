@@ -42,6 +42,7 @@ module Candidate
         member.record_lots_change!(removal: lots_change.removal_for?(member), lost_type_codes: lots_change.lost_type_codes_for(member))
       end
       members_to_complete.each { |member| member.mark_to_complete!(reason: lots_change.reason_to_complete(member)) }
+      (lots_change.impacts.keys - members_to_complete).each(&:restore_status_if_back_to_known_typologies!)
     end
 
     def prepare_lots_change
