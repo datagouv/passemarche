@@ -127,6 +127,22 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
     end
   end
 
+  context 'when a solidaire grouping replaces its lots by a lot of another typology' do
+    let(:legal_type) { :solidaire }
+
+    before do
+      works_attribute = create(:market_attribute, public_markets: [public_market],
+        market_types: [MarketType.find_by!(code: 'works')])
+      MarketAttributeResponse.build_for_attribute(works_attribute, market_application: co_traitant_application).save!
+      change_lots([services_lot.id])
+    end
+
+    it 'warns the co-traitant that its answers of the removed typology will be dropped' do
+      expect(notices.alerts_for(member.reload)).to include(:new_typology, :truncated)
+      expect(notices.truncated_typologies(member)).to eq('travaux')
+    end
+  end
+
   context 'when a lot is added to a conjoint grouping' do
     before { change_lots([works_lot.id, other_works_lot.id, services_lot.id]) }
 
