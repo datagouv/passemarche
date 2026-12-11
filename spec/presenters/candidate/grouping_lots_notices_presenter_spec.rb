@@ -176,7 +176,7 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
     end
 
     it 'explains the status of a co-traitant who took a lot of a new typology by the added lot' do
-      member.reload.follow_own_lots_change!(type_codes_before: ['works'], type_codes_after: %w[works services])
+      member.reload.follow_own_lots_change!(type_codes_before: ['works'], type_codes_after: %w[works services], lots_changed: true)
 
       expect(notices.status_reason(member)).to eq("Lot ajouté le #{I18n.l(Date.current, format: :day_month)}.")
     end
