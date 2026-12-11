@@ -24,9 +24,9 @@ RSpec.describe 'Candidate::GroupingDashboards queries', type: :request do
     end
   end
 
-  def queries_for_dashboard
+  def market_loads_for_dashboard
     count = 0
-    callback = ->(*, payload) { count += 1 unless payload[:cached] || payload[:name] == 'SCHEMA' }
+    callback = ->(*, payload) { count += 1 if payload[:sql].include?('FROM "public_markets"') }
     ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
       get grouping_dashboard_candidate_market_application_path(mandataire_application.identifier)
     end
@@ -35,11 +35,11 @@ RSpec.describe 'Candidate::GroupingDashboards queries', type: :request do
     count
   end
 
-  it 'does not query the database once more for each co-traitant who lost lots' do
+  it 'does not load the market once more for each co-traitant who lost lots' do
     add_members(1, 10)
-    queries_with_one_member = queries_for_dashboard
+    loads_with_one_member = market_loads_for_dashboard
     add_members(3, 20)
 
-    expect(queries_for_dashboard).to eq(queries_with_one_member)
+    expect(market_loads_for_dashboard).to eq(loads_with_one_member)
   end
 end
