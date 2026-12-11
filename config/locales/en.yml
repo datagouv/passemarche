@@ -1013,11 +1013,12 @@ en:
         close: "Close"
       confirmation:
         resubmitted_title: "The new application has been sent!"
-        replaces: "It replaces the one of %{date}."
+        replaces: "It replaces the one of %{date}. The previous one is no longer available."
         title: "The application has been submitted!"
         body: "We have automatically transmitted all the necessary information to your procurement platform. To finalize your submission, please return to your procurement platform."
         attestation_hint: "You can download your application certificate as proof of submission."
         co_traitants_notified: "The co-contractors have also been notified by email of the group's application submission."
+        co_traitants_locked_again: "Your co-contractors have been notified and can no longer modify their application."
         download_attestation: "Download the application certificate"
         back_to_editor: "Return to my procurement platform"
         sync_failed:

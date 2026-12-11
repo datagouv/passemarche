@@ -1019,11 +1019,12 @@ fr:
         close: "Fermer"
       confirmation:
         resubmitted_title: "La nouvelle candidature a été transmise !"
-        replaces: "Elle remplace celle du %{date}."
+        replaces: "Elle remplace celle du %{date}. L’ancienne n’est plus disponible."
         title: "La candidature a été transmise !"
         body: "Nous avons transmis automatiquement toutes les informations nécessaires à votre plateforme de marché. Pour finaliser votre dépôt, retournez sur votre plateforme de marché."
         attestation_hint: "Vous pouvez télécharger votre attestation de candidature qui vous servira de preuve de dépôt."
         co_traitants_notified: "Les co-traitants ont également été informés par email de la soumission de la candidature du groupement."
+        co_traitants_locked_again: "Vos co-traitants sont prévenus et ne peuvent plus modifier leur candidature."
         download_attestation: "Télécharger l'attestation de candidature"
         back_to_editor: "Revenir sur ma plateforme de marché"
         sync_failed:

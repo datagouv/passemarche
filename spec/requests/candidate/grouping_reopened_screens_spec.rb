@@ -79,7 +79,8 @@ RSpec.describe 'Grouping screens once reopened', type: :request do
       get grouping_submission_candidate_market_application_path(mandataire_application.identifier)
 
       expect(body_text).to include('La nouvelle candidature a été transmise !')
-      expect(body_text).to include('Elle remplace celle du 08/04/2026.')
+      expect(body_text).to include('Elle remplace celle du 08/04/2026. L’ancienne n’est plus disponible.')
+      expect(body_text).to include('Vos co-traitants sont prévenus et ne peuvent plus modifier leur candidature.')
     end
   end
 

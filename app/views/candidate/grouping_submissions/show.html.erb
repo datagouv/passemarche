@@ -25,7 +25,7 @@
         <%= t('candidate.grouping_submissions.confirmation.attestation_hint') %>
       <% end %>
     </p>
-    <p class="fr-text--lead fr-mb-0"><%= t('candidate.grouping_submissions.confirmation.co_traitants_notified') %></p>
+    <p class="fr-text--lead fr-mb-0"><%= t(previous_submission_at ? 'candidate.grouping_submissions.confirmation.co_traitants_locked_again' : 'candidate.grouping_submissions.confirmation.co_traitants_notified') %></p>
   <% end %>
 
   <div class="confirmation-actions fr-mt-5w">
