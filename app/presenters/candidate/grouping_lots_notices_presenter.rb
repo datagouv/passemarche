@@ -98,7 +98,7 @@ module Candidate
 
     def history_for(member)
       @histories ||= {}
-      @histories[member.id] ||= @grouping.lots_history(since: member.invitation_token_created_at || @grouping.invitations_sent_at)
+      @histories[member.id] ||= @grouping.lots_history(since: member.invitation_token_created_at)
     end
 
     def lots_with_ids(lot_ids)
