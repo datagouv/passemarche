@@ -20,16 +20,15 @@ module Candidate
     end
 
     def save_lots
-      lots_changed = lot_ids.sort != market_application.lot_ids.sort
       type_codes_before = market_application.applicable_market_type_codes
       market_application.update_declared_lots!(lot_ids)
       member.update!(lots_reviewed_at: Time.current)
-      follow_own_lots_change(type_codes_before, lots_changed)
+      follow_own_lots_change(type_codes_before)
       true
     end
 
-    def follow_own_lots_change(type_codes_before, lots_changed)
-      member.follow_own_lots_change!(type_codes_before:, type_codes_after: market_application.applicable_market_type_codes, lots_changed:)
+    def follow_own_lots_change(type_codes_before)
+      member.follow_own_lots_change!(type_codes_before:, type_codes_after: market_application.applicable_market_type_codes)
     end
   end
 end

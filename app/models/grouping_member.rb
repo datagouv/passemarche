@@ -121,11 +121,11 @@ class GroupingMember < ApplicationRecord
       lost_type_codes: self.lost_type_codes | lost_type_codes)
   end
 
-  def follow_own_lots_change!(type_codes_before:, type_codes_after:, lots_changed:)
+  def follow_own_lots_change!(type_codes_before:, type_codes_after:)
     if done? && (type_codes_after - type_codes_before).any?
       hold_for_new_typology!(type_codes_before)
-    elsif status_transmitted? && lots_changed
-      status_completed!
+    elsif done?
+      follow_transmitted_lots
     else
       restore_status_if_back_to(type_codes_after)
     end
@@ -141,7 +141,28 @@ class GroupingMember < ApplicationRecord
 
   def hold_for_new_typology!(type_codes_before)
     update!(status: :to_complete, to_complete_reason: :lot_added, to_complete_at: Time.current,
-      status_before_to_complete: status_transmitted? ? 'completed' : status, type_codes_before_to_complete: type_codes_before)
+      status_before_to_complete: transmitted_but_for_lots? ? 'transmitted' : status, type_codes_before_to_complete: type_codes_before)
+  end
+
+  def transmitted_but_for_lots?
+    status_transmitted? || (status_completed? && status_before_to_complete == 'transmitted')
+  end
+
+  def follow_transmitted_lots
+    return unless transmitted_but_for_lots?
+
+    if lots_unchanged_since_transmission?
+      update!(status: :transmitted, status_before_to_complete: nil)
+    else
+      update!(status: :completed, status_before_to_complete: 'transmitted')
+    end
+  end
+
+  def lots_unchanged_since_transmission?
+    return false if transmitted_at.nil?
+
+    history = MarketApplicationLotsHistory.new(market_application, since: transmitted_at)
+    history.added_lot_ids.empty? && history.removed_lot_ids.empty?
   end
 
   def holding_for_new_typology?
@@ -153,6 +174,7 @@ class GroupingMember < ApplicationRecord
     return if (type_codes - type_codes_before_to_complete).any?
 
     update!(status: status_before_to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
+    follow_transmitted_lots
   end
 
   def set_public_market

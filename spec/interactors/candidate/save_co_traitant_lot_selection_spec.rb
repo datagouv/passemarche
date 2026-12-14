@@ -71,8 +71,8 @@ RSpec.describe Candidate::SaveCoTraitantLotSelection, type: :interactor do
 
   context 'once the grouping is reopened after its submission' do
     before do
-      grouping.update!(last_submitted_at: 1.day.ago)
-      member.update!(status: :transmitted)
+      grouping.update!(last_submitted_at: Time.current)
+      member.update!(status: :transmitted, transmitted_at: grouping.last_submitted_at)
     end
 
     it 'moves a transmitted co-traitant who changes its lots to completed, so the change can be submitted' do
@@ -92,6 +92,30 @@ RSpec.describe Candidate::SaveCoTraitantLotSelection, type: :interactor do
       save([works_lot])
 
       expect(member.reload).to be_status_transmitted
+    end
+
+    it 'gives a transmitted co-traitant its status back when it unchecks the lot of a new typology' do
+      save([works_lot, services_lot])
+      save([works_lot])
+
+      expect(member.reload).to be_status_transmitted
+    end
+
+    it 'gives a transmitted co-traitant its status back when it comes back to its submitted lots' do
+      save([works_lot, other_works_lot])
+      save([works_lot])
+
+      expect(member.reload).to be_status_transmitted
+    end
+
+    it 'keeps completed a co-traitant who edited its form, even when it comes back to its submitted lots' do
+      member.mark_in_progress!
+      member.mark_completed!
+
+      save([works_lot, other_works_lot])
+      save([works_lot])
+
+      expect(member.reload).to be_status_completed
     end
   end
 
