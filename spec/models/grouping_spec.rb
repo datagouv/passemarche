@@ -253,6 +253,29 @@ RSpec.describe Grouping, type: :model do
     end
   end
 
+  describe '#buyer_submission_at' do
+    let(:grouping) do
+      create(:grouping, public_market:, submitted_at: Time.zone.local(2026, 4, 15, 10), submission_mode: :full,
+        last_submitted_at: Time.zone.local(2026, 4, 8, 10), sync_status: :sync_completed)
+    end
+
+    it 'is the date of the latest submission once the platform received it' do
+      expect(grouping.buyer_submission_at).to eq(Time.zone.local(2026, 4, 15, 10))
+    end
+
+    it 'falls back to the previous submission when the platform never received the latest one' do
+      grouping.update!(sync_status: :sync_failed)
+
+      expect(grouping.buyer_submission_at).to eq(Time.zone.local(2026, 4, 8, 10))
+    end
+
+    it 'is empty when the platform never received any submission' do
+      grouping.update!(sync_status: :sync_failed, last_submitted_at: nil)
+
+      expect(grouping.buyer_submission_at).to be_nil
+    end
+  end
+
   describe '#reopenable?' do
     let(:grouping) { create(:grouping, public_market:, submitted_at: 1.day.ago, submission_mode: :full, sync_status: :sync_completed) }
 

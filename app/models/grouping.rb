@@ -37,6 +37,8 @@ class Grouping < ApplicationRecord
   end
 
   def buyer_submission_at
+    return last_submitted_at if sync_failed?
+
     submitted_at || last_submitted_at
   end
 

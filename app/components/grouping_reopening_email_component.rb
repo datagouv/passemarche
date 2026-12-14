@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class GroupingReopeningEmailComponent < ViewComponent::Base
-  def initialize(market_name:, mandataire_name:)
+  def initialize(market_name:, mandataire_name:, body_key: 'body')
     @market_name = market_name
     @mandataire_name = mandataire_name
+    @body_key = body_key
   end
 
   def call
@@ -17,7 +18,7 @@ class GroupingReopeningEmailComponent < ViewComponent::Base
 
   def intro
     "#{reopening_explanation}<br><br>" \
-    "#{t('grouping_reopening_mailer.reopened.body')}".html_safe
+    "#{t("grouping_reopening_mailer.reopened.#{@body_key}")}".html_safe
   end
 
   def reopening_explanation

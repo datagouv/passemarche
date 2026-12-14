@@ -63,6 +63,14 @@ module Candidate
       { key: 'reopened_unchanged', color: :success, date: }
     end
 
+    def reopening_subtitle
+      held_at = grouping.buyer_submission_at
+      return I18n.t('candidate.grouping_reopening.subtitle_failed_delivery') unless held_at
+
+      key = grouping.sync_failed? ? 'subtitle_failed_delivery_previous_valid' : 'subtitle'
+      I18n.t("candidate.grouping_reopening.#{key}", date: I18n.l(held_at.to_date))
+    end
+
     def co_traitant_reopened_notice?
       viewing_as_co_traitant? && reopened? && !grouping.locked?
     end

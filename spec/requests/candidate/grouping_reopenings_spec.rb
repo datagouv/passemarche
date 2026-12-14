@@ -25,6 +25,26 @@ RSpec.describe 'Candidate::GroupingReopenings', type: :request do
       expect(body).to include(I18n.t('candidate.grouping_reopening.application_title'))
     end
 
+    it 'does not call valid a submission the platform never received' do
+      grouping.update!(sync_status: :sync_failed)
+
+      get grouping_reopening_candidate_market_application_path(mandataire_application.identifier)
+
+      body = Nokogiri::HTML(response.body).text
+      expect(body).to include('l’acheteur ne l’a pas reçue')
+      expect(body).not_to include('reste valable')
+    end
+
+    it 'keeps valid the previous submission when the platform never received the latest one' do
+      grouping.update!(sync_status: :sync_failed, last_submitted_at: Time.zone.local(2026, 4, 1, 10))
+
+      get grouping_reopening_candidate_market_application_path(mandataire_application.identifier)
+
+      body = Nokogiri::HTML(response.body).text
+      expect(body).to include('L’envoi de la dernière candidature à la plateforme de marché a échoué')
+      expect(body).to include('Celle soumise le 01/04/2026 reste valable')
+    end
+
     it 'goes back to the dashboard when the grouping is not submitted' do
       grouping.update!(submitted_at: nil)
 

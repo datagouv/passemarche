@@ -111,6 +111,7 @@ en:
       subject: "Your application can be edited again"
       intro: "%{mandataire_name} has reopened the group application for the tender: %{market_name}."
       body: "You can edit yours until they submit it again. The application already submitted remains valid until then."
+      body_without_valid_submission: "You can edit yours until they submit it again. The buyer did not receive the group application: it must be submitted again."
 
   source_types:
     authentic_source:
@@ -901,6 +902,8 @@ en:
     grouping_reopening:
       title: "Editing the group application"
       subtitle: "The application submitted on %{date} remains valid as long as you do not submit a new one."
+      subtitle_failed_delivery: "Sending the application to the procurement platform failed: the buyer did not receive it. Submit it again before the deadline."
+      subtitle_failed_delivery_previous_valid: "Sending the latest application to the procurement platform failed. The one submitted on %{date} remains valid as long as you do not submit a new one."
       choice_title: "Which information do you want to edit?"
       application_title: "The application information (equivalent to DC1 and DC2)"
       application_description: "The lots, the members, the application forms"

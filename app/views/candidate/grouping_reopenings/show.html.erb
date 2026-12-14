@@ -3,7 +3,7 @@
 <div class="fr-container fr-py-6w">
   <h1 class="fr-h2 fr-mb-1w"><%= t('candidate.grouping_reopening.title') %></h1>
   <p class="fr-text--sm fr-text--mention-grey fr-mb-4w">
-    <%= t('candidate.grouping_reopening.subtitle', date: l(@presenter.grouping.submitted_at.to_date)) %>
+    <%= @presenter.reopening_subtitle %>
   </p>
 
   <%= render 'candidate/grouping_dashboards/market_info', presenter: @presenter %>

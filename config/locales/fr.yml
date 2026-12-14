@@ -117,6 +117,7 @@ fr:
       subject: "Votre candidature peut à nouveau être modifiée"
       intro: "%{mandataire_name} a rouvert la candidature du groupement pour le marché : %{market_name}."
       body: "Vous pouvez modifier la vôtre jusqu'à ce qu'il la soumette à nouveau. La candidature déjà soumise reste valable d'ici là."
+      body_without_valid_submission: "Vous pouvez modifier la vôtre jusqu'à ce qu'il la soumette à nouveau. L'acheteur n'a pas reçu la candidature du groupement : elle doit être soumise à nouveau."
 
   source_types:
     authentic_source:
@@ -907,6 +908,8 @@ fr:
     grouping_reopening:
       title: "Modification de la candidature du groupement"
       subtitle: "La candidature soumise le %{date} reste valable tant que vous n'en soumettez pas une nouvelle."
+      subtitle_failed_delivery: "L’envoi de la candidature à la plateforme de marché a échoué : l’acheteur ne l’a pas reçue. Soumettez-la à nouveau avant la date limite."
+      subtitle_failed_delivery_previous_valid: "L’envoi de la dernière candidature à la plateforme de marché a échoué. Celle soumise le %{date} reste valable tant que vous n'en soumettez pas une nouvelle."
       choice_title: "Quelles informations souhaitez-vous modifier ?"
       application_title: "Les informations de la candidature (équivalent DC1 et DC2)"
       application_description: "Les lots, les membres, les informations des formulaires de candidature"

@@ -20,6 +20,21 @@ RSpec.describe GroupingReopeningMailer, type: :mailer do
       .to include('Atlantique Bâtiment a rouvert la candidature du groupement pour le marché : Rénovation du gymnase.')
   end
 
+  it 'reminds that the submission held by the buyer remains valid' do
+    grouping.update!(last_submitted_at: 1.day.ago)
+
+    expect(mail.text_part.body.decoded).to include('La candidature déjà soumise reste valable')
+  end
+
+  it 'does not call valid a submission the platform never received' do
+    grouping.update!(last_submitted_at: nil, sync_status: :sync_failed)
+
+    text = mail.text_part.body.decoded
+    expect(text).not_to include('reste valable')
+    expect(text).to include("L'acheteur n'a pas reçu la candidature du groupement")
+    expect(mail.html_part.body.decoded).to include('doit être soumise à nouveau')
+  end
+
   it 'has no button' do
     expect(mail.html_part.body.decoded).not_to include('fr-btn')
   end
