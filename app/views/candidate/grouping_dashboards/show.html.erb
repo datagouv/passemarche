@@ -5,7 +5,12 @@
   <p class="fr-text--sm fr-text--mention-grey fr-mb-4w"><%= t('candidate.grouping_dashboard.subtitle') %></p>
 
   <% if @presenter.co_traitant_reopened_notice? %>
-    <%= render Grouping::AlertComponent.new(type: :info, title: t('candidate.grouping_dashboard.reopened_co_traitant_title')) do %>
+    <%= render Grouping::AlertComponent.new(type: :info, title: t('candidate.grouping_dashboard.reopened_co_traitant_title')) do |alert| %>
+      <% alert.with_action do %>
+        <%= link_to t('candidate.grouping_dashboard.action_edit'),
+              grouping_application_edit_path(@presenter.identifier, market_with_lots: @presenter.market_with_lots?),
+              class: 'fr-btn fr-btn--sm fr-btn--secondary fr-icon-edit-line fr-btn--icon-left' %>
+      <% end %>
       <%= t('candidate.grouping_dashboard.reopened_co_traitant_body') %>
     <% end %>
   <% end %>

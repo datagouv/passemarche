@@ -3,4 +3,7 @@
     <h3 class="fr-alert__title"><%= title %></h3>
   <% end %>
   <p><%= content %></p>
+  <% if action? %>
+    <div class="fr-mt-2w"><%= action %></div>
+  <% end %>
 </div>

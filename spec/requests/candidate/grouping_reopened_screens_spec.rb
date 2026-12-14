@@ -94,6 +94,13 @@ RSpec.describe 'Grouping screens once reopened', type: :request do
       expect(body_text).to include('Transmise')
     end
 
+    it 'offers to edit its application from the reopening alert' do
+      get grouping_dashboard_candidate_market_application_path(co_traitant_application.identifier)
+
+      alert = Nokogiri::HTML(response.body).at_css('.fr-alert', text: 'Le mandataire a rouvert la candidature du groupement')
+      expect(alert.at_css('a.fr-btn', text: 'Modifier ma candidature')).to be_present
+    end
+
     it 'no longer says it can edit its application once the deadline has passed' do
       public_market.update_column(:deadline, 1.day.ago)
 
