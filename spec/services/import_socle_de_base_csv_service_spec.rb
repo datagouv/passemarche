@@ -269,6 +269,76 @@ RSpec.describe ImportSocleDeBaseCsvService do
       end
     end
 
+    context 'with invalid market types' do
+      let(:invalid_csv) { Tempfile.new(['invalid_market_types', '.csv']) }
+      let(:attestation_market_types) { 'works' }
+
+      before do
+        rows = File.readlines(csv_path)
+        rows[1] = rows[1].sub(/;works, services$/, ";#{siret_market_types}")
+        rows[2] = rows[2].sub(/;works$/, ";#{attestation_market_types}")
+        invalid_csv.write(rows.join)
+        invalid_csv.rewind
+      end
+
+      after { invalid_csv.close! }
+
+      context 'when a market type code is unknown' do
+        let(:siret_market_types) { 'works, travaux' }
+
+        it 'returns failure naming the line, the key and the unknown code' do
+          result = described_class.call(csv_file: invalid_csv)
+
+          expect(result).not_to be_success
+          expect(result.errors).to include('Ligne 2 (test_siret) : type de marché inconnu « travaux »')
+        end
+
+        it 'rejects the file at preview time' do
+          result = described_class.call(csv_file: invalid_csv, dry_run: true)
+
+          expect(result).not_to be_success
+        end
+
+        it 'does not persist any row, even the valid ones' do
+          expect { described_class.call(csv_file: invalid_csv) }
+            .not_to(change { [MarketAttribute.count, Category.count, Subcategory.count] })
+        end
+
+        it 'does not soft-delete existing attributes' do
+          existing = create(:market_attribute, key: 'existing_field')
+
+          described_class.call(csv_file: invalid_csv)
+
+          expect(existing.reload.deleted_at).to be_nil
+        end
+      end
+
+      context 'when a row has no market type' do
+        let(:siret_market_types) { 'works' }
+        let(:attestation_market_types) { '' }
+
+        it 'returns failure naming the line and the key' do
+          result = described_class.call(csv_file: invalid_csv)
+
+          expect(result).not_to be_success
+          expect(result.errors).to include('Ligne 3 (test_attestation) : aucun type de marché')
+        end
+      end
+
+      context 'when market types do not exist yet in the database' do
+        let(:siret_market_types) { 'works, services' }
+
+        before { MarketType.delete_all }
+
+        it 'returns failure instead of creating attributes without market type' do
+          result = described_class.call(csv_file: invalid_csv)
+
+          expect(result).not_to be_success
+          expect(MarketAttribute.count).to eq(0)
+        end
+      end
+    end
+
     context 'with existing categories' do
       let!(:category) do
         create(:category, key: 'identite_entreprise', buyer_label: 'Old label', candidate_label: 'Old')

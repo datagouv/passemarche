@@ -3,6 +3,8 @@
 require 'csv'
 
 class ImportSocleDeBaseCsvService < ApplicationService
+  class InvalidRowError < StandardError; end
+
   Result = Struct.new(:success, :statistics, :errors, :changes) do
     alias_method :success?, :success
   end
@@ -45,12 +47,7 @@ class ImportSocleDeBaseCsvService < ApplicationService
     rows = parse_csv
     return build_result unless @errors.empty?
 
-    if @dry_run
-      run_in_preview(rows)
-    else
-      import_rows(rows)
-      soft_delete_missing
-    end
+    @dry_run ? run_in_preview(rows) : import_rows(rows)
     build_result
   end
 
@@ -91,6 +88,9 @@ class ImportSocleDeBaseCsvService < ApplicationService
   def import_rows(rows)
     ActiveRecord::Base.transaction do
       rows.each_with_index { |row, index| import_single_row(row, index + 2) }
+      raise ActiveRecord::Rollback if @errors.any?
+
+      soft_delete_missing
     end
   end
 
@@ -99,7 +99,7 @@ class ImportSocleDeBaseCsvService < ApplicationService
     return @statistics[:skipped] += 1 if key.blank?
 
     persist_row(row, key)
-  rescue ActiveRecord::RecordInvalid => e
+  rescue ActiveRecord::RecordInvalid, InvalidRowError => e
     @errors << "Ligne #{line_number} (#{key}) : #{e.message}"
     @statistics[:skipped] += 1
   end
@@ -169,14 +169,23 @@ class ImportSocleDeBaseCsvService < ApplicationService
   end
 
   def assign_market_types(attribute, row)
-    raw = row[COLUMN[:market_types]].to_s
-    codes = raw.split(',').map(&:strip).compact_blank
-    attribute.market_types.clear
+    codes = market_type_codes(row)
+    raise InvalidRowError, 'aucun type de marché' if codes.empty?
 
-    codes.each do |code|
-      market_type = MarketType.find_by(code:)
-      attribute.market_types << market_type if market_type
-    end
+    market_types = MarketType.where(code: codes).to_a
+    unknown_codes = codes - market_types.map(&:code)
+    raise InvalidRowError, unknown_market_types_message(unknown_codes) if unknown_codes.any?
+
+    attribute.market_types = market_types
+  end
+
+  def market_type_codes(row)
+    row[COLUMN[:market_types]].to_s.split(',').map(&:strip).compact_blank.uniq
+  end
+
+  def unknown_market_types_message(codes)
+    quoted_codes = codes.map { |code| "« #{code} »" }.join(', ')
+    codes.one? ? "type de marché inconnu #{quoted_codes}" : "types de marché inconnus #{quoted_codes}"
   end
 
   def run_in_preview(rows)
