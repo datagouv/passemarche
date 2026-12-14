@@ -58,7 +58,8 @@ Feature: Mandataire submits the grouping candidacy
     When I add a co-traitant with SIRET "80245139600021" and email "contact@menuiseries-loire.fr"
     And I click on "Continuer"
     And I click on "Confirmer et envoyer les invitations"
-    Then I should not see "Soumettre sans la totalité des candidatures"
+    Then I should be on the grouping dashboard
+    And I should not see "Soumettre sans la totalité des candidatures"
     And the "Soumettre la candidature" button should be disabled
 
   @javascript
@@ -66,6 +67,7 @@ Feature: Mandataire submits the grouping candidacy
     When I add a co-traitant with SIRET "80245139600021" and email "contact@menuiseries-loire.fr"
     And I click on "Continuer"
     And I click on "Confirmer et envoyer les invitations"
+    Then I should be on the grouping dashboard
     And I navigate to the "exclusion_criteria" step
     And I submit the form
     And I should see "Étape 3 sur 5"
@@ -82,6 +84,7 @@ Feature: Mandataire submits the grouping candidacy
     When I add a co-traitant with SIRET "80245139600021" and email "contact@menuiseries-loire.fr"
     And I click on "Continuer"
     And I click on "Confirmer et envoyer les invitations"
+    Then I should be on the grouping dashboard
     And I navigate to the "summary" step
     And I complete the application on summary step
     Then I should be on the grouping dashboard
@@ -97,6 +100,7 @@ Feature: Mandataire submits the grouping candidacy
     When I add a co-traitant with SIRET "80245139600021" and email "contact@menuiseries-loire.fr"
     And I click on "Continuer"
     And I click on "Confirmer et envoyer les invitations"
+    Then I should be on the grouping dashboard
     And I navigate to the "exclusion_criteria" step
     And I submit the form
     And I should see "Étape 3 sur 5"
@@ -113,6 +117,7 @@ Feature: Mandataire submits the grouping candidacy
     When I add a co-traitant with SIRET "80245139600021" and email "contact@menuiseries-loire.fr"
     And I click on "Continuer"
     And I click on "Confirmer et envoyer les invitations"
+    Then I should be on the grouping dashboard
     And I navigate to the "exclusion_criteria" step
     And I submit the form
     And I should see "Étape 3 sur 5"

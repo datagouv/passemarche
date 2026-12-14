@@ -50,7 +50,9 @@ end
 When('I choose {string} and submit') do |option_label|
   click_button I18n.t('buyer.setup.rc_notice.close') if page.has_button?(I18n.t('buyer.setup.rc_notice.close'), wait: 1)
   find(:label, option_label, visible: :all).click
+  previous_path = page.current_path
   click_button I18n.t('buyer.public_markets.navigation.next')
+  expect(page).not_to have_current_path(previous_path)
 end
 
 When('I visit the summary page for the completed market') do
