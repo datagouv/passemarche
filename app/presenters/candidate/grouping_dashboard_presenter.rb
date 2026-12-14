@@ -14,6 +14,18 @@ module Candidate
       submitted: { key: 'co_traitant_submission_done', color: :success },
       deadline_passed: { key: 'co_traitant_deadline_passed', color: :warning }
     }.freeze
+    SUBMISSION_NOTICES = {
+      ready: { title: 'candidate.grouping_dashboard.submission_ready_title',
+               body: 'candidate.grouping_dashboard.submission_ready_body', color: :success },
+      pending: { title: 'candidate.grouping_dashboard.submission_pending_title',
+                 body: 'candidate.grouping_dashboard.submission_pending_body', color: :warning },
+      reopened_pending: { title: 'candidate.grouping_dashboard.reopened_pending_title',
+                          body: 'candidate.grouping_dashboard.reopened_pending_body', color: :warning },
+      reopened_ready: { title: 'candidate.grouping_dashboard.reopened_ready_title',
+                        body: 'candidate.grouping_dashboard.reopened_ready_body', color: :warning },
+      reopened_unchanged: { title: 'candidate.grouping_dashboard.reopened_unchanged_title',
+                            body: 'candidate.grouping_dashboard.reopened_unchanged_body', color: :success }
+    }.freeze
     LOT_TAG_BADGE_CLASSES = { removed: 'fr-badge--warning', added: 'fr-badge--info' }.freeze
     STATUS_BADGE_CLASSES = {
       in_progress: 'fr-badge--info fr-badge--no-icon',
@@ -53,14 +65,11 @@ module Candidate
 
     delegate :submitted?, :submittable?, :partially_submittable?, :reopenable?, :reopened?, to: :grouping
 
-    def submission_notice(state)
-      return { key: "submission_#{state}", color: state == :ready ? :success : :warning } unless reopened?
+    def submission_notice
+      notice = SUBMISSION_NOTICES.fetch(submission_state)
+      date = I18n.l(grouping.last_submitted_at.to_date, format: :day_month) if reopened?
 
-      date = I18n.l(grouping.last_submitted_at.to_date, format: :day_month)
-      return { key: 'reopened_pending', color: :warning, date: } if grouping.any_member_editing?
-      return { key: 'reopened_ready', color: :warning, date: } if grouping.any_member_completed?
-
-      { key: 'reopened_unchanged', color: :success, date: }
+      { title: I18n.t(notice[:title]), body: I18n.t(notice[:body], date:), color: notice[:color] }
     end
 
     def reopening_subtitle
@@ -190,6 +199,14 @@ module Candidate
     private
 
     attr_reader :market_application
+
+    def submission_state
+      return submittable? ? :ready : :pending unless reopened?
+      return :reopened_pending if grouping.any_member_editing?
+      return :reopened_ready if grouping.any_member_completed?
+
+      :reopened_unchanged
+    end
 
     def lots_notices
       @lots_notices ||= Candidate::GroupingLotsNoticesPresenter.new(grouping)
