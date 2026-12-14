@@ -252,11 +252,29 @@ RSpec.describe Candidate::DashboardApplicationPresenter do
       before do
         grouping.update!(last_submitted_at: Time.zone.local(2026, 10, 21, 10))
         market_application.update!(completed_at: Time.zone.local(2026, 10, 19, 10))
-        market_application.grouping_member.update!(status: :transmitted)
+        market_application.grouping_member.update!(status: :transmitted, transmitted_at: Time.zone.local(2026, 10, 21, 10))
       end
 
       it 'stays submitted, the previous submission being held by the buyer' do
         expect(presenter.status).to eq(:submitted)
+        expect(presenter.dated_on_label).to eq('Déposée le 21 octobre 2026')
+      end
+
+      it 'lets the co-traitant edit its application' do
+        expect(presenter.actions).to eq(%i[edit])
+      end
+
+      it 'stays submitted while the co-traitant edits its application' do
+        market_application.grouping_member.update!(status: :in_progress)
+
+        expect(presenter.status).to eq(:submitted)
+        expect(presenter.actions).to eq(%i[edit])
+      end
+
+      it 'only offers to view the submitted part once the deadline has passed' do
+        public_market.update_column(:deadline, 1.day.ago)
+
+        expect(presenter.actions).to eq(%i[view])
       end
     end
 

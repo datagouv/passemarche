@@ -126,7 +126,7 @@ module Candidate
     end
 
     def co_traitant_part_reopened_before_transmission?
-      kind == :co_traitant && grouping.reopened? && public_market.open? && !market_application.grouping_member.done?
+      kind == :co_traitant && grouping.reopened? && public_market.open? && !market_application.grouping_member.part_held_by_buyer?
     end
 
     def status_date
@@ -141,7 +141,7 @@ module Candidate
     end
 
     def co_traitant_actions
-      return %i[edit] if %i[in_progress to_complete].include?(status)
+      return %i[edit] if %i[in_progress to_complete].include?(status) || (status == :submitted && !grouping.locked?)
 
       market_application.completed? ? %i[view] : []
     end

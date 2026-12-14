@@ -91,7 +91,7 @@ class Grouping < ApplicationRecord
 
     transaction do
       update!(submitted_at: Time.zone.now, submission_mode: mode, sync_status: :sync_pending)
-      grouping_members.status_completed.find_each(&:mark_transmitted!)
+      grouping_members.where(status: GroupingMember::DONE_STATUSES).find_each { |member| member.transmit!(submitted_at:) }
     end
   end
 
@@ -100,7 +100,7 @@ class Grouping < ApplicationRecord
     return reopen_after_failed_delivery! if sync_failed?
 
     transaction do
-      grouping_members.status_completed.find_each(&:mark_transmitted!)
+      grouping_members.status_completed.find_each { |member| member.transmit!(submitted_at:) }
       update!(last_submitted_at: submitted_at, submitted_at: nil, submission_mode: nil)
     end
   end
@@ -109,7 +109,7 @@ class Grouping < ApplicationRecord
 
   def reopen_after_failed_delivery!
     transaction do
-      grouping_members.status_transmitted.find_each(&:status_completed!)
+      grouping_members.status_transmitted.find_each { |member| member.update!(status: :completed, transmitted_at: nil) }
       update!(submitted_at: nil, submission_mode: nil)
     end
   end

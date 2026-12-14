@@ -240,6 +240,18 @@ RSpec.describe Grouping, type: :model do
       expect(grouping.mandataire_grouping_member.reload).to be_status_transmitted
       expect(in_progress.reload).to be_status_in_progress
     end
+
+    it 'records which members have their part in the submission held by the buyer' do
+      grouping = create(:grouping, public_market:, last_submitted_at: 1.day.ago, sync_status: :sync_completed)
+      grouping.mandataire_grouping_member.update!(status: :transmitted, transmitted_at: 1.day.ago)
+      in_progress = create(:grouping_member, :co_traitant, grouping:, status: :in_progress, transmitted_at: 1.day.ago,
+        invitation_token_created_at: 2.days.ago)
+
+      grouping.submit!(mode: :partial)
+
+      expect(grouping.mandataire_grouping_member.reload).to be_part_held_by_buyer
+      expect(in_progress.reload).not_to be_part_held_by_buyer
+    end
   end
 
   describe '#submit! after a reopening' do
@@ -333,6 +345,14 @@ RSpec.describe Grouping, type: :model do
         grouping.reopen!
 
         expect(grouping.mandataire_grouping_member.reload).to be_status_completed
+      end
+
+      it 'does not count the members as held by the buyer' do
+        grouping.mandataire_grouping_member.update!(transmitted_at: grouping.submitted_at)
+
+        grouping.reopen!
+
+        expect(grouping.mandataire_grouping_member.reload).not_to be_part_held_by_buyer
       end
     end
 
