@@ -599,25 +599,21 @@ fr:
         no_option: Non
         steps:
           identite_entreprise:
-            title: Les informations concernant l'identité de l'entreprise
             optional_fields_title: Informations complémentaires sur l'identité de l'entreprise
             optional_fields_description: Vous pouvez sélectionner une ou plusieurs informations complémentaires qui seront demandées aux candidats
           motifs_exclusion:
-            title: "Les motifs d'exclusion"
             box_title: "Motifs d'exclusion obligatoire et facultative"
             box_content_html: "Conformément à l'article R2144-4 du CCP, \"L'acheteur ne peut exiger que du seul candidat auquel il est envisagé d'attribuer le marché qu'il justifie ne pas relever d'un motif d'exclusion de la procédure de passation du marché.\" Ainsi, le contrôle de ces justificatifs récupérés automatiquement n'intervient qu'au stade de l'attribution, auprès du seul attributaire pressenti. A la phase candidature, l'attestation sur l'honneur du candidat qu'il n'entre dans aucun des cas de motif d'exclusion suffit (article R. 2143-3 du CCP)."
             optional_fields_title: Les motifs d'exclusion facultative
             optional_fields_description: Vous pouvez sélectionner un ou plusieurs motifs d'exclusion facultative en considération de l'objet du marché ou à ses conditions d'exécution.
             optional_question: Souhaitez-vous demander d'autres motifs d'exclusion facultative ?
           capacite_economique_financiere:
-            title: Les renseignements complémentaires relatifs aux capacités économiques et financières des candidats
             subtitle: Ces documents et informations sont facultatifs, si vous les sélectionnez, ils seront demandés aux candidats
             box_title: Précision concernant les informations complémentaires
             box_content_html: "Afin de favoriser la candidature des PME, l'acheteur est invité à limiter les renseignements complémentaires aux informations strictement pertinentes en considération de l'objet du marché ou à ses conditions d'exécution (article L. 2142-1 du Code de la commande publique). <br /> Certains justificatifs (assurance, bilans ou extraits de bilans, etc.) ne s'appliquent pas à toutes les entreprises au stade de la candidature. Il appartient à l'acheteur d'en tenir compte."
             optional_fields_title: Capacités économiques et financières des candidats
             optional_fields_description: Vous pouvez sélectionner une ou plusieurs informations qui seront demandées aux candidats
           capacites_techniques_professionnelles:
-            title: Les renseignements complémentaires relatifs aux capacités techniques et professionnelles des candidats
             subtitle: Ces documents et informations sont facultatifs, si vous les sélectionnez, ils seront demandés aux candidats
             box_title: Précision concernant les informations complémentaires
             box_content_html: "Afin de favoriser la candidature des PME, l'acheteur est invité à limiter les renseignements complémentaires aux informations strictement pertinentes en considération de l'objet du marché ou à ses conditions d'exécution (article L. 2142-1 du Code de la commande publique). <br /> Certains justificatifs (assurance, bilans ou extraits de bilans, etc.) ne s'appliquent pas à toutes les entreprises au stade de la candidature. Il appartient à l'acheteur d'en tenir compte."
@@ -1300,40 +1296,8 @@ fr:
         api_data_recovery_status: "Récupération automatique des données"
         market_and_company_information: "Les informations du marché et de votre entreprise"
         attestation_motifs_exclusion: "Les motifs d'exclusion"
-        exclusion_criteria: "Les justificatifs relatifs aux motifs d'exclusion obligatoires"
-        economic_capacities: "Les capacités économiques et financières"
-        technical_capacities: "Les capacités techniques et professionnelles"
         summary: "Synthèse de votre candidature"
 
-      manual_subcategories:
-        market_information: "Informations du marché"
-
-      market_and_company_information:
-        title: "Les informations du marché et de votre entreprise"
-        subtitle: "Lorem ipsum..."
-        subcategories:
-          market_information: "Informations du marché"
-          company_information: "Informations de votre entreprise"
-          contact_information: "Informations de contact"
-      exclusion_criteria:
-        title: "Les justificatifs relatifs aux motifs d'exclusion obligatoires"
-        subtitle: "Lorem ipsum..."
-      economic_capacities:
-        title: "Les capacités économiques et financières"
-        subtitle: "Lorem ipsum..."
-        subcategories:
-          annual_turnover: "Chiffre d'affaires"
-          financial_statements: "Bilans"
-          professional_risk_insurance: "Banque et assurance"
-      technical_capacities:
-        title: "Les capacités techniques et professionnelles"
-        subtitle: "Lorem ipsum..."
-        subcategories:
-              workforce: "Les effectifs"
-              professional_certificates: "Les certificats"
-              achievements: "Les réalisations"
-              equipment_quality: "Outillage, matériel"
-              quality_environment: "Assurance et qualité"
       summary:
         title: "Synthèse de votre candidature"
         subtitle: "Vous trouverez ci-dessous la synthèse des informations que vous avez renseignées pour votre candidature. <br /> Vous pouvez les vérifier et, si nécessaire, les modifier en revenant aux étapes précédentes du formulaire avant validation."
