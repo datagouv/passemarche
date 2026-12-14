@@ -129,6 +129,7 @@ en:
       short: "%d %b"
       long: "%A %d %B %Y"
       day_month_year: "%-d %B %Y"
+      day_month: "%d/%m"
     day_names:
       - Sunday
       - Monday
@@ -684,6 +685,7 @@ en:
           in_progress: "In progress"
           submitted: "Submitted to platform"
           sent_to_mandataire: "Sent to the lead"
+          to_complete: "To complete"
           deadline_passed: "Deadline passed"
         delete_modal:
           title: "Delete application"
@@ -788,6 +790,11 @@ en:
         modify: "Edit composition"
         submit: "Confirm and send invitations"
     lot_selection:
+      retransmission_title: "Your application must be sent again"
+      retransmission_body: "Your information is already filled in. Send your application to the lead contractor again."
+      verify_and_transmit: "Check and send"
+      new_lot_badge: "New"
+      new_typology_alert: "You chose a lot of a different type from those in your current application. Additional information will be requested, and you will have to send your application to the lead contractor again."
       title: "Select one or more lot(s)"
       subtitle: "Select the lot(s) you wish to submit an application for."
       co_traitant_title: "Select the lots for your application"
@@ -914,8 +921,29 @@ en:
       status_in_progress: "In progress"
       status_completed: "Completed"
       status_to_complete: "To complete"
+      status_reason:
+        lots_removed: "Lots removed on %{date}."
+        lot_added: "Lot added on %{date}."
       status_submitted: "Submitted"
       declared_lots_not_provided: "Not provided"
+      declared_lots_none: "No lot"
+      declared_lots_modified: "lots changed"
+      lots_changed_notice: "The list of lots was changed by the lead contractor on %{date}"
+      lot_tag_removed: "Removed"
+      lot_tag_added: "added"
+      lots_alerts:
+        truncated:
+          title: "Your application is truncated"
+          body: "The lead contractor removed a %{typology} lot from the group. The %{typology} information is no longer part of your application. It is kept and will come back if the lead contractor puts the lot back. No action is required on your part."
+        no_lot_left:
+          title: "You no longer have any lot in this application"
+          body: "The lead contractor removed a lot from the group, so you no longer have any lot. Choose another lot to complete your application, then send it to the lead contractor."
+        lot_added:
+          title: "A lot has been added to the group"
+          body: "You can answer it if you wish by editing your application. Without any action on your part, your application does not change."
+        new_typology:
+          title: "Additional information is requested"
+          body: "The lead contractor added lots of another type than the lots already selected. In a joint and several group, each member is committed to every lot. Complete your application, then send it to the lead contractor."
       declared_lots_all: "All lots"
       action_edit: "Edit my application"
       action_complete: "Complete my application"

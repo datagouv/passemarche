@@ -6,6 +6,7 @@ class MarketApplicationPresenter
   include LotLabelConcern
   include MultiTypeLotConcern
   include MarketInformationLotsConcern
+  include CoTraitantLotsChangeConcern
 
   delegate :name, :siret, to: :public_market, prefix: :market
   delegate :attestation, :solidaire_co_traitant?, :part_of_grouping?, :co_traitant_of_grouping?,
@@ -172,7 +173,7 @@ class MarketApplicationPresenter
   end
 
   def cta_translation_key
-    form_started? ? 'candidate.lot_selection.modify' : 'candidate.lot_selection.start'
+    form_started? && !completion_requested? ? 'candidate.lot_selection.modify' : 'candidate.lot_selection.start'
   end
 
   # === PROGRESS METHODS ===

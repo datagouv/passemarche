@@ -292,9 +292,37 @@ RSpec.describe GroupingMember, type: :model do
     it 'moves a completed member to to_complete' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
 
-      member.mark_to_complete!
+      member.mark_to_complete!(reason: :lots_removed)
 
-      expect(member).to be_status_to_complete
+      expect(member.reload).to have_attributes(status: 'to_complete', to_complete_reason: 'lots_removed')
+      expect(member.to_complete_at).to be_within(1.minute).of(Time.current)
+    end
+
+    it 'refuses a reason it cannot explain' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      expect { member.mark_to_complete!(reason: :unknown) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(member.reload).to be_status_completed
+    end
+  end
+
+  describe '#record_lots_change!' do
+    let(:member) { create(:grouping_member, :co_traitant, grouping:, lost_type_codes: ['services']) }
+
+    it 'dates the change and keeps the typologies lost so far' do
+      member.record_lots_change!(removal: true, lost_type_codes: ['works'])
+
+      expect(member.reload.lost_type_codes).to contain_exactly('services', 'works')
+      expect(member.lots_changed_at).to eq(member.lots_removed_at)
+    end
+
+    it 'keeps the date of the last removal when the change is an addition' do
+      member.update!(lots_removed_at: 2.days.ago)
+
+      member.record_lots_change!(removal: false, lost_type_codes: [])
+
+      expect(member.reload.lots_removed_at).to be_within(1.second).of(2.days.ago)
+      expect(member.lots_changed_at).to be_within(1.minute).of(Time.current)
     end
   end
 
@@ -311,6 +339,17 @@ RSpec.describe GroupingMember, type: :model do
       member = create(:grouping_member, :co_traitant, grouping:, status: :in_progress)
 
       expect(member.destroy).to be_truthy
+    end
+  end
+
+  describe '#mark_completed!' do
+    it 'forgets the status it had before a lots change' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :to_complete,
+        status_before_to_complete: 'completed', type_codes_before_to_complete: ['works'])
+
+      member.mark_completed!
+
+      expect(member.reload).to have_attributes(status: 'completed', status_before_to_complete: nil, type_codes_before_to_complete: [])
     end
   end
 

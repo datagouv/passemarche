@@ -10,10 +10,12 @@ module Candidate
     STATUS_BADGE_CLASSES = {
       in_progress: 'fr-badge--info',
       sent_to_mandataire: 'fr-badge--success',
+      to_complete: 'fr-badge--warning',
       submitted: 'fr-badge--success',
       deadline_passed: 'fr-badge--warning'
     }.freeze
     COMPLETED_STATUSES = %i[sent_to_mandataire submitted].freeze
+    IN_PROGRESS_STATUSES = %i[in_progress to_complete].freeze
 
     attr_reader :market_application
 
@@ -24,7 +26,8 @@ module Candidate
         new(market_application, public_market: market_application.public_market).status
       end
 
-      { in_progress: statuses.count(:in_progress), completed: statuses.count { |status| COMPLETED_STATUSES.include?(status) } }
+      { in_progress: statuses.count { |status| IN_PROGRESS_STATUSES.include?(status) },
+        completed: statuses.count { |status| COMPLETED_STATUSES.include?(status) } }
     end
 
     def initialize(market_application, public_market:)
@@ -68,6 +71,8 @@ module Candidate
     def status
       @status ||= if market_application.submitted_to_platform?
                     :submitted
+                  elsif awaiting_co_traitant_completion?
+                    :to_complete
                   elsif kind == :co_traitant && market_application.completed?
                     :sent_to_mandataire
                   elsif !public_market.open?
@@ -112,6 +117,10 @@ module Candidate
       market_application.grouping_member&.grouping
     end
 
+    def awaiting_co_traitant_completion?
+      kind == :co_traitant && public_market.open? && market_application.grouping_member.status_to_complete?
+    end
+
     def status_date
       case status
       when :submitted then market_application.submitted_to_platform_at
@@ -124,7 +133,7 @@ module Candidate
     end
 
     def co_traitant_actions
-      return %i[edit] if status == :in_progress
+      return %i[edit] if %i[in_progress to_complete].include?(status)
 
       market_application.completed? ? %i[view] : []
     end

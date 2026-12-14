@@ -38,8 +38,17 @@
               <span class="fr-badge fr-badge--sm <%= presenter.member_status_badge_class(member) %>">
                 <%= presenter.member_status_label(member) %>
               </span>
+              <% if (reason = presenter.member_status_reason(member)) %>
+                <p class="fr-text--xs fr-text--mention-grey fr-mb-0 fr-mt-1v"><%= reason %></p>
+              <% end %>
             </td>
-            <td><%= presenter.declared_lots_label(member) %></td>
+            <td>
+              <% if (badge = presenter.declared_lots_badge(member)) %>
+                <span class="fr-badge fr-badge--sm fr-badge--warning"><%= badge %></span>
+              <% else %>
+                <%= presenter.declared_lots_label(member) %>
+              <% end %>
+            </td>
             <td>
               <%= render Grouping::MemberActionsComponent.new(member:, market_application:, presenter:) %>
             </td>
