@@ -23,12 +23,12 @@ RSpec.describe Grouping, type: :model do
     end
   end
 
-  describe '#all_members_completed?' do
+  describe '#all_members_done?' do
     it 'is false when at least one member is not completed' do
       grouping = create(:grouping, public_market:)
       create(:grouping_member, :co_traitant, grouping:, status: :in_progress)
 
-      expect(grouping.all_members_completed?).to be false
+      expect(grouping.all_members_done?).to be false
     end
 
     it 'is true when every member, mandataire included, is completed' do
@@ -36,7 +36,7 @@ RSpec.describe Grouping, type: :model do
       grouping.mandataire_grouping_member.update!(status: :completed)
       create(:grouping_member, :co_traitant, grouping:, status: :completed)
 
-      expect(grouping.all_members_completed?).to be true
+      expect(grouping.all_members_done?).to be true
     end
   end
 
@@ -104,6 +104,12 @@ RSpec.describe Grouping, type: :model do
       create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: 2.days.ago)
 
       expect(grouping.lots_changes_since).to be_within(1.second).of(1.hour.ago)
+    end
+
+    it 'starts from the invitation of a member invited after the last submission' do
+      grouping = create(:grouping, public_market:, last_submitted_at: 2.days.ago)
+
+      expect(grouping.lots_changes_since(invited_at: 1.hour.ago)).to be_within(1.second).of(1.hour.ago)
     end
   end
 

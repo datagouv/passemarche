@@ -20,7 +20,7 @@ class Grouping < ApplicationRecord
   enum :legal_type, { conjoint: 0, solidaire: 1, conjoint_mandataire_solidaire: 2 }, prefix: true
   enum :submission_mode, { full: 0, partial: 1 }, prefix: true, validate: { allow_nil: true }
 
-  def all_members_completed?
+  def all_members_done?
     grouping_members.where.not(status: GroupingMember::DONE_STATUSES).none?
   end
 
@@ -55,19 +55,19 @@ class Grouping < ApplicationRecord
   end
 
   def submittable?
-    !submitted? && composition_confirmed? && all_members_completed? && grouping_members.status_completed.exists?
+    !submitted? && composition_confirmed? && all_members_done? && any_member_completed?
   end
 
   def partially_submittable?
-    !submitted? && composition_confirmed? && any_member_started? && !all_members_completed?
+    !submitted? && composition_confirmed? && any_member_started? && !all_members_done?
   end
 
   def invitations_sent_at
     grouping_members.co_traitant.minimum(:invitation_token_created_at)
   end
 
-  def lots_changes_since
-    [invitations_sent_at, last_submitted_at].compact.max
+  def lots_changes_since(invited_at: invitations_sent_at)
+    [invited_at, last_submitted_at].compact.max
   end
 
   def lots_history(since: lots_changes_since)
