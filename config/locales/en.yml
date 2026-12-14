@@ -1548,6 +1548,7 @@ en:
         error: "Error during import: %{message}"
         expired: "The import file has expired. Please restart the import."
       import_preview:
+        environment_notice: "This import only applies to this environment. To avoid discrepancies, run the same import on the other environments."
         title: "Import preview"
         summary: "%{creates} creation(s), %{updates} update(s), %{deletes} archiving(s)"
         create_badge: "Creation"
@@ -1579,6 +1580,8 @@ en:
         mandatory:
           title: "Default fields"
           tooltip: "Fields required for any application"
+      market_type_counts:
+        title: "Active fields per market type"
       badges:
         mandatory: "Mandatory"
         optional: "Additional"

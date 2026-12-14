@@ -51,3 +51,14 @@
     </div>
   </div>
 </div>
+
+<div class="fr-mb-3w">
+  <h2 class="fr-text--md fr-text--bold fr-mb-1w"><%= t('admin.socle_de_base.market_type_counts.title') %></h2>
+  <ul class="fr-tags-group">
+    <% @stats.count_by_market_type.each do |code, count| %>
+      <li>
+        <p class="fr-tag" data-market-type-count><%= t("market_types.#{code}", default: code.humanize) %> <%= count %></p>
+      </li>
+    <% end %>
+  </ul>
+</div>

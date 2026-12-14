@@ -23,3 +23,10 @@ end
 Then('I should see the missing file error') do
   expect(page).to have_content(I18n.t('admin.socle_de_base.import.no_file'))
 end
+
+When('I preview the import of the test CSV file') do
+  csv_path = Rails.root.join('spec/fixtures/files/socle_de_base_import.csv')
+  page.driver.submit :post, preview_import_admin_socle_de_base_index_path,
+    'socle_de_base[csv_file]' => Rack::Test::UploadedFile.new(csv_path, 'text/csv')
+  page.driver.follow_redirect! while page.driver.response.redirect?
+end
