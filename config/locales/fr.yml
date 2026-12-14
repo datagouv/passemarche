@@ -1018,7 +1018,8 @@ fr:
         close: "Fermer"
       confirmation:
         resubmitted_title: "La nouvelle candidature a été transmise !"
-        replaces: "Elle remplace celle du %{date}. L’ancienne n’est plus disponible."
+        replaces: "Elle remplace celle du %{date}."
+        new_attestation_hint: "Téléchargez la nouvelle attestation, qui vous servira de preuve de dépôt. L’ancienne n’est plus disponible."
         title: "La candidature a été transmise !"
         body: "Nous avons transmis automatiquement toutes les informations nécessaires à votre plateforme de marché. Pour finaliser votre dépôt, retournez sur votre plateforme de marché."
         attestation_hint: "Vous pouvez télécharger votre attestation de candidature qui vous servira de preuve de dépôt."

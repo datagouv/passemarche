@@ -1012,7 +1012,8 @@ en:
         close: "Close"
       confirmation:
         resubmitted_title: "The new application has been sent!"
-        replaces: "It replaces the one of %{date}. The previous one is no longer available."
+        replaces: "It replaces the one of %{date}."
+        new_attestation_hint: "Download the new certificate, which will serve as proof of submission. The previous one is no longer available."
         title: "The application has been submitted!"
         body: "We have automatically transmitted all the necessary information to your procurement platform. To finalize your submission, please return to your procurement platform."
         attestation_hint: "You can download your application certificate as proof of submission."

@@ -1,37 +1,22 @@
-<% sync_failed = @grouping.sync_failed? %>
-<% content_for :title, t(sync_failed ? 'candidate.grouping_submissions.confirmation.sync_failed.title' : 'candidate.grouping_submissions.confirmation.title') %>
+<% content_for :title, @presenter.title %>
 
 <%= render Shared::ConfirmationLayoutComponent.new do |layout| %>
   <% layout.with_illustration do %>
-    <% if sync_failed %>
-      <%= image_tag "sync_status_error.png", alt: "" %>
-    <% else %>
-      <%= image_tag "sync_status_success.png", alt: "" %>
-    <% end %>
+    <%= image_tag(@presenter.sync_failed? ? "sync_status_error.png" : "sync_status_success.png", alt: "") %>
   <% end %>
 
-  <% if sync_failed %>
-    <h1 class="fr-h1 fr-mb-3w"><%= t('candidate.grouping_submissions.confirmation.sync_failed.title') %></h1>
+  <h1 class="fr-h1 fr-mb-3w"><%= @presenter.title %></h1>
+  <% if @presenter.sync_failed? %>
     <p class="fr-text--lead"><%= t('candidate.grouping_submissions.confirmation.sync_failed.body_html').html_safe %></p>
   <% else %>
-    <% previous_submission_at = @grouping.last_submitted_at %>
-    <h1 class="fr-h1 fr-mb-3w"><%= t(previous_submission_at ? 'candidate.grouping_submissions.confirmation.resubmitted_title' : 'candidate.grouping_submissions.confirmation.title') %></h1>
-    <p class="fr-text--lead">
-      <% if previous_submission_at %>
-        <%= t('candidate.grouping_submissions.confirmation.replaces', date: l(previous_submission_at.to_date)) %>
-      <% end %>
-      <%= t('candidate.grouping_submissions.confirmation.body') %>
-      <% if @grouping.attestation.attached? %>
-        <%= t('candidate.grouping_submissions.confirmation.attestation_hint') %>
-      <% end %>
-    </p>
-    <p class="fr-text--lead fr-mb-0"><%= t(previous_submission_at ? 'candidate.grouping_submissions.confirmation.co_traitants_locked_again' : 'candidate.grouping_submissions.confirmation.co_traitants_notified') %></p>
+    <p class="fr-text--lead"><%= safe_join(@presenter.lead_sentences, ' ') %></p>
+    <p class="fr-text--lead fr-mb-0"><%= @presenter.co_traitants_sentence %></p>
   <% end %>
 
   <div class="confirmation-actions fr-mt-5w">
-    <% if @grouping.attestation.attached? %>
+    <% if (attestation = @presenter.attestation) %>
       <%= link_to t('candidate.grouping_submissions.confirmation.download_attestation'),
-            rails_blob_path(@grouping.attestation, disposition: 'attachment'),
+            rails_blob_path(attestation, disposition: 'attachment'),
             class: 'fr-btn fr-icon-download-line fr-btn--icon-left' %>
     <% end %>
 
