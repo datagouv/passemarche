@@ -23,14 +23,27 @@ RSpec.describe 'Candidate::LockedApplications', type: :request do
 
   describe 'GET #show' do
     context 'when the mandataire has submitted the grouping' do
-      before { grouping.update!(submitted_at: Time.current, submission_mode: :full) }
+      before do
+        grouping.update!(submitted_at: Time.zone.local(2026, 4, 8, 10), submission_mode: :full)
+        grouping.mandataire_grouping_member.update!(company_name: 'Atlantique Bâtiment')
+        public_market.update_column(:deadline, Time.zone.local(2099, 4, 15, 12))
+      end
 
-      it 'explains that only the mandataire can allow a modification' do
+      it 'names the mandataire who submitted, the submission date and the deadline' do
         get locked_candidate_market_application_path(co_traitant_application.identifier)
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include(I18n.t('candidate.locked_applications.heading'))
-        expect(response.body).to include(I18n.t('candidate.locked_applications.explanation'))
+        body = Nokogiri::HTML(response.body).text
+        expect(body).to include(I18n.t('candidate.locked_applications.heading'))
+        expect(body).to include('Atlantique Bâtiment, mandataire du groupement, a soumis la candidature à l\'acheteur le 08/04/2026.')
+        expect(body).to include('Si une modification est nécessaire avant le 15/04/2099 à 12:00, adressez-vous au mandataire')
+      end
+
+      it 'leads to the grouping dashboard' do
+        get locked_candidate_market_application_path(co_traitant_application.identifier)
+
+        expect(response.body).to include(grouping_dashboard_candidate_market_application_path(co_traitant_application.identifier))
+        expect(response.body).to include('Voir le suivi du groupement')
       end
 
       it 'does not offer to download any attestation' do

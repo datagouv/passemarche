@@ -658,8 +658,8 @@ en:
     locked_applications:
       title: "Application locked"
       heading: "You can no longer edit your application"
-      explanation: "The lead contractor has submitted the group's application, so you can no longer edit your application. Only the lead contractor can allow you to edit it."
-      contact_hint: "For any questions, contact the lead contractor or the tender platform."
+      explanation: "%{mandataire_name}, lead contractor of the group, submitted the application to the buyer on %{date}. You can no longer edit your application. If a change is needed before %{deadline}, contact the lead contractor: only they can reopen the group application."
+      grouping_dashboard: "View the group follow-up"
       return_to_platform: "Return to the tender platform"
     deadline_passed:
       title: "Deadline passed"

@@ -30,5 +30,7 @@ Feature: Co-traitant application locked once the grouping is submitted
     And I should see "Consulter le formulaire"
     When I visit my co-traitant form step "summary"
     Then I should see "Vous ne pouvez plus modifier votre candidature"
-    And I should see "Seul le mandataire peut vous permettre de la modifier."
+    And I should see "lui seul peut rouvrir la candidature du groupement."
     And I should not see "attestation"
+    When I click on "Voir le suivi du groupement"
+    Then I should see "Votre candidature a été transmise"

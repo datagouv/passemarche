@@ -664,8 +664,8 @@ fr:
     locked_applications:
       title: "Candidature verrouillée"
       heading: "Vous ne pouvez plus modifier votre candidature"
-      explanation: "Le mandataire a transmis la candidature du groupement, vous ne pouvez donc plus modifier votre candidature. Seul le mandataire peut vous permettre de la modifier."
-      contact_hint: "Pour toutes questions, contactez le mandataire ou la plateforme de marché."
+      explanation: "%{mandataire_name}, mandataire du groupement, a soumis la candidature à l'acheteur le %{date}. Vous ne pouvez plus modifier votre candidature. Si une modification est nécessaire avant le %{deadline}, adressez-vous au mandataire : lui seul peut rouvrir la candidature du groupement."
+      grouping_dashboard: "Voir le suivi du groupement"
       return_to_platform: "Revenir sur la plateforme de marché"
     deadline_passed:
       title: "Date limite dépassée"
