@@ -5,7 +5,7 @@ module Candidate
     include Candidate::GroupementFeatureGuard
     include Candidate::MandataireGroupingGuard
 
-    before_action :redirect_unless_reopenable
+    before_action :redirect_unless_reopenable, only: :show
 
     def show
       @presenter = Candidate::GroupingDashboardPresenter.new(@market_application, grouping:)

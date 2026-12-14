@@ -61,6 +61,16 @@ RSpec.describe 'Candidate::GroupingReopenings', type: :request do
       expect(response).to redirect_to(grouping_dashboard_candidate_market_application_path(mandataire_application.identifier))
       expect(grouping.reload).to be_reopened
     end
+
+    it 'says why when the deadline passed while the mandataire was on the screen' do
+      public_market.update_column(:deadline, 1.minute.ago)
+
+      post grouping_reopening_candidate_market_application_path(mandataire_application.identifier)
+
+      expect(response).to redirect_to(grouping_dashboard_candidate_market_application_path(mandataire_application.identifier))
+      expect(flash[:alert]).to eq(I18n.t('candidate.grouping_reopening.market_closed'))
+      expect(grouping.reload).not_to be_reopened
+    end
   end
 
   describe 'the submitted dashboard' do
