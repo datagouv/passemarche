@@ -53,6 +53,27 @@ RSpec.describe SocleDeBaseStatsService, type: :service do
       end
     end
 
+    context 'with market types' do
+      let(:works) { create(:market_type, :works) }
+      let(:services) { create(:market_type, :services) }
+      let!(:supplies) { create(:market_type) }
+
+      before do
+        create(:market_attribute, market_types: [works, services])
+        create(:market_attribute, market_types: [works])
+        create(:market_attribute, :inactive, market_types: [works])
+        create(:market_attribute, market_types: [])
+        create(:market_attribute, market_types: [])
+        create(:market_attribute, :inactive, market_types: [])
+      end
+
+      it 'counts active attributes for each market type, including types without any' do
+        result = described_class.call
+
+        expect(result.count_by_market_type).to eq('services' => 1, 'supplies' => 0, 'works' => 2)
+      end
+    end
+
     context 'with only api attributes' do
       before do
         create(:market_attribute, api_name: 'Insee', api_key: 'siret')

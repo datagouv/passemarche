@@ -56,6 +56,12 @@ Feature: Admin Socle de Base - Tableau des champs
     And I should see the stat card "Champs manuels" with value "2"
     And I should see the stat card "Champs par défaut" with value "2"
 
+  Scenario: Stats display active fields per market type
+    When I visit the socle de base page
+    Then I should see the market type count "Travaux" with value "2"
+    And I should see the market type count "Fournitures" with value "1"
+    And I should see the market type count "Services" with value "1"
+
   Scenario: Manage dropdown button with actions is visible
     When I visit the socle de base page
     Then I should see the manage dropdown button "Gérer le socle de base"

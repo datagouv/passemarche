@@ -1585,6 +1585,8 @@ fr:
         mandatory:
           title: "Champs par défaut"
           tooltip: "Champs requis pour toute candidature"
+      market_type_counts:
+        title: "Champs actifs par type de marché"
       badges:
         mandatory: "Obligatoire"
         optional: "Complémentaire"

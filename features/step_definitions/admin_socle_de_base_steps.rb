@@ -130,3 +130,7 @@ Then('I should see the stat card {string} with value {string}') do |card_title, 
   card = find('.fr-card__title', text: card_title, match: :first).ancestor('.fr-card')
   expect(card).to have_content(value)
 end
+
+Then('I should see the market type count {string} with value {string}') do |market_type_label, value|
+  expect(page).to have_css('[data-market-type-count]', text: "#{market_type_label} #{value}")
+end

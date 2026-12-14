@@ -1579,6 +1579,8 @@ en:
         mandatory:
           title: "Default fields"
           tooltip: "Fields required for any application"
+      market_type_counts:
+        title: "Active fields per market type"
       badges:
         mandatory: "Mandatory"
         optional: "Additional"
