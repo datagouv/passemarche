@@ -24,8 +24,8 @@ class GroupingLotsChange
   end
 
   def modal_case
-    return :switched_to_solo if switched_to_solo?
     return after_submission_modal_case if grouping.reopened?
+    return :switched_to_solo if switched_to_solo?
 
     MODAL_CASES.find { |impact| impacts.value?(impact) }
   end

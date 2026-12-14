@@ -256,6 +256,12 @@ RSpec.describe GroupingLotsChange do
       expect(change_to([works_lot, other_works_lot]).modal_case).to eq(:after_submission_removal)
     end
 
+    it 'reminds to submit again when lots switch to the solo application' do
+      invited_co_traitant(lots: [services_lot])
+
+      expect(change_to([works_lot, other_works_lot], solo_lots: [services_lot]).modal_case).to eq(:after_submission_removal)
+    end
+
     context 'with a solidaire grouping' do
       let(:legal_type) { :solidaire }
 
