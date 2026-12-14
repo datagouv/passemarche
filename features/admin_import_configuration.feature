@@ -20,3 +20,7 @@ Feature: Admin - Importer une configuration
   Scenario: Import without file displays error message
     When I submit the import form without a file
     Then I should see the missing file error
+
+  Scenario: Import preview reminds that the import only applies to the current environment
+    When I preview the import of the test CSV file
+    Then I should see "Cet import ne s'applique qu'à cet environnement"

@@ -1554,6 +1554,7 @@ fr:
         error: "Erreur lors de l'import : %{message}"
         expired: "Le fichier d'import a expiré. Veuillez relancer l'import."
       import_preview:
+        environment_notice: "Cet import ne s'applique qu'à cet environnement. Pour éviter les écarts, faites le même import sur les autres environnements."
         title: "Prévisualisation de l'import"
         summary: "%{creates} création(s), %{updates} modification(s), %{deletes} archivage(s)"
         create_badge: "Création"
