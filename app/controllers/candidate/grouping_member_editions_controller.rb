@@ -4,7 +4,7 @@ module Candidate
   class GroupingMemberEditionsController < Candidate::ApplicationController
     include Candidate::GroupementFeatureGuard
     include Candidate::MandataireGroupingGuard
-    include Candidate::WizardRoutable
+    include Candidate::ConfirmedCompositionGuard
 
     def create
       co_traitant = grouping.grouping_members.co_traitant.find(params[:grouping_member_id])
