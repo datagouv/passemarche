@@ -44,6 +44,7 @@ RSpec.describe 'Candidate::LockedApplications', type: :request do
 
         expect(response.body).to include(grouping_dashboard_candidate_market_application_path(co_traitant_application.identifier))
         expect(response.body).to include('Voir le suivi du groupement')
+        expect(response.body).not_to include('Revenir sur la plateforme de marché')
       end
 
       it 'does not offer to download any attestation' do
