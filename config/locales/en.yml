@@ -933,7 +933,6 @@ en:
       reopened_co_traitant_title: "The lead contractor reopened the group application"
       reopened_co_traitant_body: "You can edit your application until they submit it again. The application already submitted remains valid until then."
       title: "Group applications tracking & submission"
-      mandataire_edition_not_allowed: "You can only fill in the form of a co-contractor of your group."
       mandataire_edition_failed: "The form of this co-contractor could not be opened. Please try again."
       subtitle: "You can track the co-contractors' progress and complete your application form."
       market_info_title: "Tender information"
