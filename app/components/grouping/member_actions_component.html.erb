@@ -8,7 +8,7 @@
     <% when :complete %>
       <%= link_to t('candidate.grouping_dashboard.action_complete'),
             edit_path,
-            class: 'fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right' %>
+            class: 'fr-btn fr-btn--sm fr-btn--secondary fr-icon-edit-line fr-btn--icon-left' %>
     <% when :choose_lots %>
       <%= link_to t('candidate.grouping_dashboard.action_choose_lots'),
             lot_selection_candidate_market_application_path(member_application_identifier),

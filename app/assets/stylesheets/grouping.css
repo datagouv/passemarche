@@ -143,6 +143,12 @@
   width: 32%;
 }
 
+.grouping-dashboard-members-table .fr-badge,
+.grouping-dashboard-members-table .fr-btn,
+.grouping-dashboard-members-table__siret {
+  white-space: nowrap;
+}
+
 /* Composition members table */
 .grouping-composition-members-table__col--company {
   width: 32%;
