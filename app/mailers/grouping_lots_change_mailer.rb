@@ -22,8 +22,7 @@ class GroupingLotsChangeMailer < ApplicationMailer
   end
 
   def mandataire_name(grouping)
-    mandataire = grouping.mandataire_grouping_member
-    mandataire.company_name.presence || mandataire.siret
+    grouping.mandataire_grouping_member.display_name
   end
 
   def lots_label(lots)

@@ -161,7 +161,7 @@ module Candidate
     end
 
     def member_display_name(member)
-      member.company_name.presence || member.siret
+      member.display_name
     end
 
     def member_role_label(member)
