@@ -68,6 +68,17 @@ RSpec.describe 'Candidate::GroupingMemberEditions', type: :request do
       end
     end
 
+    context 'when the composition of the grouping is not confirmed yet' do
+      it 'creates nothing and sends the mandataire back to the composition' do
+        co_traitant.update!(invitation_token_created_at: nil)
+
+        start_edition
+
+        expect(response).to redirect_to(grouping_composition_candidate_market_application_path(mandataire_application.identifier))
+        expect(co_traitant.reload.market_application).to be_nil
+      end
+    end
+
     context 'when the member belongs to another grouping' do
       it 'refuses the edition' do
         other_application = create(:market_application, public_market:, siret: '35600000000048', application_mode: :groupement)
