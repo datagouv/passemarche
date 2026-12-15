@@ -61,6 +61,25 @@ RSpec.describe 'Candidate::LockedApplications', type: :request do
       end
     end
 
+    context 'when the platform never received the submission of the grouping' do
+      before do
+        grouping.update!(submitted_at: Time.zone.local(2026, 4, 8, 10), submission_mode: :full, sync_status: :sync_failed)
+        grouping.mandataire_grouping_member.update!(company_name: 'Atlantique Bâtiment')
+        public_market.update_column(:deadline, Time.zone.local(2099, 4, 15, 12))
+      end
+
+      it 'tells that the delivery to the buyer failed instead of presenting the submission as received' do
+        get locked_candidate_market_application_path(co_traitant_application.identifier)
+
+        expect(response).to have_http_status(:ok)
+        body = Nokogiri::HTML(response.body).text
+        expect(body).to include('Atlantique Bâtiment, mandataire du groupement, a soumis la candidature le 08/04/2026, ' \
+                                'mais son envoi à l\'acheteur a échoué.')
+        expect(body).not_to include('a soumis la candidature à l\'acheteur')
+        expect(response.body).to include('Voir le suivi du groupement')
+      end
+    end
+
     context 'when the candidate is not authenticated' do
       before do
         grouping.update!(submitted_at: Time.current, submission_mode: :full)

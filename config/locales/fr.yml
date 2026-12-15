@@ -665,6 +665,7 @@ fr:
       title: "Candidature verrouillée"
       heading: "Vous ne pouvez plus modifier votre candidature"
       explanation: "%{mandataire_name}, mandataire du groupement, a soumis la candidature à l'acheteur le %{date}. Vous ne pouvez plus modifier votre candidature. Si une modification est nécessaire avant le %{deadline}, adressez-vous au mandataire : lui seul peut rouvrir la candidature du groupement."
+      explanation_failed_delivery: "%{mandataire_name}, mandataire du groupement, a soumis la candidature le %{date}, mais son envoi à l'acheteur a échoué. Vous ne pouvez plus modifier votre candidature. Si une modification est nécessaire avant le %{deadline}, adressez-vous au mandataire : lui seul peut rouvrir la candidature du groupement."
       grouping_dashboard: "Voir le suivi du groupement"
       return_to_platform: "Revenir sur la plateforme de marché"
     deadline_passed:
