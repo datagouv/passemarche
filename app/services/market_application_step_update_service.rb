@@ -13,7 +13,7 @@ class MarketApplicationStepUpdateService < ApplicationService
   end
 
   def call
-    return build_result(true) if draft && step == :summary
+    return close_draft_session if draft && step == :summary
 
     case step
     when :api_data_recovery_status
@@ -31,6 +31,11 @@ class MarketApplicationStepUpdateService < ApplicationService
 
   attr_reader :market_application, :step, :params, :access, :draft
 
+  def close_draft_session
+    Candidate::CloseEditSession.call(market_application:)
+    build_result(true)
+  end
+
   def handle_navigation_only_step
     build_result(true)
   end
@@ -43,6 +48,7 @@ class MarketApplicationStepUpdateService < ApplicationService
   def handle_generic_step
     if save_step
       market_application.market_attribute_responses.reload
+      Candidate::CloseEditSession.call(market_application:) if draft
       build_result(true)
     else
       handle_step_failure
@@ -72,7 +78,7 @@ class MarketApplicationStepUpdateService < ApplicationService
   end
 
   def handle_grouping_member_completion
-    result = Candidate::CompleteGroupingMember.call(market_application:)
+    result = Candidate::CompleteGroupingMember.call(market_application:, access:)
     result.success? ? build_result(true, completed: true) : handle_completion_failure(result.message)
   end
 

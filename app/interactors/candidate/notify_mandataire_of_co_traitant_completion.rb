@@ -2,11 +2,12 @@
 
 module Candidate
   class NotifyMandataireOfCoTraitantCompletion < ApplicationInteractor
-    delegate :market_application, to: :context
+    delegate :market_application, :access, to: :context
 
     def call
       grouping_member = market_application.grouping_member
       return unless grouping_member&.co_traitant?
+      return if access.delegated?
 
       mandataire_application = grouping_member.grouping.mandataire_market_application
       mandataire_email = mandataire_application&.user&.email

@@ -299,6 +299,21 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '#consume_mandataire_edit!' do
+    let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :completed) }
+
+    it 'clears a pending mandataire edit and reports it' do
+      member.update!(mandataire_edited_at: Time.current)
+
+      expect(member.consume_mandataire_edit!).to be true
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
+
+    it 'reports nothing when no mandataire edit is pending' do
+      expect(member.consume_mandataire_edit!).to be false
+    end
+  end
+
   describe '#note_edit' do
     it 'records the mandataire edit of a transmitted member without changing its status' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
