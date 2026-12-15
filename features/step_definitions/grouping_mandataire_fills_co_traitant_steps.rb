@@ -49,3 +49,8 @@ end
 Then('{string} should not receive the email {string}') do |email, subject|
   expect(ActionMailer::Base.deliveries.map { |mail| [mail.to, mail.subject] }).not_to include([[email], subject])
 end
+
+When('the edit session of the mandataire is over') do
+  travel(GroupingMember::EDIT_SESSION_TIMEOUT + 1.minute)
+  ActiveJob::Base.queue_adapter.perform_due_jobs
+end

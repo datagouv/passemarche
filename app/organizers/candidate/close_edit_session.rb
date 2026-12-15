@@ -2,6 +2,6 @@
 
 module Candidate
   class CloseEditSession < ApplicationOrganizer
-    organize NotifyCoTraitantOfMandataireEdit
+    organize SettleMandataireEdit
   end
 end

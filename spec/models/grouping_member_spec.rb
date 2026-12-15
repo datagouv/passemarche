@@ -247,10 +247,12 @@ RSpec.describe GroupingMember, type: :model do
       expect(member.reload).to be_status_completed
     end
 
-    it 'rolls back the mandataire edit trace when the edit fails' do
-      member.with_edit_lock(access: build(:market_application_access, :delegated)) { raise ActiveRecord::Rollback }
+    it 'keeps the pending mandataire edit when the edit of the co_traitant fails' do
+      member.update!(mandataire_edited_at: 1.hour.ago)
 
-      expect(member.reload.mandataire_edited_at).to be_nil
+      member.with_edit_lock(access: own_access) { raise ActiveRecord::Rollback }
+
+      expect(member.reload.mandataire_edited_at).to be_present
     end
   end
 
@@ -264,7 +266,14 @@ RSpec.describe GroupingMember, type: :model do
       member.register_edit(access: own_access)
 
       expect(member.reload).to be_status_in_progress
-      expect(member.mandataire_edited_at).to be_nil
+    end
+
+    it 'forgets a pending mandataire edit once the co_traitant edits their form' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed, mandataire_edited_at: 1.hour.ago)
+
+      member.register_edit(access: own_access)
+
+      expect(member.reload.mandataire_edited_at).to be_nil
     end
 
     it 'moves a member who never transmitted to in_progress when the mandataire edits their form' do
@@ -273,21 +282,17 @@ RSpec.describe GroupingMember, type: :model do
       member.register_edit(access: delegated_access)
 
       expect(member.reload).to be_status_in_progress
-      expect(member.mandataire_edited_at).to be_nil
     end
 
-    it 'keeps a transmitted member completed and records the mandataire edit' do
+    it 'keeps a transmitted member completed when the mandataire edits their form' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
 
-      freeze_time do
-        member.register_edit(access: delegated_access)
+      member.register_edit(access: delegated_access)
 
-        expect(member.reload).to be_status_completed
-        expect(member.mandataire_edited_at).to eq(Time.current)
-      end
+      expect(member.reload).to be_status_completed
     end
 
-    it 'keeps a transmitted member to complete and records the mandataire edit' do
+    it 'keeps a transmitted member to complete when the mandataire edits their form' do
       application = create(:market_application, :completed, public_market:, siret: '35600000000048')
       member = create(:grouping_member, :co_traitant, grouping:, siret: '35600000000048', market_application: application,
         status: :to_complete, to_complete_reason: :lot_added)
@@ -295,7 +300,14 @@ RSpec.describe GroupingMember, type: :model do
       member.register_edit(access: delegated_access)
 
       expect(member.reload).to be_status_to_complete
-      expect(member.mandataire_edited_at).to be_present
+    end
+
+    it 'records no mandataire edit by itself, since nothing has changed yet' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.register_edit(access: delegated_access)
+
+      expect(member.reload.mandataire_edited_at).to be_nil
     end
   end
 
@@ -340,21 +352,6 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
-  describe '#consume_mandataire_edit!' do
-    let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :completed) }
-
-    it 'clears a pending mandataire edit and reports it' do
-      member.update!(mandataire_edited_at: Time.current)
-
-      expect(member.consume_mandataire_edit!).to be true
-      expect(member.reload.mandataire_edited_at).to be_nil
-    end
-
-    it 'reports nothing when no mandataire edit is pending' do
-      expect(member.consume_mandataire_edit!).to be false
-    end
-  end
-
   describe '#note_edit' do
     it 'records the mandataire edit of a transmitted member without changing its status' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
@@ -363,6 +360,14 @@ RSpec.describe GroupingMember, type: :model do
 
       expect(member.reload).to be_status_completed
       expect(member.mandataire_edited_at).to be_present
+    end
+
+    it 'schedules the notification of the co_traitant once the edit session is over' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      expect { member.note_edit(access: build(:market_application_access, :delegated)) }
+        .to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob).with(member.id)
+        .at(a_value_within(5.seconds).of(GroupingMember::EDIT_SESSION_TIMEOUT.from_now))
     end
 
     it 'records nothing when the member edits their own form' do
@@ -379,6 +384,41 @@ RSpec.describe GroupingMember, type: :model do
       member.note_edit(access: build(:market_application_access, :delegated))
 
       expect(member.reload.mandataire_edited_at).to be_nil
+    end
+  end
+
+  describe '#consume_mandataire_edit!' do
+    let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :completed) }
+
+    it 'clears a pending mandataire edit and reports it' do
+      member.update!(mandataire_edited_at: Time.current)
+
+      expect(member.consume_mandataire_edit!).to be true
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
+
+    it 'reports nothing when no mandataire edit is pending' do
+      expect(member.consume_mandataire_edit!).to be false
+    end
+  end
+
+  describe '#mandataire_edit_settled?' do
+    let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :completed) }
+
+    it 'waits for the edit session of the mandataire to be over' do
+      member.update!(mandataire_edited_at: 10.minutes.ago)
+
+      expect(member).not_to be_mandataire_edit_settled
+    end
+
+    it 'is settled once the mandataire stopped editing for the whole session timeout' do
+      member.update!(mandataire_edited_at: 31.minutes.ago)
+
+      expect(member).to be_mandataire_edit_settled
+    end
+
+    it 'is not settled when no mandataire edit is pending' do
+      expect(member).not_to be_mandataire_edit_settled
     end
   end
 

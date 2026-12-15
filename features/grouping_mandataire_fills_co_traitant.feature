@@ -44,6 +44,28 @@ Feature: Mandataire fills in the form of a co-traitant
     And the co-traitant "80245139601003" should have status "Complété"
     And "contact@menuiseries-loire.fr" should receive the email "Votre candidature a été modifiée"
 
+  Scenario: The co-traitant is told even when the mandataire leaves without saving a draft
+    Given the co-traitant "80245139601003" has transmitted their form
+    And the market asks for a text field "draft_note" in the "economic_capacities" step
+    When I visit the grouping dashboard
+    And I edit the form of the co-traitant "80245139601003"
+    And I visit the form step "economic_capacities" of the co-traitant "80245139601003"
+    And I fill in the "draft_note" field with "Corrigé par le mandataire"
+    And I go on to the next step of the form
+    And I visit the grouping dashboard
+    Then "contact@menuiseries-loire.fr" should not receive the email "Votre candidature a été modifiée"
+    When the edit session of the mandataire is over
+    Then "contact@menuiseries-loire.fr" should receive the email "Votre candidature a été modifiée"
+
+  Scenario: The co-traitant is not told when the mandataire only goes through their form
+    Given the co-traitant "80245139601003" has transmitted their form
+    When I visit the grouping dashboard
+    And I edit the form of the co-traitant "80245139601003"
+    And I visit the form step "market_information" of the co-traitant "80245139601003"
+    And I go on to the next step of the form
+    And the edit session of the mandataire is over
+    Then "contact@menuiseries-loire.fr" should not receive the email "Votre candidature a été modifiée"
+
   Scenario: The mandataire transmits the form on behalf of the co-traitant
     When I visit the grouping dashboard
     And I edit the form of the co-traitant "80245139601003"
