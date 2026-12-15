@@ -15,7 +15,7 @@ module Candidate
 
     def set_up_application
       result = SetUpGroupingMemberApplication.call(grouping_member:)
-      context.fail!(errors: result.errors) if result.failure?
+      context.fail!(message: I18n.t('candidate.grouping_dashboard.mandataire_edition_failed'), errors: result.errors) if result.failure?
 
       result.market_application
     end

@@ -662,6 +662,8 @@ en:
         motifs_exclusion_reminder_body: "In accordance with article R2144-4 of the French Public Procurement Code, \"the buyer may only require the single candidate to whom it plans to award the contract to prove that it is not subject to a ground for exclusion from the awarding procedure.\" Accordingly, verification of these automatically retrieved supporting documents only occurs at the award stage, for the intended awardee alone. At the application stage, the candidate's sworn statement that none of the grounds for exclusion apply is sufficient (article R. 2143-3 of the French Public Procurement Code)."
 
   candidate:
+    co_traitant_form_banner:
+      label: "Application form of the co-contractor:"
     locked_applications:
       title: "Application locked"
       heading: "You can no longer edit your application"
@@ -932,6 +934,7 @@ en:
       reopened_co_traitant_body: "You can edit your application until they submit it again. The application already submitted remains valid until then."
       title: "Group applications tracking & submission"
       mandataire_edition_not_allowed: "You can only fill in the form of a co-contractor of your group."
+      mandataire_edition_failed: "The form of this co-contractor could not be opened. Please try again."
       subtitle: "You can track the co-contractors' progress and complete your application form."
       market_info_title: "Tender information"
       market_name_label: "Tender name"
@@ -994,6 +997,8 @@ en:
       action_consult: "View form"
       action_prepare: "Prepare my application"
       action_copy_link: "Copy link"
+      action_edit_co_traitant: "Edit"
+      action_edit_co_traitant_label: "Edit the form of %{company_name}"
       copy_link_success: "Link copied"
       submission_section_title: "Application submission"
       submission_pending_title: "Some applications are incomplete"

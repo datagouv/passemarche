@@ -6,7 +6,6 @@ module Candidate
 
     included do
       class_attribute :mandataire_delegation_allowed, instance_writer: false, default: false
-      helper_method :current_access
     end
 
     class_methods do

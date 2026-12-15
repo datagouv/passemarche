@@ -668,6 +668,8 @@ fr:
         motifs_exclusion_reminder_body: "Conformément à l'article R2144-4 du CCP, « L'acheteur ne peut exiger que du seul candidat auquel il est envisagé d'attribuer le marché qu'il justifie ne pas relever d'un motif d'exclusion de la procédure de passation du marché. » Ainsi, le contrôle de ces justificatifs récupérés automatiquement n'intervient qu'au stade de l'attribution, auprès du seul attributaire pressenti. A la phase candidature, l'attestation sur l'honneur du candidat qu'il n'entre dans aucun des cas de motif d'exclusion suffit (article R. 2143-3 du CCP)."
 
   candidate:
+    co_traitant_form_banner:
+      label: "Formulaire de candidature du co-traitant :"
     locked_applications:
       title: "Candidature verrouillée"
       heading: "Vous ne pouvez plus modifier votre candidature"
@@ -938,6 +940,7 @@ fr:
       reopened_co_traitant_body: "Vous pouvez modifier votre candidature jusqu’à ce qu’il la soumette à nouveau. La candidature déjà soumise reste valable d’ici là."
       title: "Suivi & soumission des candidatures"
       mandataire_edition_not_allowed: "Vous ne pouvez compléter que le formulaire d'un co-traitant de votre groupement."
+      mandataire_edition_failed: "Le formulaire de ce co-traitant n'a pas pu être ouvert. Veuillez réessayer."
       subtitle: "Vous pouvez suivre l'avancement des co-traitants et compléter votre formulaire de candidature."
       market_info_title: "Les informations du marché"
       market_name_label: "Nom du marché"
@@ -1000,6 +1003,8 @@ fr:
       action_consult: "Consulter le formulaire"
       action_prepare: "Préparer ma candidature"
       action_copy_link: "Copier le lien"
+      action_edit_co_traitant: "Modifier"
+      action_edit_co_traitant_label: "Modifier le formulaire de %{company_name}"
       copy_link_success: "Lien copié"
       submission_section_title: "Soumission des candidatures"
       submission_pending_title: "Des candidatures sont incomplètes"

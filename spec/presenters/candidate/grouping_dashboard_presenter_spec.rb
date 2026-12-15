@@ -48,32 +48,32 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
     context 'when invited' do
       let(:status) { :invited }
 
-      it 'offers copy link only' do
-        expect(presenter.member_actions(member)).to eq([:copy_link])
+      it 'offers the mandataire to edit the form and to copy the link' do
+        expect(presenter.member_actions(member)).to eq(%i[edit_co_traitant copy_link])
       end
     end
 
     context 'when to_prepare' do
       let(:status) { :to_prepare }
 
-      it 'offers copy link only' do
-        expect(presenter.member_actions(member)).to eq([:copy_link])
+      it 'offers the mandataire to edit the form and to copy the link' do
+        expect(presenter.member_actions(member)).to eq(%i[edit_co_traitant copy_link])
       end
     end
 
     context 'when in_progress' do
       let(:status) { :in_progress }
 
-      it 'offers copy link only' do
-        expect(presenter.member_actions(member)).to eq([:copy_link])
+      it 'offers the mandataire to edit the form and to copy the link' do
+        expect(presenter.member_actions(member)).to eq(%i[edit_co_traitant copy_link])
       end
     end
 
     context 'when completed' do
       let(:status) { :completed }
 
-      it 'offers copy link only' do
-        expect(presenter.member_actions(member)).to eq([:copy_link])
+      it 'offers the mandataire to edit the form and to copy the link' do
+        expect(presenter.member_actions(member)).to eq(%i[edit_co_traitant copy_link])
       end
     end
 
