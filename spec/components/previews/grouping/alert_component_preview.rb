@@ -17,10 +17,9 @@ class Grouping::AlertComponentPreview < Lookbook::Preview
     end
   end
 
-  # @label With an action
-  def with_action
-    render(Grouping::AlertComponent.new(type: :info, title: 'Le mandataire a rouvert la candidature du groupement')) do |alert|
-      alert.with_action { '<a class="fr-btn fr-btn--sm fr-btn--secondary" href="#">Modifier ma candidature</a>'.html_safe }
+  # @label With title, small text
+  def with_title_small_text
+    render(Grouping::AlertComponent.new(type: :info, title: 'Le mandataire a rouvert la candidature du groupement', small_text: true)) do
       'Vous pouvez modifier votre candidature jusqu’à ce qu’il la soumette à nouveau.'
     end
   end

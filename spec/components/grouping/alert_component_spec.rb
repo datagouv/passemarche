@@ -17,12 +17,12 @@ RSpec.describe Grouping::AlertComponent, type: :component do
     expect(page).to have_no_css('.fr-alert__title')
   end
 
-  it 'renders an action below the text' do
-    render_inline(described_class.new(type: :info, title: 'Le mandataire a rouvert la candidature du groupement')) do |alert|
-      alert.with_action { 'Modifier ma candidature' }
+  it 'renders a smaller text below the title when asked' do
+    render_inline(described_class.new(type: :info, title: 'Le mandataire a rouvert la candidature du groupement', small_text: true)) do
       'Vous pouvez modifier votre candidature.'
     end
 
-    expect(page).to have_css('.fr-alert div', text: 'Modifier ma candidature')
+    expect(page).to have_css('.fr-alert__title', text: 'Le mandataire a rouvert la candidature du groupement')
+    expect(page).to have_css('.fr-alert p.fr-text--sm', text: 'Vous pouvez modifier votre candidature.')
   end
 end
