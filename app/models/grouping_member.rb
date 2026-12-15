@@ -15,6 +15,7 @@ class GroupingMember < ApplicationRecord
 
   STARTED_STATUSES = %w[in_progress completed to_complete transmitted].freeze
   DONE_STATUSES = %w[completed transmitted].freeze
+  EDIT_SESSION_TIMEOUT = 30.minutes
 
   scope :started, -> { where(status: STARTED_STATUSES) }
   scope :mandataire_for, ->(public_market:, siret:) { mandataire.where(public_market:, siret:) }
@@ -22,6 +23,7 @@ class GroupingMember < ApplicationRecord
   before_validation :set_public_market
   before_destroy :abort_if_completed
   after_create_commit :enqueue_company_name_resolution, if: :co_traitant?
+  after_commit :schedule_mandataire_edit_notification, if: :mandataire_edit_just_recorded?
 
   normalizes :siret, with: ->(siret) { siret.strip }
 
@@ -83,13 +85,20 @@ class GroupingMember < ApplicationRecord
   end
 
   def register_edit(access:)
-    return mark_in_progress! unless delegated_edit_of_transmitted_form?(access)
-
-    record_mandataire_edit!
+    forget_mandataire_edit! if access.own?
+    mark_in_progress! unless delegated_edit_of_transmitted_form?(access)
   end
 
   def note_edit(access:)
-    record_mandataire_edit! if delegated_edit_of_transmitted_form?(access)
+    update!(mandataire_edited_at: Time.current) if delegated_edit_of_transmitted_form?(access)
+  end
+
+  def forget_mandataire_edit!
+    update!(mandataire_edited_at: nil) if mandataire_edited_at?
+  end
+
+  def mandataire_edit_settled?
+    mandataire_edited_at.present? && mandataire_edited_at <= EDIT_SESSION_TIMEOUT.ago
   end
 
   def consume_mandataire_edit!
@@ -202,8 +211,12 @@ class GroupingMember < ApplicationRecord
     access.delegated? && already_transmitted?
   end
 
-  def record_mandataire_edit!
-    update!(mandataire_edited_at: Time.current)
+  def mandataire_edit_just_recorded?
+    saved_change_to_mandataire_edited_at? && mandataire_edited_at.present?
+  end
+
+  def schedule_mandataire_edit_notification
+    NotifyCoTraitantOfMandataireEditJob.set(wait: EDIT_SESSION_TIMEOUT).perform_later(id)
   end
 
   def holding_for_new_typology?

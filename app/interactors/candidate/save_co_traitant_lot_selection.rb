@@ -16,10 +16,11 @@ module Candidate
     end
 
     def save_following_lots_change
-      market_application.with_grouping_lock do
-        member.note_edit(access:)
-        save_lots
-      end
+      market_application.with_grouping_lock { save_lots }
+    end
+
+    def note_lots_change
+      member.note_edit(access:) if market_application.lot_ids.sort != lot_ids.sort
     end
 
     def member
@@ -32,6 +33,7 @@ module Candidate
 
     def save_lots
       type_codes_before = market_application.applicable_market_type_codes
+      note_lots_change
       market_application.update_declared_lots!(lot_ids)
       member.update!(lots_reviewed_at: Time.current)
       follow_own_lots_change(type_codes_before)

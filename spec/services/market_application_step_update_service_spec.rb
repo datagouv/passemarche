@@ -54,7 +54,7 @@ RSpec.describe MarketApplicationStepUpdateService do
         expect(market_application.grouping_member.reload).to be_status_in_progress
       end
 
-      it 'keeps a transmitted member completed when the mandataire edits on their behalf' do
+      it 'keeps a transmitted member completed when the mandataire only goes through the step' do
         member = market_application.grouping_member
         member.update!(status: :completed)
 
@@ -62,7 +62,7 @@ RSpec.describe MarketApplicationStepUpdateService do
           access: build(:market_application_access, :delegated, market_application:))
 
         expect(member.reload).to be_status_completed
-        expect(member.mandataire_edited_at).to be_present
+        expect(member.mandataire_edited_at).to be_nil
       end
     end
 
@@ -150,7 +150,7 @@ RSpec.describe MarketApplicationStepUpdateService do
 
           described_class.call(market_application, :contact, {}, draft: true, access:)
 
-          expect(Candidate::CloseEditSession).to have_received(:call).with(market_application:)
+          expect(Candidate::CloseEditSession).to have_received(:call).with(market_application:, access:)
         end
 
         it 'closes the edit session when leaving the summary as draft' do
@@ -158,7 +158,7 @@ RSpec.describe MarketApplicationStepUpdateService do
 
           described_class.call(market_application, :summary, {}, draft: true, access:)
 
-          expect(Candidate::CloseEditSession).to have_received(:call).with(market_application:)
+          expect(Candidate::CloseEditSession).to have_received(:call).with(market_application:, access:)
         end
 
         it 'keeps the edit session open when the draft could not be saved' do
@@ -177,6 +177,47 @@ RSpec.describe MarketApplicationStepUpdateService do
 
           expect(Candidate::CloseEditSession).not_to have_received(:call)
         end
+      end
+    end
+
+    context 'when the mandataire saves a step of a transmitted co_traitant form' do
+      let(:grouping) { create(:grouping, public_market:, mandataire_market_application: create(:market_application, public_market:, siret: '73282932000074', application_mode: :groupement)) }
+      let(:market_application) do
+        create(:market_application, :completed, public_market:, siret: '35600000000048', application_mode: :groupement)
+      end
+      let!(:member) do
+        create(:grouping_member, :co_traitant, grouping:, siret: '35600000000048', market_application:, status: :completed)
+      end
+      let(:market_attribute) do
+        create(:market_attribute, :text_input, subcategory_key: 'contact', category_key: 'contact', public_markets: [public_market])
+      end
+      let!(:response) do
+        create(:market_attribute_response_text_input, market_application:, market_attribute:, value: { 'text' => 'Avant' })
+      end
+      let(:delegated_access) { build(:market_application_access, :delegated, market_application:) }
+
+      before { allow(SiretValidator).to receive(:valid?).and_return(true) }
+
+      def save_contact(text)
+        params = ActionController::Parameters.new(
+          market_attribute_responses_attributes: {
+            '0' => { 'id' => response.id.to_s, 'market_attribute_id' => market_attribute.id.to_s, 'type' => 'TextInput', 'text' => text }
+          }
+        ).permit!
+        described_class.call(market_application, :contact, params, access: delegated_access)
+      end
+
+      it 'records the edit when an answer changed' do
+        save_contact('Après')
+
+        expect(member.reload.mandataire_edited_at).to be_present
+        expect(member).to be_status_completed
+      end
+
+      it 'records nothing when the mandataire only goes through the step' do
+        save_contact('Avant')
+
+        expect(member.reload.mandataire_edited_at).to be_nil
       end
     end
 

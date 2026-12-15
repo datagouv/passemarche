@@ -32,7 +32,7 @@ class MarketApplicationStepUpdateService < ApplicationService
   attr_reader :market_application, :step, :params, :access, :draft
 
   def close_draft_session
-    Candidate::CloseEditSession.call(market_application:)
+    Candidate::CloseEditSession.call(market_application:, access:)
     build_result(true)
   end
 
@@ -48,7 +48,7 @@ class MarketApplicationStepUpdateService < ApplicationService
   def handle_generic_step
     if save_step
       market_application.market_attribute_responses.reload
-      Candidate::CloseEditSession.call(market_application:) if draft
+      Candidate::CloseEditSession.call(market_application:, access:) if draft
       build_result(true)
     else
       handle_step_failure
@@ -58,7 +58,10 @@ class MarketApplicationStepUpdateService < ApplicationService
   def save_step
     market_application.with_grouping_edit_lock(access:) do
       market_application.assign_attributes(assign_existing_response_ids(params))
+      changed = market_application.changed_for_autosave?
       market_application.save(context: step) || raise(ActiveRecord::Rollback)
+      market_application.note_grouping_edit(access:) if changed
+      true
     end
   end
 

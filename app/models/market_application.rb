@@ -98,6 +98,10 @@ class MarketApplication < ApplicationRecord
     grouping_member.with_edit_lock(access:, &)
   end
 
+  def note_grouping_edit(access:)
+    grouping_member&.note_edit(access:)
+  end
+
   def with_grouping_lock(&)
     return transaction(&) unless grouping_member
 

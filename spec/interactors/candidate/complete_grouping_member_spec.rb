@@ -89,6 +89,13 @@ RSpec.describe Candidate::CompleteGroupingMember, type: :interactor do
           expect { result }.to have_enqueued_mail(GroupingMemberCompletionMailer, :modified)
         end
 
+        it 'does not tell the co_traitant about the earlier edits of the mandataire on their own transmission' do
+          market_application.grouping_member.update!(mandataire_edited_at: 1.hour.ago)
+
+          expect { result }.not_to have_enqueued_mail(GroupingFormEditedMailer)
+          expect(market_application.grouping_member.reload.mandataire_edited_at).to be_nil
+        end
+
         it 'refuses to transmit again an application that is no longer valid' do
           allow(market_application).to receive(:valid?).and_return(false)
 

@@ -42,6 +42,7 @@ module Candidate
 
       deleted = market_application.with_grouping_edit_lock(access:) do
         context.attachment.purge_later
+        market_application.note_grouping_edit(access:)
         true
       end
       context.fail!(message: 'locked') unless deleted

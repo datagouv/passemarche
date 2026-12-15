@@ -89,6 +89,14 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
           expect(grouping_member.reload).to be_status_in_progress
         end
 
+        it 'records the edit when the mandataire deletes the document on behalf of the co_traitant' do
+          described_class.call(signed_id:, market_application:,
+            access: build(:market_application_access, :delegated, market_application:))
+
+          expect(grouping_member.reload).to be_status_completed
+          expect(grouping_member.mandataire_edited_at).to be_present
+        end
+
         it 'keeps the document once the grouping has been submitted' do
           grouping.update!(submitted_at: Time.current)
 

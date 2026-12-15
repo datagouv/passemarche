@@ -11,28 +11,48 @@ RSpec.describe Candidate::CloseEditSession, type: :interactor do
   let!(:member) do
     create(:grouping_member, :co_traitant, grouping:, siret: '13002526500013', market_application:, status: :completed)
   end
+  let(:delegated_access) { build(:market_application_access, :delegated, market_application:) }
+  let(:own_access) { build(:market_application_access, market_application:) }
 
   before { allow(SiretValidator).to receive(:valid?).and_return(true) }
 
   describe '.call' do
-    context 'when the mandataire edited the transmitted form of the co_traitant' do
+    context 'when the mandataire closes a session in which they changed the transmitted form' do
       before { member.update!(mandataire_edited_at: Time.current) }
 
       it 'notifies the co_traitant' do
-        expect { described_class.call(market_application:) }.to have_enqueued_mail(GroupingFormEditedMailer, :edited)
+        expect { described_class.call(market_application:, access: delegated_access) }
+          .to have_enqueued_mail(GroupingFormEditedMailer, :edited)
       end
 
       it 'notifies only once for the same edits' do
-        described_class.call(market_application:)
+        described_class.call(market_application:, access: delegated_access)
 
-        expect { described_class.call(market_application:) }.not_to have_enqueued_mail(GroupingFormEditedMailer)
+        expect { described_class.call(market_application:, access: delegated_access) }
+          .not_to have_enqueued_mail(GroupingFormEditedMailer)
         expect(member.reload.mandataire_edited_at).to be_nil
       end
     end
 
-    context 'when nobody but the co_traitant edited the form' do
+    context 'when the mandataire closes a session in which they changed nothing' do
       it 'does not notify anybody' do
-        expect { described_class.call(market_application:) }.not_to have_enqueued_mail(GroupingFormEditedMailer)
+        expect { described_class.call(market_application:, access: delegated_access) }
+          .not_to have_enqueued_mail(GroupingFormEditedMailer)
+      end
+    end
+
+    context 'when the co_traitant closes their own session after edits of the mandataire' do
+      before { member.update!(mandataire_edited_at: Time.current) }
+
+      it 'does not tell the co_traitant about their own form' do
+        expect { described_class.call(market_application:, access: own_access) }
+          .not_to have_enqueued_mail(GroupingFormEditedMailer)
+      end
+
+      it 'forgets the pending mandataire edit' do
+        described_class.call(market_application:, access: own_access)
+
+        expect(member.reload.mandataire_edited_at).to be_nil
       end
     end
 
@@ -40,10 +60,10 @@ RSpec.describe Candidate::CloseEditSession, type: :interactor do
       it 'succeeds without notifying anybody' do
         solo_application = create(:market_application, public_market:, siret: '35600000000048')
 
-        result = described_class.call(market_application: solo_application)
-
+        result = nil
+        expect { result = described_class.call(market_application: solo_application, access: own_access) }
+          .not_to have_enqueued_mail(GroupingFormEditedMailer)
         expect(result).to be_success
-        expect { result }.not_to have_enqueued_mail(GroupingFormEditedMailer)
       end
     end
   end
