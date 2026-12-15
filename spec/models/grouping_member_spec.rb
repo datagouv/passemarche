@@ -299,6 +299,20 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '#display_name' do
+    it 'shows the company name when it is known' do
+      member = build(:grouping_member, :co_traitant, grouping:, company_name: 'Menuiseries de Loire SARL')
+
+      expect(member.display_name).to eq('Menuiseries de Loire SARL')
+    end
+
+    it 'falls back on the siret while the company name is unknown' do
+      member = build(:grouping_member, :co_traitant, grouping:, siret: '80245139600021', company_name: '')
+
+      expect(member.display_name).to eq('80245139600021')
+    end
+  end
+
   describe '#consume_mandataire_edit!' do
     let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :completed) }
 

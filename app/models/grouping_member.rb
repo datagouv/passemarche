@@ -49,6 +49,10 @@ class GroupingMember < ApplicationRecord
       .last&.reify
   end
 
+  def display_name
+    company_name.presence || siret
+  end
+
   def invitation_sent?
     invitation_token_created_at.present?
   end
