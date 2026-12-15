@@ -5,6 +5,8 @@ module Candidate
     include Candidate::MarketApplicationGuard
     include Candidate::ApplicationModeGuard
 
+    allow_mandataire_delegation
+
     prepend_before_action :find_market_application
     before_action :redirect_if_no_lots, only: [:show]
 

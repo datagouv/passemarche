@@ -2,6 +2,8 @@
 
 module Candidate
   class AttachmentsController < Candidate::ApplicationController
+    allow_mandataire_delegation
+
     prepend_before_action :find_market_application
 
     def destroy
