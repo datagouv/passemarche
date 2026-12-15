@@ -2,8 +2,5 @@
   <% if title.present? %>
     <h3 class="fr-alert__title"><%= title %></h3>
   <% end %>
-  <p><%= content %></p>
-  <% if action? %>
-    <div class="fr-mt-2w"><%= action %></div>
-  <% end %>
+  <p<% if small_text %> class="fr-text--sm"<% end %>><%= content %></p>
 </div>

@@ -6,23 +6,24 @@ module Candidate
       @market_application = market_application
     end
 
-    def explanation
+    def submission_sentence
       held_at = grouping.buyer_submission_at
       if held_at
-        I18n.t('candidate.locked_applications.explanation', **explanation_values(held_at))
+        I18n.t('candidate.locked_applications.submission', mandataire_name:, date: I18n.l(held_at.to_date))
       else
-        I18n.t('candidate.locked_applications.explanation_failed_delivery', **explanation_values(grouping.submitted_at))
+        I18n.t('candidate.locked_applications.submission_failed_delivery', mandataire_name:, date: I18n.l(grouping.submitted_at.to_date))
       end
+    end
+
+    def contact_sentence
+      I18n.t('candidate.locked_applications.contact',
+        deadline: I18n.l(@market_application.public_market.deadline, format: '%d/%m/%Y à %H:%M'))
     end
 
     private
 
-    def explanation_values(submission_at)
-      {
-        mandataire_name: mandataire.company_name.presence || mandataire.siret,
-        date: I18n.l(submission_at.to_date),
-        deadline: I18n.l(@market_application.public_market.deadline, format: '%d/%m/%Y à %H:%M')
-      }
+    def mandataire_name
+      mandataire.company_name.presence || mandataire.siret
     end
 
     def grouping
