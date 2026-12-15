@@ -6,6 +6,8 @@ module Candidate
     include Candidate::MarketApplicationGuard
     include Candidate::ApplicationModeGuard
 
+    allow_mandataire_delegation
+
     prepend_before_action :set_steps
     prepend_before_action :find_market_application
     before_action :set_wizard_steps
@@ -88,7 +90,7 @@ module Candidate
     end
 
     def completion_redirect_path
-      return candidate_sync_status_path(@market_application.identifier) if @market_application.co_traitant_of_grouping?
+      return candidate_sync_status_path(@market_application.identifier) if @market_application.co_traitant_of_grouping? && current_access.own?
 
       locked_application_redirect_path
     end
@@ -169,7 +171,7 @@ module Candidate
     def prefill_blank_email_responses
       Candidate::PrefillEmailAttributeResponses.call(
         market_application: @market_application,
-        candidate_email: current_candidate.email
+        candidate_email: current_access.contact_email
       )
     end
 

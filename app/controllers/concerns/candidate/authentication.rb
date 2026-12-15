@@ -4,10 +4,22 @@ module Candidate
   module Authentication
     extend ActiveSupport::Concern
 
+    included do
+      class_attribute :mandataire_delegation_allowed, instance_writer: false, default: false
+      helper_method :current_access
+    end
+
+    class_methods do
+      def allow_mandataire_delegation
+        self.mandataire_delegation_allowed = true
+      end
+    end
+
     private
 
     def require_candidate_authentication
       return if candidate_authenticated?
+      return redirect_to_mandataire_dashboard if resolved_access&.delegated?
 
       clear_candidate_authentication_session
       session[:return_to] = request.original_url
@@ -32,7 +44,14 @@ module Candidate
     def current_access
       return @current_access if defined?(@current_access)
 
-      @current_access = MarketApplicationAccess.resolve(
+      access = resolved_access
+      @current_access = access if access&.own? || mandataire_delegation_allowed
+    end
+
+    def resolved_access
+      return @resolved_access if defined?(@resolved_access)
+
+      @resolved_access = MarketApplicationAccess.resolve(
         user: current_candidate, market_application: @market_application, session_application:
       )
     end
@@ -44,7 +63,11 @@ module Candidate
 
       ensure_market_application_in_session
 
-      current_access&.own? || false
+      current_access.present?
+    end
+
+    def redirect_to_mandataire_dashboard
+      redirect_to grouping_dashboard_candidate_market_application_path(resolved_access.mandataire_application.identifier)
     end
 
     def clear_candidate_authentication_session

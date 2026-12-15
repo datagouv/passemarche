@@ -50,11 +50,16 @@ module Candidate
     end
 
     def confirmed_grouping_dashboard_path(market_application)
-      dashboard_application = market_application.confirmed_mandataire_grouping_application ||
+      dashboard_application = delegated_dashboard_application ||
+                              market_application.confirmed_mandataire_grouping_application ||
                               market_application.confirmed_co_traitant_grouping_application
       return nil if dashboard_application.nil?
 
       grouping_dashboard_candidate_market_application_path(dashboard_application.identifier)
+    end
+
+    def delegated_dashboard_application
+      current_access.mandataire_application if current_access&.delegated?
     end
   end
 end
