@@ -5,12 +5,12 @@ module Candidate
     extend ActiveSupport::Concern
 
     included do
-      class_attribute :mandataire_delegation_allowed, instance_writer: false, default: false
+      class_attribute :mandataire_delegation_actions, instance_writer: false, default: []
     end
 
     class_methods do
-      def allow_mandataire_delegation
-        self.mandataire_delegation_allowed = true
+      def allow_mandataire_delegation(only:)
+        self.mandataire_delegation_actions = Array(only).map(&:to_s)
       end
     end
 
@@ -44,7 +44,7 @@ module Candidate
       return @current_access if defined?(@current_access)
 
       access = resolved_access
-      @current_access = access if access&.own? || mandataire_delegation_allowed
+      @current_access = access if access&.own? || mandataire_delegation_actions.include?(action_name)
     end
 
     def resolved_access
