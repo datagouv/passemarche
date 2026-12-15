@@ -27,7 +27,7 @@
           <tr id="grouping_member_row_<%= member.id %>">
             <td>
               <strong><%= presenter.member_display_name(member) %></strong><br>
-              <span class="fr-text--sm">SIRET <%= member.siret %></span>
+              <span class="fr-text--sm grouping-dashboard-members-table__siret">SIRET <%= member.siret %></span>
             </td>
             <td>
               <span class="fr-badge fr-badge--sm <%= presenter.member_role_badge_class(member) %>">
