@@ -2,7 +2,7 @@
 
 module Candidate
   class AttachmentsController < Candidate::ApplicationController
-    allow_mandataire_delegation
+    allow_mandataire_delegation only: :destroy
 
     prepend_before_action :find_market_application
 

@@ -117,6 +117,13 @@ RSpec.describe 'Mandataire filling in the form of a co_traitant', type: :request
       expect(response).to have_http_status(:ok)
     end
 
+    it 'keeps the synchronisation retry of the co_traitant out of reach' do
+      expect { post retry_sync_candidate_market_application_path(identifier) }
+        .not_to have_enqueued_job(MarketApplicationWebhookJob)
+
+      expect(response).to redirect_to(mandataire_dashboard_path)
+    end
+
     it 'keeps the sync status of the co_traitant out of reach' do
       get candidate_sync_status_path(identifier)
 

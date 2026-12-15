@@ -6,7 +6,7 @@ module Candidate
     include Candidate::MarketApplicationGuard
     include Candidate::ApplicationModeGuard
 
-    allow_mandataire_delegation
+    allow_mandataire_delegation only: %i[show update]
 
     prepend_before_action :set_steps
     prepend_before_action :find_market_application
