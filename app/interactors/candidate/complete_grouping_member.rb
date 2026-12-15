@@ -2,13 +2,14 @@
 
 module Candidate
   class CompleteGroupingMember < ApplicationInteractor
-    delegate :market_application, to: :context
+    delegate :market_application, :access, to: :context
 
     def call
       context.already_transmitted = market_application.completed?
       complete_application
 
       NotifyMandataireOfCoTraitantCompletion.call!(context)
+      CloseEditSession.call!(market_application:)
     end
 
     private

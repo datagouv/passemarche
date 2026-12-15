@@ -54,6 +54,13 @@ fr:
       inclusion: "Votre candidature a été incluse dans la candidature soumise pour le groupement."
       locked_notice: "Vous ne pouvez plus modifier votre formulaire de candidature"
 
+  grouping_form_edited_mailer:
+    edited:
+      subject: "Votre candidature a été modifiée"
+      title: "Votre candidature a été modifiée"
+      intro: "%{mandataire_name} a modifié votre formulaire de candidature pour le marché : %{market_name}."
+      cta: "Voir mon formulaire"
+
   grouping_member_completion_mailer:
     dashboard_explanation: "Consultez votre tableau de bord pour suivre l'état de votre groupement et soumettre votre candidature quand tous vos co-traitants sont prêts."
     cta: "Voir mon tableau de bord"
@@ -930,6 +937,7 @@ fr:
       reopened_co_traitant_title: "Le mandataire a rouvert la candidature du groupement"
       reopened_co_traitant_body: "Vous pouvez modifier votre candidature jusqu’à ce qu’il la soumette à nouveau. La candidature déjà soumise reste valable d’ici là."
       title: "Suivi & soumission des candidatures"
+      mandataire_edition_not_allowed: "Vous ne pouvez compléter que le formulaire d'un co-traitant de votre groupement."
       subtitle: "Vous pouvez suivre l'avancement des co-traitants et compléter votre formulaire de candidature."
       market_info_title: "Les informations du marché"
       market_name_label: "Nom du marché"

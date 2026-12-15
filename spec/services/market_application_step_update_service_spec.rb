@@ -144,6 +144,39 @@ RSpec.describe MarketApplicationStepUpdateService do
           expect(result[:completed]).to be_nil
           expect(market_application.reload).not_to be_completed
         end
+
+        it 'closes the edit session once a step is saved as draft' do
+          allow(Candidate::CloseEditSession).to receive(:call)
+
+          described_class.call(market_application, :contact, {}, draft: true, access:)
+
+          expect(Candidate::CloseEditSession).to have_received(:call).with(market_application:)
+        end
+
+        it 'closes the edit session when leaving the summary as draft' do
+          allow(Candidate::CloseEditSession).to receive(:call)
+
+          described_class.call(market_application, :summary, {}, draft: true, access:)
+
+          expect(Candidate::CloseEditSession).to have_received(:call).with(market_application:)
+        end
+
+        it 'keeps the edit session open when the draft could not be saved' do
+          allow(market_application).to receive(:save).and_return(false)
+          allow(Candidate::CloseEditSession).to receive(:call)
+
+          described_class.call(market_application, :contact, {}, draft: true, access:)
+
+          expect(Candidate::CloseEditSession).not_to have_received(:call)
+        end
+
+        it 'keeps the edit session open when a step is saved to continue' do
+          allow(Candidate::CloseEditSession).to receive(:call)
+
+          described_class.call(market_application, :contact, {}, access:)
+
+          expect(Candidate::CloseEditSession).not_to have_received(:call)
+        end
       end
     end
 

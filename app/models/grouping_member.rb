@@ -88,6 +88,15 @@ class GroupingMember < ApplicationRecord
     record_mandataire_edit! if delegated_edit_of_transmitted_form?(access)
   end
 
+  def consume_mandataire_edit!
+    with_lock do
+      next false if mandataire_edited_at.nil?
+
+      update!(mandataire_edited_at: nil)
+      true
+    end
+  end
+
   def with_grouping_lock
     grouping.with_lock do
       next false if grouping.locked?

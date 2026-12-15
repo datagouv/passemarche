@@ -11,7 +11,9 @@ RSpec.describe Candidate::CompleteGroupingMember, type: :interactor do
   end
 
   describe '.call' do
-    subject(:result) { described_class.call(market_application:) }
+    subject(:result) { described_class.call(market_application:, access:) }
+
+    let(:access) { build(:market_application_access) }
 
     context 'when the application belongs to a grouping member and is not completed yet' do
       let(:grouping) { create(:grouping, public_market:) }
@@ -92,6 +94,46 @@ RSpec.describe Candidate::CompleteGroupingMember, type: :interactor do
 
           expect(result).to be_failure
           expect(market_application.grouping_member.reload).to be_status_in_progress
+        end
+      end
+    end
+
+    context 'when the mandataire transmits on behalf of a co_traitant' do
+      let(:grouping) { create(:grouping, public_market:) }
+      let(:market_application) do
+        create(:market_application, public_market:, siret: '80245139600021', application_mode: :groupement)
+      end
+      let(:access) { build(:market_application_access, :delegated, market_application:) }
+      let(:member) { market_application.grouping_member }
+
+      before do
+        grouping.mandataire_market_application.update!(user: create(:user))
+        create(:grouping_member, :co_traitant, grouping:, siret: market_application.siret, market_application:)
+      end
+
+      it 'transmits the co_traitant application' do
+        expect(result).to be_success
+        expect(market_application.reload).to be_completed
+        expect(member.reload).to be_status_completed
+      end
+
+      it 'does not notify the mandataire of their own transmission' do
+        expect { result }.not_to have_enqueued_mail(GroupingMemberCompletionMailer)
+      end
+
+      it 'does not notify the co_traitant of a form they never transmitted' do
+        expect { result }.not_to have_enqueued_mail(GroupingFormEditedMailer)
+      end
+
+      context 'when the co_traitant had already transmitted the edited form' do
+        before do
+          market_application.complete!
+          member.update!(status: :completed, mandataire_edited_at: Time.current)
+        end
+
+        it 'notifies the co_traitant of the edits once' do
+          expect { result }.to have_enqueued_mail(GroupingFormEditedMailer, :edited).once
+          expect(member.reload.mandataire_edited_at).to be_nil
         end
       end
     end

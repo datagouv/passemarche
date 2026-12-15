@@ -54,6 +54,13 @@ en:
       inclusion: "Your application has been included in the application submitted for the group."
       locked_notice: "You can no longer edit your application form"
 
+  grouping_form_edited_mailer:
+    edited:
+      subject: "Your application has been modified"
+      title: "Your application has been modified"
+      intro: "%{mandataire_name} has modified your application form for the tender: %{market_name}."
+      cta: "View my form"
+
   grouping_member_completion_mailer:
     dashboard_explanation: "Check your dashboard to follow the status of your group and submit your application once all your co-contractors are ready."
     cta: "View my dashboard"
@@ -924,6 +931,7 @@ en:
       reopened_co_traitant_title: "The lead contractor reopened the group application"
       reopened_co_traitant_body: "You can edit your application until they submit it again. The application already submitted remains valid until then."
       title: "Group applications tracking & submission"
+      mandataire_edition_not_allowed: "You can only fill in the form of a co-contractor of your group."
       subtitle: "You can track the co-contractors' progress and complete your application form."
       market_info_title: "Tender information"
       market_name_label: "Tender name"
