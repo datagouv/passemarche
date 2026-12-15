@@ -133,6 +133,12 @@ class GroupingMember < ApplicationRecord
     transmitted_at.present? && transmitted_at == grouping.buyer_submission_at
   end
 
+  def form_entry_step(market_with_lots: public_market.lots.exists?)
+    return :company_identification unless started?
+
+    market_with_lots ? :lot_selection : :market_information
+  end
+
   def already_transmitted?
     done? || market_application&.completed? || false
   end

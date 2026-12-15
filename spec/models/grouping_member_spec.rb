@@ -313,6 +313,33 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '#form_entry_step' do
+    it 'starts with the company identification for a member who never started' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :to_prepare)
+
+      expect(member.form_entry_step(market_with_lots: true)).to eq(:company_identification)
+    end
+
+    it 'reopens the lot selection of a started member when the market has lots' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      expect(member.form_entry_step(market_with_lots: true)).to eq(:lot_selection)
+    end
+
+    it 'reopens the first form step of a started member when the market has no lots' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :in_progress)
+
+      expect(member.form_entry_step(market_with_lots: false)).to eq(:market_information)
+    end
+
+    it 'looks up the lots of the market by default' do
+      create(:lot, public_market:)
+      member = create(:grouping_member, :co_traitant, grouping:, status: :to_complete)
+
+      expect(member.form_entry_step).to eq(:lot_selection)
+    end
+  end
+
   describe '#consume_mandataire_edit!' do
     let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :completed) }
 

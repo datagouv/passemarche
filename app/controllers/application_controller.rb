@@ -5,7 +5,13 @@ class ApplicationController < ActionController::Base
 
   around_action :switch_locale
 
+  helper_method :current_access
+
   private
+
+  def current_access
+    nil
+  end
 
   def switch_locale(&)
     locale = extract_locale

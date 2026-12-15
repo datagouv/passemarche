@@ -37,6 +37,14 @@ RSpec.describe 'Mandataire filling in the form of a co_traitant', type: :request
       expect(response.body).not_to include(I18n.t('candidate.sessions.new.title'))
     end
 
+    it 'reminds on every step whose form the mandataire is filling in' do
+      co_traitant.update!(company_name: 'Menuiserie de Loire SARL')
+
+      get step_candidate_market_application_path(identifier, :market_information)
+
+      expect(response.body).to include('Formulaire de candidature du co-traitant :', 'Menuiserie de Loire SARL')
+    end
+
     it 'pre-fills the contact email with the co_traitant email, not the mandataire one' do
       get step_candidate_market_application_path(identifier, :identite_entreprise_contact)
 

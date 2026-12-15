@@ -7,7 +7,7 @@ module Candidate
       transmitted: [:edit]
     }.freeze
     OTHER_MEMBER_ACTIONS_BY_VIEWER = {
-      mandataire: %i[copy_link],
+      mandataire: %i[edit_co_traitant copy_link],
       co_traitant: []
     }.freeze
     CO_TRAITANT_LOCK_NOTICES = {
