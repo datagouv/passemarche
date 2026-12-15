@@ -136,11 +136,15 @@
 .grouping-dashboard-members-table__col--role,
 .grouping-dashboard-members-table__col--status,
 .grouping-dashboard-members-table__col--lots {
-  width: 14%;
+  width: 12%;
 }
 
 .grouping-dashboard-members-table__col--actions {
-  width: 32%;
+  width: 38%;
+}
+
+.grouping-dashboard-members-table .grouping-member-actions {
+  flex-wrap: nowrap;
 }
 
 .grouping-dashboard-members-table .fr-badge,
