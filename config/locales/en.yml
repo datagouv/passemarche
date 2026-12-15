@@ -593,25 +593,21 @@ en:
         no_option: No
         steps:
           identite_entreprise:
-            title: Information about the company's identity
             optional_fields_title: Additional information about the company's identity
             optional_fields_description: You can select one or more additional pieces of information to request from candidates
           motifs_exclusion:
-            title: "Grounds for exclusion"
             box_title: "Mandatory and optional grounds for exclusion"
             box_content_html: "In accordance with article R2144-4 of the French Public Procurement Code, \"the buyer may only require the single candidate to whom it plans to award the contract to prove that it is not subject to a ground for exclusion from the awarding procedure.\" Accordingly, verification of these automatically retrieved supporting documents only occurs at the award stage, for the intended awardee alone. At the application stage, the candidate's sworn statement that none of the grounds for exclusion apply is sufficient (article R. 2143-3 of the French Public Procurement Code)."
             optional_fields_title: Optional grounds for exclusion
             optional_fields_description: You can select one or more optional grounds for exclusion based on the subject of the tender or its performance conditions.
             optional_question: Do you want to request other optional grounds for exclusion?
           capacite_economique_financiere:
-            title: Additional information relating to candidates' economic and financial capacities
             subtitle: These documents and pieces of information are optional; if you select them, they will be requested from candidates
             box_title: Note regarding additional information
             box_content_html: "To promote SME applications, buyers are encouraged to limit additional information requests to what is strictly relevant to the subject of the tender or its performance conditions (article L. 2142-1 of the French Public Procurement Code). <br /> Certain supporting documents (insurance, balance sheets or excerpts thereof, etc.) do not apply to all companies at the application stage. It is the buyer's responsibility to take this into account."
             optional_fields_title: Candidates' economic and financial capacities
             optional_fields_description: You can select one or more pieces of information to request from candidates
           capacites_techniques_professionnelles:
-            title: Additional information relating to candidates' technical and professional capacities
             subtitle: These documents and pieces of information are optional; if you select them, they will be requested from candidates
             box_title: Note regarding additional information
             box_content_html: "To promote SME applications, buyers are encouraged to limit additional information requests to what is strictly relevant to the subject of the tender or its performance conditions (article L. 2142-1 of the French Public Procurement Code). <br /> Certain supporting documents (insurance, balance sheets or excerpts thereof, etc.) do not apply to all companies at the application stage. It is the buyer's responsibility to take this into account."
@@ -1294,40 +1290,8 @@ en:
         api_data_recovery_status: "Automatic data retrieval"
         market_and_company_information: "Tender and company information"
         attestation_motifs_exclusion: "Grounds for exclusion"
-        exclusion_criteria: "Supporting documents relating to mandatory grounds for exclusion"
-        economic_capacities: "Economic and financial capacities"
-        technical_capacities: "Technical and professional capacities"
         summary: "Application summary"
 
-      manual_subcategories:
-        market_information: "Tender information"
-
-      market_and_company_information:
-        title: "Tender and company information"
-        subtitle: "Lorem ipsum..."
-        subcategories:
-          market_information: "Tender information"
-          company_information: "Company information"
-          contact_information: "Contact information"
-      exclusion_criteria:
-        title: "Supporting documents relating to mandatory grounds for exclusion"
-        subtitle: "Lorem ipsum..."
-      economic_capacities:
-        title: "Economic and financial capacities"
-        subtitle: "Lorem ipsum..."
-        subcategories:
-          annual_turnover: "Turnover"
-          financial_statements: "Financial statements"
-          professional_risk_insurance: "Bank and insurance"
-      technical_capacities:
-        title: "Technical and professional capacities"
-        subtitle: "Lorem ipsum..."
-        subcategories:
-          workforce: "Workforce"
-          professional_certificates: "Certificates"
-          achievements: "Achievements"
-          equipment_quality: "Tools and equipment"
-          quality_environment: "Insurance and quality"
       summary:
         title: "Application summary"
         subtitle: "Below is a summary of the information you have provided for your application. <br /> You can review it and, if necessary, edit it by returning to the previous steps of the form before validation."
