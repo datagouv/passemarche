@@ -247,14 +247,35 @@ RSpec.describe Grouping, type: :model do
       expect(in_progress.reload).to be_status_in_progress
     end
 
-    it 'records which members have their part in the submission held by the buyer' do
-      grouping = create(:grouping, public_market:, last_submitted_at: 1.day.ago, sync_status: :sync_completed)
-      grouping.mandataire_grouping_member.update!(status: :transmitted, transmitted_at: 1.day.ago)
-      in_progress = create(:grouping_member, :co_traitant, grouping:, status: :in_progress, transmitted_at: 1.day.ago,
+    it 'keeps the date of the submission held by the buyer until the platform receives the new one' do
+      previous_submission_at = Time.zone.local(2026, 4, 8, 10)
+      grouping = create(:grouping, public_market:, last_submitted_at: previous_submission_at, sync_status: :sync_completed)
+      grouping.mandataire_grouping_member.update!(status: :transmitted, transmitted_at: previous_submission_at)
+
+      grouping.submit!(mode: :full)
+
+      expect(grouping.mandataire_grouping_member.reload.transmitted_at).to eq(previous_submission_at)
+    end
+  end
+
+  describe '#mark_delivered!' do
+    let(:previous_submission_at) { Time.zone.local(2026, 4, 8, 10) }
+    let(:grouping) { create(:grouping, public_market:, last_submitted_at: previous_submission_at, sync_status: :sync_completed) }
+    let(:in_progress) do
+      create(:grouping_member, :co_traitant, grouping:, status: :in_progress, transmitted_at: previous_submission_at,
         invitation_token_created_at: 2.days.ago)
+    end
 
+    before do
+      grouping.mandataire_grouping_member.update!(status: :transmitted, transmitted_at: previous_submission_at)
+      in_progress
       grouping.submit!(mode: :partial)
+    end
 
+    it 'records which members have their part in the submission received by the platform' do
+      grouping.mark_delivered!
+
+      expect(grouping.reload).to be_sync_completed
       expect(grouping.mandataire_grouping_member.reload).to be_part_held_by_buyer
       expect(in_progress.reload).not_to be_part_held_by_buyer
     end
@@ -354,11 +375,39 @@ RSpec.describe Grouping, type: :model do
       end
 
       it 'does not count the members as held by the buyer' do
-        grouping.mandataire_grouping_member.update!(transmitted_at: grouping.submitted_at)
-
         grouping.reopen!
 
         expect(grouping.mandataire_grouping_member.reload).not_to be_part_held_by_buyer
+      end
+    end
+
+    context 'when the platform never received a new submission' do
+      let(:previous_submission_at) { Time.zone.local(2026, 4, 1, 10) }
+      let(:co_traitant) do
+        create(:grouping_member, :co_traitant, grouping:, status: :completed, invitation_token_created_at: 2.days.ago)
+      end
+
+      before do
+        grouping.update!(submitted_at: nil, submission_mode: nil, last_submitted_at: previous_submission_at)
+        grouping.mandataire_grouping_member.update!(status: :transmitted, transmitted_at: previous_submission_at)
+        co_traitant
+        grouping.submit!(mode: :full)
+        grouping.update!(sync_status: :sync_failed)
+      end
+
+      it 'keeps as held by the buyer the members whose part is in the previous submission' do
+        grouping.reopen!
+
+        expect(grouping.reload.buyer_submission_at).to eq(previous_submission_at)
+        expect(grouping.mandataire_grouping_member.reload).to be_part_held_by_buyer
+        expect(co_traitant.reload).not_to be_part_held_by_buyer
+      end
+
+      it 'lets the mandataire submit the members again' do
+        grouping.reopen!
+
+        expect(grouping.mandataire_grouping_member.reload).to be_status_completed
+        expect(co_traitant.reload).to be_status_completed
       end
     end
 

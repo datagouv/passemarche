@@ -98,8 +98,12 @@ class GroupingMember < ApplicationRecord
     DONE_STATUSES.include?(status)
   end
 
-  def transmit!(submitted_at:)
-    update!(status: :transmitted, transmitted_at: submitted_at, status_before_to_complete: nil)
+  def transmit!
+    update!(status: :transmitted, status_before_to_complete: nil)
+  end
+
+  def record_delivery!(submitted_at:)
+    update!(transmitted_at: submitted_at)
   end
 
   def part_held_by_buyer?

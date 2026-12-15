@@ -7,6 +7,10 @@ class GroupingSubmissionWebhookJob < WebhookJob
 
   private
 
+  def on_success_callback(grouping)
+    grouping.mark_delivered!
+  end
+
   def find_entity(entity_id)
     lots_preload = { lots: %i[market_type platform_market_type] }
     Grouping.includes(mandataire_market_application: lots_preload, grouping_members: { market_application: lots_preload })
