@@ -8,6 +8,7 @@ RSpec.describe MarketApplicationStepUpdateService do
 
   let(:public_market) { create(:public_market, :completed) }
   let(:market_application) { create(:market_application, public_market:, siret: '41816609600069') }
+  let(:access) { build(:market_application_access, market_application:) }
   let(:token) { 'test_token_123' }
   let(:base_url) { 'https://entreprise.api.gouv.fr/' }
 
@@ -22,20 +23,20 @@ RSpec.describe MarketApplicationStepUpdateService do
       let(:params) { {} }
 
       it 'returns success' do
-        result = described_class.call(market_application, :api_data_recovery_status, params)
+        result = described_class.call(market_application, :api_data_recovery_status, params, access:)
 
         expect(result[:success]).to be true
       end
 
       it 'has no flash messages' do
-        result = described_class.call(market_application, :api_data_recovery_status, params)
+        result = described_class.call(market_application, :api_data_recovery_status, params, access:)
 
         expect(result[:flash_messages]).to be_empty
       end
 
       it 'is a simple passthrough (API calls happen in background jobs)' do
         # API calls are enqueued by CompanyIdentificationsController
-        result = described_class.call(market_application, :api_data_recovery_status, params)
+        result = described_class.call(market_application, :api_data_recovery_status, params, access:)
 
         expect(result[:success]).to be true
         expect(result[:market_application]).to eq(market_application)
@@ -48,9 +49,20 @@ RSpec.describe MarketApplicationStepUpdateService do
       before { create(:grouping, public_market:, mandataire_market_application: market_application) }
 
       it 'marks the member as in progress' do
-        described_class.call(market_application, :market_information, {})
+        described_class.call(market_application, :market_information, {}, access:)
 
         expect(market_application.grouping_member.reload).to be_status_in_progress
+      end
+
+      it 'keeps a transmitted member completed when the mandataire edits on their behalf' do
+        member = market_application.grouping_member
+        member.update!(status: :completed)
+
+        described_class.call(market_application, :market_information, {},
+          access: build(:market_application_access, :delegated, market_application:))
+
+        expect(member.reload).to be_status_completed
+        expect(member.mandataire_edited_at).to be_present
       end
     end
 
@@ -61,7 +73,7 @@ RSpec.describe MarketApplicationStepUpdateService do
         before { create(:grouping, public_market:, mandataire_market_application: market_application) }
 
         it 'saves a generic step and flags the result as draft' do
-          result = described_class.call(market_application, :contact, {}, draft: true)
+          result = described_class.call(market_application, :contact, {}, draft: true, access:)
 
           expect(result[:success]).to be true
           expect(result[:draft]).to be true
@@ -70,7 +82,7 @@ RSpec.describe MarketApplicationStepUpdateService do
         it 'warns that the draft could not be saved when the step is invalid' do
           allow(market_application).to receive(:save).and_return(false)
 
-          result = described_class.call(market_application, :contact, {}, draft: true)
+          result = described_class.call(market_application, :contact, {}, draft: true, access:)
 
           expect(result[:success]).to be false
           expect(result[:flash_messages][:alert]).to eq(I18n.t('candidate.market_applications.draft_failed'))
@@ -79,7 +91,7 @@ RSpec.describe MarketApplicationStepUpdateService do
         it 'refuses to save the step once the grouping has been submitted' do
           market_application.grouping_member.grouping.update!(submitted_at: Time.current)
 
-          result = described_class.call(market_application, :contact, {}, draft: true)
+          result = described_class.call(market_application, :contact, {}, draft: true, access:)
 
           expect(result[:success]).to be false
           expect(market_application.grouping_member.reload).not_to be_status_in_progress
@@ -118,7 +130,7 @@ RSpec.describe MarketApplicationStepUpdateService do
           end
 
           it 'keeps neither the new file nor the status change' do
-            described_class.call(market_application, :contact, params, draft: true)
+            described_class.call(market_application, :contact, params, draft: true, access:)
 
             expect(response.reload.documents).to be_empty
             expect(market_application.grouping_member.reload).to be_status_completed
@@ -126,7 +138,7 @@ RSpec.describe MarketApplicationStepUpdateService do
         end
 
         it 'does not complete the application from the summary' do
-          result = described_class.call(market_application, :summary, {}, draft: true)
+          result = described_class.call(market_application, :summary, {}, draft: true, access:)
 
           expect(result[:draft]).to be true
           expect(result[:completed]).to be_nil
@@ -139,7 +151,7 @@ RSpec.describe MarketApplicationStepUpdateService do
       let(:step) { :contact }
 
       it 'returns success when validation passes' do
-        result = described_class.call(market_application, step, {})
+        result = described_class.call(market_application, step, {}, access:)
 
         expect(result[:success]).to be true
       end
@@ -147,7 +159,7 @@ RSpec.describe MarketApplicationStepUpdateService do
       it 'reloads responses after save' do
         expect(market_application.market_attribute_responses).to receive(:reload)
 
-        described_class.call(market_application, step, {})
+        described_class.call(market_application, step, {}, access:)
       end
 
       context 'when a response already exists but form submits with blank id' do
@@ -183,7 +195,7 @@ RSpec.describe MarketApplicationStepUpdateService do
         end
 
         it 'updates the existing response instead of raising a unique constraint error' do
-          result = described_class.call(market_application, step, params)
+          result = described_class.call(market_application, step, params, access:)
 
           expect(result[:success]).to be true
           expect(existing_response.reload.value['radio_choice']).to eq('yes')
@@ -200,11 +212,11 @@ RSpec.describe MarketApplicationStepUpdateService do
       it 'calls CompleteMarketApplication organizer' do
         expect(CompleteMarketApplication).to receive(:call).with(market_application:)
 
-        described_class.call(market_application, :summary, {})
+        described_class.call(market_application, :summary, {}, access:)
       end
 
       it 'returns a completed success' do
-        result = described_class.call(market_application, :summary, {})
+        result = described_class.call(market_application, :summary, {}, access:)
 
         expect(result[:success]).to be true
         expect(result[:completed]).to be true
@@ -216,7 +228,7 @@ RSpec.describe MarketApplicationStepUpdateService do
         before { create(:grouping, public_market:, mandataire_market_application: market_application) }
 
         it 'completes the application and its grouping member' do
-          result = described_class.call(market_application, :summary, {})
+          result = described_class.call(market_application, :summary, {}, access:)
 
           expect(result[:completed]).to be true
           expect(market_application.grouping_member.reload).to be_status_completed
@@ -230,13 +242,13 @@ RSpec.describe MarketApplicationStepUpdateService do
         end
 
         it 'returns failure' do
-          result = described_class.call(market_application, :summary, {})
+          result = described_class.call(market_application, :summary, {}, access:)
 
           expect(result[:success]).to be false
         end
 
         it 'includes error message in flash' do
-          result = described_class.call(market_application, :summary, {})
+          result = described_class.call(market_application, :summary, {}, access:)
 
           expect(result[:flash_messages][:alert]).to eq('Completion error')
         end
@@ -249,7 +261,7 @@ RSpec.describe MarketApplicationStepUpdateService do
         end
 
         it 'returns failure' do
-          result = described_class.call(market_application, :summary, {})
+          result = described_class.call(market_application, :summary, {}, access:)
 
           expect(result[:success]).to be false
         end
@@ -258,11 +270,11 @@ RSpec.describe MarketApplicationStepUpdateService do
           expect(Rails.logger).to receive(:error)
             .with(/Error completing market application/)
 
-          described_class.call(market_application, :summary, {})
+          described_class.call(market_application, :summary, {}, access:)
         end
 
         it 'includes generic error message in flash' do
-          result = described_class.call(market_application, :summary, {})
+          result = described_class.call(market_application, :summary, {}, access:)
 
           expect(result[:flash_messages][:alert]).to be_present
         end

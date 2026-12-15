@@ -21,7 +21,7 @@ RSpec.describe Candidate::SaveCoTraitantLotSelection, type: :interactor do
   end
 
   def save(lots)
-    described_class.call(market_application: market_application.reload, lot_ids: lots.map(&:id))
+    described_class.call(market_application: market_application.reload, lot_ids: lots.map(&:id), access: build(:market_application_access))
   end
 
   it 'asks a completed co-traitant to complete its application when it takes a lot of a new typology' do

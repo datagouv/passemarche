@@ -71,11 +71,21 @@ class GroupingMember < ApplicationRecord
     update!(status: :in_progress, status_before_to_complete: nil, type_codes_before_to_complete: []) unless status_in_progress?
   end
 
-  def with_edit_lock
+  def with_edit_lock(access:)
     with_grouping_lock do
-      mark_in_progress!
+      register_edit(access:)
       yield
     end
+  end
+
+  def register_edit(access:)
+    return mark_in_progress! unless delegated_edit_of_transmitted_form?(access)
+
+    record_mandataire_edit!
+  end
+
+  def note_edit(access:)
+    record_mandataire_edit! if delegated_edit_of_transmitted_form?(access)
   end
 
   def with_grouping_lock
@@ -167,6 +177,14 @@ class GroupingMember < ApplicationRecord
 
     history = MarketApplicationLotsHistory.new(market_application, since: transmitted_at)
     history.added_lot_ids.empty? && history.removed_lot_ids.empty?
+  end
+
+  def delegated_edit_of_transmitted_form?(access)
+    access.delegated? && already_transmitted?
+  end
+
+  def record_mandataire_edit!
+    update!(mandataire_edited_at: Time.current)
   end
 
   def holding_for_new_typology?
