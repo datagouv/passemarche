@@ -16,15 +16,19 @@ module Candidate
     end
 
     def following_lots_change?
-      member.status_completed? || member.status_to_complete?
+      member.done? || member.status_to_complete?
     end
 
     def save_lots
       type_codes_before = market_application.applicable_market_type_codes
       market_application.update_declared_lots!(lot_ids)
       member.update!(lots_reviewed_at: Time.current)
-      member.follow_own_lots_change!(type_codes_before:, type_codes_after: market_application.applicable_market_type_codes)
+      follow_own_lots_change(type_codes_before)
       true
+    end
+
+    def follow_own_lots_change(type_codes_before)
+      member.follow_own_lots_change!(type_codes_before:, type_codes_after: market_application.applicable_market_type_codes)
     end
   end
 end

@@ -30,6 +30,12 @@ RSpec.describe GroupingSubmissionWebhookJob, type: :job do
       expect(grouping.reload.sync_status).to eq('sync_completed')
     end
 
+    it 'records that the platform holds the part of every transmitted member' do
+      described_class.perform_now(grouping.id)
+
+      expect(grouping.reload.grouping_members.map(&:transmitted_at)).to all(eq(grouping.submitted_at))
+    end
+
     it 'makes webhook request with correct event and mode' do
       described_class.perform_now(grouping.id)
 
@@ -45,6 +51,16 @@ RSpec.describe GroupingSubmissionWebhookJob, type: :job do
           payload = JSON.parse(request.body)
           roles = payload.dig('grouping', 'members').pluck('role')
           expect(roles).to contain_exactly('mandataire', 'co_traitant')
+        }
+    end
+
+    it 'sends the members transmitted at submission as completed' do
+      described_class.perform_now(grouping.id)
+
+      expect(WebMock).to have_requested(:post, editor.completion_webhook_url)
+        .with { |request|
+          statuses = JSON.parse(request.body).dig('grouping', 'members').pluck('status')
+          expect(statuses).to all(eq('completed'))
         }
     end
 
@@ -67,6 +83,12 @@ RSpec.describe GroupingSubmissionWebhookJob, type: :job do
         described_class.perform_now(grouping.id)
 
         expect(grouping.reload.sync_status).to eq('sync_processing')
+      end
+
+      it 'does not record that the platform holds the part of the members' do
+        described_class.perform_now(grouping.id)
+
+        expect(grouping.reload.grouping_members.map(&:transmitted_at)).to all(be_nil)
       end
     end
 

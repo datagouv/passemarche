@@ -16,4 +16,13 @@ RSpec.describe Grouping::AlertComponent, type: :component do
     expect(page).to have_css('.fr-alert.fr-alert--info.fr-alert--sm')
     expect(page).to have_no_css('.fr-alert__title')
   end
+
+  it 'renders an action below the text' do
+    render_inline(described_class.new(type: :info, title: 'Le mandataire a rouvert la candidature du groupement')) do |alert|
+      alert.with_action { 'Modifier ma candidature' }
+      'Vous pouvez modifier votre candidature.'
+    end
+
+    expect(page).to have_css('.fr-alert div', text: 'Modifier ma candidature')
+  end
 end

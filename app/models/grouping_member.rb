@@ -9,11 +9,12 @@ class GroupingMember < ApplicationRecord
   belongs_to :market_application, optional: true, dependent: :destroy
 
   enum :role, { mandataire: 0, co_traitant: 1 }
-  enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3, to_complete: 4 }, prefix: true
+  enum :status, { invited: 0, to_prepare: 1, in_progress: 2, completed: 3, to_complete: 4, transmitted: 5 }, prefix: true
   enum :to_complete_reason, { lots_removed: 'lots_removed', lot_added: 'lot_added' }, prefix: true,
     validate: { allow_nil: true }
 
-  STARTED_STATUSES = %w[in_progress completed to_complete].freeze
+  STARTED_STATUSES = %w[in_progress completed to_complete transmitted].freeze
+  DONE_STATUSES = %w[completed transmitted].freeze
 
   scope :started, -> { where(status: STARTED_STATUSES) }
   scope :mandataire_for, ->(public_market:, siret:) { mandataire.where(public_market:, siret:) }
@@ -93,8 +94,24 @@ class GroupingMember < ApplicationRecord
     STARTED_STATUSES.include?(status)
   end
 
+  def done?
+    DONE_STATUSES.include?(status)
+  end
+
+  def transmit!
+    update!(status: :transmitted, status_before_to_complete: nil)
+  end
+
+  def record_delivery!(submitted_at:)
+    update!(transmitted_at: submitted_at)
+  end
+
+  def part_held_by_buyer?
+    transmitted_at.present? && transmitted_at == grouping.buyer_submission_at
+  end
+
   def already_transmitted?
-    status_completed? || market_application&.completed? || false
+    done? || market_application&.completed? || false
   end
 
   def mark_to_complete!(reason:)
@@ -109,9 +126,10 @@ class GroupingMember < ApplicationRecord
   end
 
   def follow_own_lots_change!(type_codes_before:, type_codes_after:)
-    if status_completed? && (type_codes_after - type_codes_before).any?
-      update!(status: :to_complete, to_complete_reason: :lot_added, to_complete_at: Time.current,
-        status_before_to_complete: status, type_codes_before_to_complete: type_codes_before)
+    if done? && (type_codes_after - type_codes_before).any?
+      hold_for_new_typology!(type_codes_before)
+    elsif done?
+      follow_transmitted_lots
     else
       restore_status_if_back_to(type_codes_after)
     end
@@ -125,6 +143,32 @@ class GroupingMember < ApplicationRecord
 
   private
 
+  def hold_for_new_typology!(type_codes_before)
+    update!(status: :to_complete, to_complete_reason: :lot_added, to_complete_at: Time.current,
+      status_before_to_complete: transmitted_but_for_lots? ? 'transmitted' : status, type_codes_before_to_complete: type_codes_before)
+  end
+
+  def transmitted_but_for_lots?
+    status_transmitted? || (status_completed? && status_before_to_complete == 'transmitted')
+  end
+
+  def follow_transmitted_lots
+    return unless transmitted_but_for_lots?
+
+    if lots_unchanged_since_transmission?
+      update!(status: :transmitted, status_before_to_complete: nil)
+    else
+      update!(status: :completed, status_before_to_complete: 'transmitted')
+    end
+  end
+
+  def lots_unchanged_since_transmission?
+    return false if transmitted_at.nil?
+
+    history = MarketApplicationLotsHistory.new(market_application, since: transmitted_at)
+    history.added_lot_ids.empty? && history.removed_lot_ids.empty?
+  end
+
   def holding_for_new_typology?
     status_to_complete? && status_before_to_complete.present?
   end
@@ -134,6 +178,7 @@ class GroupingMember < ApplicationRecord
     return if (type_codes - type_codes_before_to_complete).any?
 
     update!(status: status_before_to_complete, status_before_to_complete: nil, type_codes_before_to_complete: [])
+    follow_transmitted_lots
   end
 
   def set_public_market

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -102,6 +102,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.string "status_before_to_complete"
     t.datetime "to_complete_at"
     t.string "to_complete_reason"
+    t.datetime "transmitted_at"
     t.string "type_codes_before_to_complete", default: [], null: false, array: true
     t.datetime "updated_at", null: false
     t.index ["grouping_id", "siret"], name: "index_grouping_members_on_grouping_id_and_siret", unique: true
@@ -115,6 +116,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
 
   create_table "groupings", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "last_submitted_at"
     t.integer "legal_type"
     t.bigint "public_market_id", null: false
     t.integer "submission_mode"

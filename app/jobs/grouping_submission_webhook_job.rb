@@ -3,9 +3,13 @@
 class GroupingSubmissionWebhookJob < WebhookJob
   include WebhookSyncable
 
-  PUBLIC_MEMBER_STATUSES = { 'to_complete' => 'in_progress' }.freeze
+  PUBLIC_MEMBER_STATUSES = { 'to_complete' => 'in_progress', 'transmitted' => 'completed' }.freeze
 
   private
+
+  def on_success_callback(grouping)
+    grouping.mark_delivered!
+  end
 
   def find_entity(entity_id)
     lots_preload = { lots: %i[market_type platform_market_type] }

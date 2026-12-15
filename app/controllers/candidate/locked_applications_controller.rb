@@ -7,7 +7,9 @@ module Candidate
 
     before_action :redirect_unless_locked_co_traitant
 
-    def show; end
+    def show
+      @presenter = Candidate::LockedApplicationPresenter.new(@market_application)
+    end
 
     private
 

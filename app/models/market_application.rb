@@ -79,13 +79,13 @@ class MarketApplication < ApplicationRecord
   end
 
   def submitted_to_platform?
-    part_of_grouping? ? grouping_submitted? : completed?
+    part_of_grouping? ? grouping_member.grouping.buyer_submission_at.present? : completed?
   end
 
   def submitted_to_platform_at
     return unless submitted_to_platform?
 
-    part_of_grouping? ? grouping_member.grouping.submitted_at : completed_at
+    part_of_grouping? ? grouping_member.grouping.buyer_submission_at : completed_at
   end
 
   def deletable?

@@ -3,7 +3,8 @@
 module Candidate
   class GroupingDashboardPresenter
     OWN_ACTIONS = {
-      invited: [:prepare], to_prepare: [:prepare], in_progress: [:edit], completed: [:edit], to_complete: [:complete]
+      invited: [:prepare], to_prepare: [:prepare], in_progress: [:edit], completed: [:edit], to_complete: [:complete],
+      transmitted: [:edit]
     }.freeze
     OTHER_MEMBER_ACTIONS_BY_VIEWER = {
       mandataire: %i[copy_link],
@@ -13,12 +14,24 @@ module Candidate
       submitted: { key: 'co_traitant_submission_done', color: :success },
       deadline_passed: { key: 'co_traitant_deadline_passed', color: :warning }
     }.freeze
+    SUBMISSION_NOTICES = {
+      ready: { title: 'candidate.grouping_dashboard.submission_ready_title',
+               body: 'candidate.grouping_dashboard.submission_ready_body', color: :success },
+      pending: { title: 'candidate.grouping_dashboard.submission_pending_title',
+                 body: 'candidate.grouping_dashboard.submission_pending_body', color: :warning },
+      reopened_pending: { title: 'candidate.grouping_dashboard.reopened_pending_title',
+                          body: 'candidate.grouping_dashboard.reopened_pending_body', color: :warning },
+      reopened_ready: { title: 'candidate.grouping_dashboard.reopened_ready_title',
+                        body: 'candidate.grouping_dashboard.reopened_ready_body', color: :warning },
+      reopened_unchanged: { title: 'candidate.grouping_dashboard.reopened_unchanged_title',
+                            body: 'candidate.grouping_dashboard.reopened_unchanged_body', color: :success }
+    }.freeze
     LOT_TAG_BADGE_CLASSES = { removed: 'fr-badge--warning', added: 'fr-badge--info' }.freeze
     STATUS_BADGE_CLASSES = {
       in_progress: 'fr-badge--info fr-badge--no-icon',
       completed: 'fr-badge--success fr-badge--no-icon',
       to_complete: 'fr-badge--warning',
-      submitted: 'fr-badge--success fr-badge--no-icon'
+      transmitted: 'fr-badge--success fr-badge--no-icon'
     }.freeze
 
     def initialize(market_application, grouping: nil, current_member: nil)
@@ -50,7 +63,26 @@ module Candidate
       current_member.co_traitant?
     end
 
-    delegate :submitted?, :submittable?, :partially_submittable?, to: :grouping
+    delegate :submitted?, :submittable?, :partially_submittable?, :reopenable?, :reopened?, to: :grouping
+
+    def submission_notice
+      notice = SUBMISSION_NOTICES.fetch(submission_state)
+      date = I18n.l(grouping.last_submitted_at.to_date, format: :day_month) if reopened?
+
+      { title: I18n.t(notice[:title]), body: I18n.t(notice[:body], date:), color: notice[:color] }
+    end
+
+    def reopening_subtitle
+      held_at = grouping.buyer_submission_at
+      return I18n.t('candidate.grouping_reopening.subtitle_failed_delivery') unless held_at
+
+      key = grouping.sync_failed? ? 'subtitle_failed_delivery_previous_valid' : 'subtitle'
+      I18n.t("candidate.grouping_reopening.#{key}", date: I18n.l(held_at.to_date))
+    end
+
+    def co_traitant_reopened_notice?
+      viewing_as_co_traitant? && reopened? && !grouping.locked?
+    end
 
     def co_traitant_lock_notice
       return CO_TRAITANT_LOCK_NOTICES[:submitted] if grouping.submitted?
@@ -168,6 +200,14 @@ module Candidate
 
     attr_reader :market_application
 
+    def submission_state
+      return submittable? ? :ready : :pending unless reopened?
+      return :reopened_pending if grouping.any_member_editing?
+      return :reopened_ready if grouping.any_member_completed?
+
+      :reopened_unchanged
+    end
+
     def lots_notices
       @lots_notices ||= Candidate::GroupingLotsNoticesPresenter.new(grouping)
     end
@@ -185,11 +225,11 @@ module Candidate
     end
 
     def transmitted_once?
-      current_member.status_completed? || current_member.market_application&.completed?
+      current_member.done? || current_member.market_application&.completed?
     end
 
     def displayed_status(member)
-      grouping.submitted? ? :submitted : member.status.to_sym
+      grouping.submitted? ? :transmitted : member.status.to_sym
     end
   end
 end

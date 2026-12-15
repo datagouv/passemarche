@@ -8,6 +8,13 @@
     <%= t(@presenter.requires_solo_and_groupement? ? 'candidate.lot_selection_modes.subtitle_mixte' : 'candidate.lot_selection_modes.subtitle_groupement') %>
   </p>
 
+  <% if (notice = @presenter.submitted_grouping_notice) %>
+    <div class="fr-callout fr-mb-4w">
+      <h2 class="fr-callout__title fr-h5"><%= t('candidate.lot_selection_modes.submitted_grouping_title', date: notice[:date]) %></h2>
+      <p class="fr-callout__text"><%= t('candidate.lot_selection_modes.submitted_grouping_body', deadline: notice[:deadline]) %></p>
+    </div>
+  <% end %>
+
   <div class="lot-selection-rc-notice fr-mb-4w">
     <div class="lot-selection-rc-notice__icon">
       <span class="fr-icon-information-fill" aria-hidden="true"></span>

@@ -20,9 +20,7 @@ class Grouping::MemberActionsComponent < ViewComponent::Base
   end
 
   def edit_path
-    return lot_selection_candidate_market_application_path(member_application_identifier) if presenter.market_with_lots?
-
-    step_candidate_market_application_path(member_application_identifier, :market_information)
+    helpers.grouping_application_edit_path(member_application_identifier, market_with_lots: presenter.market_with_lots?)
   end
 
   def invitation_sent?

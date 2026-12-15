@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Grouping::AlertComponent < ViewComponent::Base
+  renders_one :action
+
   def initialize(type:, title: nil)
     @type = type
     @title = title

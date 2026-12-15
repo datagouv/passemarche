@@ -8,7 +8,7 @@ module Candidate
     before_action :redirect_unless_submitted, only: :show
 
     def show
-      @grouping = grouping
+      @presenter = Candidate::GroupingSubmissionConfirmationPresenter.new(grouping)
     end
 
     def create

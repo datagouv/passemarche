@@ -69,10 +69,10 @@ module Candidate
     end
 
     def status
-      @status ||= if market_application.submitted_to_platform?
-                    :submitted
-                  elsif awaiting_co_traitant_completion?
+      @status ||= if awaiting_co_traitant_completion?
                     :to_complete
+                  elsif submitted_to_buyer?
+                    :submitted
                   elsif kind == :co_traitant && market_application.completed?
                     :sent_to_mandataire
                   elsif !public_market.open?
@@ -118,7 +118,15 @@ module Candidate
     end
 
     def awaiting_co_traitant_completion?
-      kind == :co_traitant && public_market.open? && market_application.grouping_member.status_to_complete?
+      kind == :co_traitant && !grouping.submitted? && public_market.open? && market_application.grouping_member.status_to_complete?
+    end
+
+    def submitted_to_buyer?
+      market_application.submitted_to_platform? && !co_traitant_part_reopened_before_transmission?
+    end
+
+    def co_traitant_part_reopened_before_transmission?
+      kind == :co_traitant && grouping.reopened? && public_market.open? && !market_application.grouping_member.part_held_by_buyer?
     end
 
     def status_date
@@ -133,7 +141,7 @@ module Candidate
     end
 
     def co_traitant_actions
-      return %i[edit] if %i[in_progress to_complete].include?(status)
+      return %i[edit] if %i[in_progress to_complete].include?(status) || (status == :submitted && !grouping.locked?)
 
       market_application.completed? ? %i[view] : []
     end
