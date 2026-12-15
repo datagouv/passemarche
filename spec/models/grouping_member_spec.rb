@@ -217,11 +217,12 @@ RSpec.describe GroupingMember, type: :model do
 
   describe '#with_edit_lock' do
     let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :completed) }
+    let(:own_access) { build(:market_application_access) }
 
     it 'moves the member back to in_progress and runs the edit' do
       edited = false
 
-      result = member.with_edit_lock { edited = true }
+      result = member.with_edit_lock(access: own_access) { edited = true }
 
       expect(result).to be true
       expect(edited).to be true
@@ -233,7 +234,7 @@ RSpec.describe GroupingMember, type: :model do
       grouping.update!(submitted_at: Time.current)
       edited = false
 
-      result = member.with_edit_lock { edited = true }
+      result = member.with_edit_lock(access: own_access) { edited = true }
 
       expect(result).to be false
       expect(edited).to be false
@@ -241,9 +242,87 @@ RSpec.describe GroupingMember, type: :model do
     end
 
     it 'rolls back the status change when the edit fails' do
-      member.with_edit_lock { raise ActiveRecord::Rollback }
+      member.with_edit_lock(access: own_access) { raise ActiveRecord::Rollback }
 
       expect(member.reload).to be_status_completed
+    end
+
+    it 'rolls back the mandataire edit trace when the edit fails' do
+      member.with_edit_lock(access: build(:market_application_access, :delegated)) { raise ActiveRecord::Rollback }
+
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
+  end
+
+  describe '#register_edit' do
+    let(:own_access) { build(:market_application_access) }
+    let(:delegated_access) { build(:market_application_access, :delegated) }
+
+    it 'moves the member to in_progress when they edit their own form' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.register_edit(access: own_access)
+
+      expect(member.reload).to be_status_in_progress
+      expect(member.mandataire_edited_at).to be_nil
+    end
+
+    it 'moves a member who never transmitted to in_progress when the mandataire edits their form' do
+      member = create(:grouping_member, :co_traitant, grouping:)
+
+      member.register_edit(access: delegated_access)
+
+      expect(member.reload).to be_status_in_progress
+      expect(member.mandataire_edited_at).to be_nil
+    end
+
+    it 'keeps a transmitted member completed and records the mandataire edit' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      freeze_time do
+        member.register_edit(access: delegated_access)
+
+        expect(member.reload).to be_status_completed
+        expect(member.mandataire_edited_at).to eq(Time.current)
+      end
+    end
+
+    it 'keeps a transmitted member to complete and records the mandataire edit' do
+      application = create(:market_application, :completed, public_market:, siret: '35600000000048')
+      member = create(:grouping_member, :co_traitant, grouping:, siret: '35600000000048', market_application: application,
+        status: :to_complete, to_complete_reason: :lot_added)
+
+      member.register_edit(access: delegated_access)
+
+      expect(member.reload).to be_status_to_complete
+      expect(member.mandataire_edited_at).to be_present
+    end
+  end
+
+  describe '#note_edit' do
+    it 'records the mandataire edit of a transmitted member without changing its status' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.note_edit(access: build(:market_application_access, :delegated))
+
+      expect(member.reload).to be_status_completed
+      expect(member.mandataire_edited_at).to be_present
+    end
+
+    it 'records nothing when the member edits their own form' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.note_edit(access: build(:market_application_access))
+
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
+
+    it 'records nothing when the mandataire edits a form never transmitted' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :in_progress)
+
+      member.note_edit(access: build(:market_application_access, :delegated))
+
+      expect(member.reload.mandataire_edited_at).to be_nil
     end
   end
 

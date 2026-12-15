@@ -3,10 +3,11 @@
 class MarketApplicationStepUpdateService < ApplicationService
   attr_reader :flash_messages
 
-  def initialize(market_application, step, params = {}, draft: false)
+  def initialize(market_application, step, params = {}, access:, draft: false)
     @market_application = market_application
     @step = step
     @params = params
+    @access = access
     @draft = draft
     @flash_messages = {}
   end
@@ -28,14 +29,14 @@ class MarketApplicationStepUpdateService < ApplicationService
 
   private
 
-  attr_reader :market_application, :step, :params, :draft
+  attr_reader :market_application, :step, :params, :access, :draft
 
   def handle_navigation_only_step
     build_result(true)
   end
 
   def handle_market_information_step
-    market_application.with_grouping_edit_lock { true }
+    market_application.with_grouping_edit_lock(access:) { true }
     build_result(true)
   end
 
@@ -49,7 +50,7 @@ class MarketApplicationStepUpdateService < ApplicationService
   end
 
   def save_step
-    market_application.with_grouping_edit_lock do
+    market_application.with_grouping_edit_lock(access:) do
       market_application.assign_attributes(assign_existing_response_ids(params))
       market_application.save(context: step) || raise(ActiveRecord::Rollback)
     end

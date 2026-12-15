@@ -30,7 +30,7 @@ module Candidate
 
     def update
       result = MarketApplicationStepUpdateService.call(
-        @market_application, step.to_sym, market_application_params, draft: draft_requested?
+        @market_application, step.to_sym, market_application_params, access: current_access, draft: draft_requested?
       )
 
       handle_service_result(result)

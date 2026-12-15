@@ -2,14 +2,25 @@
 
 module Candidate
   class SaveCoTraitantLotSelection < ApplicationInteractor
-    delegate :market_application, :lot_ids, to: :context
+    delegate :market_application, :lot_ids, :access, to: :context
 
     def call
-      saved = following_lots_change? ? market_application.with_grouping_lock { save_lots } : market_application.with_grouping_edit_lock { save_lots }
+      saved = following_lots_change? ? save_following_lots_change : save_lot_selection
       context.fail!(message: I18n.t('candidate.market_applications.grouping_locked_error')) unless saved
     end
 
     private
+
+    def save_lot_selection
+      market_application.with_grouping_edit_lock(access:) { save_lots }
+    end
+
+    def save_following_lots_change
+      market_application.with_grouping_lock do
+        member.note_edit(access:)
+        save_lots
+      end
+    end
 
     def member
       market_application.grouping_member

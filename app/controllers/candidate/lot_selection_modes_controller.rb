@@ -14,7 +14,8 @@ module Candidate
 
     def update
       result = Candidate::ChangeLotSelectionModes.call(
-        market_application: @market_application, lot_modes: lot_modes_param, confirmed: params[:confirmed].present?
+        market_application: @market_application, lot_modes: lot_modes_param, confirmed: params[:confirmed].present?,
+        access: current_access
       )
 
       return handle_success(result) if result.success?

@@ -92,10 +92,10 @@ class MarketApplication < ApplicationRecord
     !completed? && !groupement? && !part_of_grouping?
   end
 
-  def with_grouping_edit_lock(&)
+  def with_grouping_edit_lock(access:, &)
     return transaction(&) unless grouping_member
 
-    grouping_member.with_edit_lock(&)
+    grouping_member.with_edit_lock(access:, &)
   end
 
   def with_grouping_lock(&)

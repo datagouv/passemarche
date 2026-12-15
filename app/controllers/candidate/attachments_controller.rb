@@ -7,7 +7,8 @@ module Candidate
     def destroy
       result = Candidate::DeleteFile.call(
         signed_id: params[:signed_id],
-        market_application: @market_application
+        market_application: @market_application,
+        access: current_access
       )
 
       if result.success?

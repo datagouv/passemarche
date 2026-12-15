@@ -94,6 +94,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.datetime "lots_changed_at"
     t.datetime "lots_removed_at"
     t.datetime "lots_reviewed_at"
+    t.datetime "mandataire_edited_at"
     t.bigint "market_application_id"
     t.bigint "public_market_id", null: false
     t.integer "role", null: false

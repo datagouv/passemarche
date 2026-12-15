@@ -3,6 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
+  let(:access) { build(:market_application_access) }
+
   let(:editor) { create(:editor) }
   let(:public_market) { create(:public_market, :completed, editor:) }
   let(:siret) { '73282932000074' }
@@ -20,6 +22,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'assigns each lot to the matching application' do
         result = described_class.call(
+          access:,
           market_application: solo_application,
           lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'groupement' }
         )
@@ -33,6 +36,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         create(:lot, public_market:)
 
         result = described_class.call(
+          access:,
           market_application: solo_application,
           lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'groupement' }
         )
@@ -46,6 +50,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         groupement_application.lots << lot2
 
         result = described_class.call(
+          access:,
           market_application: solo_application,
           lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'solo' }
         )
@@ -57,6 +62,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'fails when no lot is set to solo' do
         result = described_class.call(
+          access:,
           market_application: solo_application,
           lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'groupement' }
         )
@@ -67,6 +73,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'fails when no lot is set to groupement' do
         result = described_class.call(
+          access:,
           market_application: solo_application,
           lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'solo' }
         )
@@ -79,6 +86,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         solo_application.lots << lot1
 
         result = described_class.call(
+          access:,
           market_application: solo_application,
           lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'solo' }
         )
@@ -96,6 +104,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         expect(groupement_application).to receive(:lot_ids).at_least(:once).ordered.and_call_original
 
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'none' }
         )
@@ -109,6 +118,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'assigns lots set to groupement and succeeds' do
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'none' }
         )
@@ -119,6 +129,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'fails when no lot is set to groupement' do
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'none' }
         )
@@ -145,6 +156,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'removes the lot from the co-traitant application when unselected' do
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
         )
@@ -155,6 +167,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'leaves the co-traitant application untouched when the lot stays in groupement mode' do
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'groupement' }
         )
@@ -173,6 +186,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
         it 'removes the lot and asks the co-traitant left without lot to complete its application' do
           result = described_class.call(
+            access:,
             market_application: groupement_application, confirmed: true,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
@@ -186,6 +200,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
           co_traitant_application.lots << lot2
 
           described_class.call(
+            access:,
             market_application: groupement_application, confirmed: true,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
@@ -198,6 +213,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
           member.update!(status: :to_prepare)
 
           described_class.call(
+            access:,
             market_application: groupement_application, confirmed: true,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
@@ -207,6 +223,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
         it 'asks for a confirmation without changing anything' do
           result = described_class.call(
+            access:,
             market_application: groupement_application,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
@@ -222,6 +239,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
           grouping.mandataire_grouping_member.update!(status: :completed)
 
           described_class.call(
+            access:,
             market_application: groupement_application,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
@@ -231,6 +249,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
         it 'exposes the change for the confirmation and the emails' do
           result = described_class.call(
+            access:,
             market_application: groupement_application, confirmed: true,
             lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
           )
@@ -263,6 +282,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'asks every started member to complete its application, the mandataire included' do
         described_class.call(
+          access:,
           market_application: groupement_application, confirmed: true,
           lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'groupement' }
         )
@@ -286,6 +306,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'lets the mandataire switch a lot between solo and groupement' do
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'solo' }
         )
@@ -298,6 +319,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         groupement_application.lots << (lot3 = create(:lot, public_market:))
 
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'groupement', lot3.id.to_s => 'none' }
         )
@@ -310,6 +332,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         lot3 = create(:lot, public_market:)
 
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'groupement', lot3.id.to_s => 'groupement' }
         )
@@ -328,6 +351,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
           lot3 = create(:lot, public_market:)
 
           result = described_class.call(
+            access:,
             market_application: groupement_application,
             lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'groupement', lot3.id.to_s => 'solo' }
           )
@@ -343,6 +367,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'fails instead of raising' do
         result = described_class.call(
+          access:,
           market_application: solo_application,
           lot_modes: { lot1.id.to_s => 'groupement' }
         )
@@ -359,6 +384,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         other_market_lot = create(:lot)
 
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { other_market_lot.id.to_s => 'groupement' }
         )
@@ -380,6 +406,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'moves the mandataire back to in progress when the lots change' do
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'groupement' }
         )
@@ -392,6 +419,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         grouping.update!(submitted_at: Time.current, submission_mode: :partial)
 
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { lot1.id.to_s => 'none', lot2.id.to_s => 'groupement' }
         )
@@ -427,6 +455,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'gives the co-traitant back the status it had before choosing that lot' do
         described_class.call(
+          access:,
           market_application: groupement_application, confirmed: true,
           lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'none' }
         )
@@ -599,6 +628,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'keeps the responses to the pieces of that type until the grouping is submitted' do
         result = described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { works_lot.id.to_s => 'none', services_lot.id.to_s => 'groupement' }
         )
@@ -610,6 +640,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'hides the responses to the pieces of that type while they are kept' do
         described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { works_lot.id.to_s => 'none', services_lot.id.to_s => 'groupement' }
         )
@@ -619,10 +650,12 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'brings the responses back when the lot is put back before the submission' do
         described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { works_lot.id.to_s => 'none', services_lot.id.to_s => 'groupement' }
         )
         described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'groupement' }
         )
@@ -633,6 +666,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       it 'keeps the responses when the lot type stays in the groupement' do
         described_class.call(
+          access:,
           market_application: groupement_application,
           lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'none' }
         )

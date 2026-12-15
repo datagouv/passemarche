@@ -2,7 +2,7 @@
 
 module Candidate
   class DeleteAttachedFile < ApplicationInteractor
-    delegate :signed_id, :market_application, to: :context
+    delegate :signed_id, :market_application, :access, to: :context
 
     def call
       find_blob
@@ -40,7 +40,7 @@ module Candidate
     def delete_attachment
       return unless context.attachment
 
-      deleted = market_application.with_grouping_edit_lock do
+      deleted = market_application.with_grouping_edit_lock(access:) do
         context.attachment.purge_later
         true
       end

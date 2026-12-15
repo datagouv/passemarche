@@ -29,6 +29,7 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
 
   def change_lots(groupement_lot_ids)
     Candidate::SetLotSelectionModes.call(
+      access: build(:market_application_access),
       market_application: mandataire_application, confirmed: true,
       lot_modes: public_market.lots.to_h { |lot| [lot.id.to_s, groupement_lot_ids.include?(lot.id) ? 'groupement' : 'none'] }
     )
