@@ -49,13 +49,5 @@ RSpec.describe Candidate::StartMandataireEdition, type: :interactor do
         expect(grouping_member.reload.market_application).to be_nil
       end
     end
-
-    context 'when the member is the mandataire' do
-      it 'refuses to start the edition' do
-        result = described_class.call(grouping_member: grouping.mandataire_grouping_member)
-
-        expect(result).to be_failure
-      end
-    end
   end
 end

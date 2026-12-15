@@ -939,7 +939,6 @@ fr:
       reopened_co_traitant_title: "Le mandataire a rouvert la candidature du groupement"
       reopened_co_traitant_body: "Vous pouvez modifier votre candidature jusqu’à ce qu’il la soumette à nouveau. La candidature déjà soumise reste valable d’ici là."
       title: "Suivi & soumission des candidatures"
-      mandataire_edition_not_allowed: "Vous ne pouvez compléter que le formulaire d'un co-traitant de votre groupement."
       mandataire_edition_failed: "Le formulaire de ce co-traitant n'a pas pu être ouvert. Veuillez réessayer."
       subtitle: "Vous pouvez suivre l'avancement des co-traitants et compléter votre formulaire de candidature."
       market_info_title: "Les informations du marché"
