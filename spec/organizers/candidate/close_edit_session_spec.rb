@@ -49,10 +49,10 @@ RSpec.describe Candidate::CloseEditSession, type: :interactor do
           .not_to have_enqueued_mail(GroupingFormEditedMailer)
       end
 
-      it 'forgets the pending mandataire edit' do
+      it 'keeps the pending mandataire edit for the notification to come' do
         described_class.call(market_application:, access: own_access)
 
-        expect(member.reload.mandataire_edited_at).to be_nil
+        expect(member.reload.mandataire_edited_at).to be_present
       end
     end
 

@@ -30,15 +30,14 @@ RSpec.describe Candidate::SaveCoTraitantLotSelection, type: :interactor do
         access: build(:market_application_access, :delegated, market_application:))
     end
 
-    it 'records the edit when the lots changed' do
-      save_as_mandataire([works_lot, other_works_lot])
-
+    it 'records the edit and schedules the notification of the co-traitant when the lots changed' do
+      expect { save_as_mandataire([works_lot, other_works_lot]) }
+        .to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob).with(member.id)
       expect(member.reload.mandataire_edited_at).to be_present
     end
 
     it 'records nothing when the same lots are saved again' do
-      save_as_mandataire([works_lot])
-
+      expect { save_as_mandataire([works_lot]) }.not_to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob)
       expect(member.reload.mandataire_edited_at).to be_nil
     end
   end

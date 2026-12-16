@@ -23,7 +23,6 @@ class GroupingMember < ApplicationRecord
   before_validation :set_public_market
   before_destroy :abort_if_completed
   after_create_commit :enqueue_company_name_resolution, if: :co_traitant?
-  after_commit :schedule_mandataire_edit_notification, if: :mandataire_edit_just_recorded?
 
   normalizes :siret, with: ->(siret) { siret.strip }
 
@@ -85,16 +84,16 @@ class GroupingMember < ApplicationRecord
   end
 
   def register_edit(access:)
-    forget_mandataire_edit! if access.own?
     mark_in_progress! unless delegated_edit_of_transmitted_form?(access)
   end
 
   def note_edit(access:)
-    update!(mandataire_edited_at: Time.current) if delegated_edit_of_transmitted_form?(access)
-  end
+    return unless delegated_edit_of_transmitted_form?(access)
 
-  def forget_mandataire_edit!
-    update!(mandataire_edited_at: nil) if mandataire_edited_at?
+    update!(mandataire_edited_at: Time.current)
+    ActiveRecord.after_all_transactions_commit do
+      NotifyCoTraitantOfMandataireEditJob.set(wait: EDIT_SESSION_TIMEOUT).perform_later(id)
+    end
   end
 
   def mandataire_edit_settled?
@@ -245,14 +244,6 @@ class GroupingMember < ApplicationRecord
 
   def delegated_edit_of_transmitted_form?(access)
     access.delegated? && already_transmitted?
-  end
-
-  def mandataire_edit_just_recorded?
-    saved_change_to_mandataire_edited_at? && mandataire_edited_at.present?
-  end
-
-  def schedule_mandataire_edit_notification
-    NotifyCoTraitantOfMandataireEditJob.set(wait: EDIT_SESSION_TIMEOUT).perform_later(id)
   end
 
   def restore_status_if_back_to(type_codes)
