@@ -4,6 +4,7 @@ module Candidate
   class LotSelectionsController < Candidate::ApplicationController
     include Candidate::MarketApplicationGuard
     include Candidate::ApplicationModeGuard
+    include Candidate::EditLockGuard
 
     allow_mandataire_delegation only: %i[show update]
 

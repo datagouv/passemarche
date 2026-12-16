@@ -5,6 +5,7 @@ module Candidate
     include Wicked::Wizard
     include Candidate::MarketApplicationGuard
     include Candidate::ApplicationModeGuard
+    include Candidate::EditLockGuard
 
     allow_mandataire_delegation only: %i[show update]
 
@@ -12,6 +13,7 @@ module Candidate
     prepend_before_action :find_market_application
     before_action :set_wizard_steps
     skip_before_action :check_application_editable, only: %i[retry_sync destroy]
+    skip_before_action :hold_edit_lock, only: %i[retry_sync destroy]
     skip_before_action :redirect_to_application_mode_choice, only: %i[destroy]
 
     def show

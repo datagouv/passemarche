@@ -1,0 +1,109 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe 'One person at a time on the form of a co_traitant', type: :request do
+  let(:public_market) { create(:public_market, :completed) }
+  let(:mandataire_user) { create(:user) }
+  let(:co_traitant_user) { create(:user) }
+  let(:mandataire_application) do
+    create(:market_application, public_market:, siret: '73282932000074', application_mode: :groupement, user: mandataire_user)
+  end
+  let(:grouping) { create(:grouping, public_market:, mandataire_market_application: mandataire_application) }
+  let(:co_traitant_application) do
+    create(:market_application, public_market:, siret: '80245139600021', application_mode: :groupement, user: co_traitant_user)
+  end
+  let!(:co_traitant) do
+    create(:grouping_member, :co_traitant, grouping:, siret: '80245139600021', market_application: co_traitant_application,
+      status: :in_progress, invitation_token: 'token', invitation_token_created_at: Time.current)
+  end
+  let(:identifier) { co_traitant_application.identifier }
+
+  before do
+    allow(SiretValidator).to receive(:valid?).and_return(true)
+    allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+  end
+
+  context 'when the mandataire opens the form while the co_traitant is editing it' do
+    before do
+      co_traitant_application.lock_edit!(co_traitant_user)
+      sign_in_as_candidate(mandataire_user, mandataire_application)
+    end
+
+    it 'sends the mandataire back to their dashboard to tell them' do
+      get step_candidate_market_application_path(identifier, :market_information)
+
+      expect(response).to redirect_to(
+        grouping_dashboard_candidate_market_application_path(mandataire_application.identifier, modification_en_cours: co_traitant.id)
+      )
+    end
+
+    it 'refuses to save anything' do
+      patch step_candidate_market_application_path(identifier, :market_information)
+
+      expect(co_traitant_application.reload.edit_locked_by_user).to eq(co_traitant_user)
+    end
+
+    it 'also guards the lot selection' do
+      create(:lot, public_market:)
+
+      get lot_selection_candidate_market_application_path(identifier)
+
+      expect(response).to redirect_to(
+        grouping_dashboard_candidate_market_application_path(mandataire_application.identifier, modification_en_cours: co_traitant.id)
+      )
+    end
+
+    it 'refuses to delete a document and says why' do
+      delete delete_attachment_candidate_market_application_path(identifier, 'any-signed-id')
+
+      expect(response).to have_http_status(:locked)
+      expect(response.parsed_body['message']).to eq(I18n.t('candidate.edit_lock.locked'))
+    end
+
+    it 'lets the mandataire in once the co_traitant stayed inactive for the whole edit session' do
+      travel(MarketApplication::EDIT_SESSION_TIMEOUT + 1.second) do
+        get step_candidate_market_application_path(identifier, :market_information)
+
+        expect(response).to have_http_status(:ok)
+        expect(co_traitant_application.reload.edit_locked_by_user).to eq(mandataire_user)
+      end
+    end
+  end
+
+  context 'when the co_traitant opens their form while the mandataire is editing it' do
+    before do
+      co_traitant_application.lock_edit!(mandataire_user)
+      sign_in_as_candidate(co_traitant_user, co_traitant_application)
+    end
+
+    it 'sends the co_traitant back to their own dashboard to tell them' do
+      get step_candidate_market_application_path(identifier, :market_information)
+
+      expect(response).to redirect_to(
+        grouping_dashboard_candidate_market_application_path(identifier, modification_en_cours: co_traitant.id)
+      )
+    end
+  end
+
+  context 'when nobody else is editing the form' do
+    before { sign_in_as_candidate(mandataire_user, mandataire_application) }
+
+    it 'locks it for the person who opens it' do
+      get step_candidate_market_application_path(identifier, :market_information)
+
+      expect(response).to have_http_status(:ok)
+      expect(co_traitant_application.reload.edit_locked_by_user).to eq(mandataire_user)
+    end
+  end
+
+  context 'when the mandataire works on their own application' do
+    before { sign_in_as_candidate(mandataire_user, mandataire_application) }
+
+    it 'never locks it' do
+      get step_candidate_market_application_path(mandataire_application.identifier, :market_information)
+
+      expect(mandataire_application.reload.edit_locked_by_user).to be_nil
+    end
+  end
+end
