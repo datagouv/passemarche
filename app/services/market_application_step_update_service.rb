@@ -41,7 +41,7 @@ class MarketApplicationStepUpdateService < ApplicationService
   end
 
   def handle_market_information_step
-    market_application.with_grouping_edit_lock(access:) { true }
+    market_application.with_grouping_edit_lock(by_mandataire:) { true }
     build_result(true)
   end
 
@@ -56,11 +56,11 @@ class MarketApplicationStepUpdateService < ApplicationService
   end
 
   def save_step
-    market_application.with_grouping_edit_lock(access:) do
+    market_application.with_grouping_edit_lock(by_mandataire:) do
       market_application.assign_attributes(assign_existing_response_ids(params))
       changed = market_application.changed_for_autosave?
       market_application.save(context: step) || raise(ActiveRecord::Rollback)
-      market_application.note_grouping_edit(access:) if changed
+      market_application.note_grouping_edit(by_mandataire:) if changed
       true
     end
   end
@@ -111,5 +111,9 @@ class MarketApplicationStepUpdateService < ApplicationService
     result = { success:, market_application:, flash_messages: }
     result[:draft] = true if draft
     result.merge(additional_data)
+  end
+
+  def by_mandataire
+    access.delegated?
   end
 end

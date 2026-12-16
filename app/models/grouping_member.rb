@@ -76,19 +76,19 @@ class GroupingMember < ApplicationRecord
     update!(status: :in_progress, status_before_to_complete: nil, type_codes_before_to_complete: []) unless status_in_progress?
   end
 
-  def with_edit_lock(access:)
+  def with_edit_lock(by_mandataire:)
     with_grouping_lock do
-      register_edit(access:)
+      register_edit(by_mandataire:)
       yield
     end
   end
 
-  def register_edit(access:)
-    mark_in_progress! unless delegated_edit_of_transmitted_form?(access)
+  def register_edit(by_mandataire:)
+    mark_in_progress! unless mandataire_edit_of_transmitted_form?(by_mandataire)
   end
 
-  def note_edit(access:)
-    return unless delegated_edit_of_transmitted_form?(access)
+  def note_edit(by_mandataire:)
+    return unless mandataire_edit_of_transmitted_form?(by_mandataire)
 
     update!(mandataire_edited_at: Time.current)
     ActiveRecord.after_all_transactions_commit do
@@ -242,8 +242,8 @@ class GroupingMember < ApplicationRecord
     history.added_lot_ids.empty? && history.removed_lot_ids.empty?
   end
 
-  def delegated_edit_of_transmitted_form?(access)
-    access.delegated? && already_transmitted?
+  def mandataire_edit_of_transmitted_form?(by_mandataire)
+    by_mandataire && already_transmitted?
   end
 
   def restore_status_if_back_to(type_codes)
