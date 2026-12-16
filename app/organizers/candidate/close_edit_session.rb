@@ -2,6 +2,6 @@
 
 module Candidate
   class CloseEditSession < ApplicationOrganizer
-    organize SettleMandataireEdit
+    organize SettleMandataireEdit, ReleaseEditLock
   end
 end

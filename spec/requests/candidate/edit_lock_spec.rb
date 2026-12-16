@@ -97,6 +97,19 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
     end
   end
 
+  context 'when the person editing the form goes back to their dashboard' do
+    before do
+      sign_in_as_candidate(mandataire_user, mandataire_application)
+      get step_candidate_market_application_path(identifier, :market_information)
+    end
+
+    it 'frees the form for the others' do
+      get grouping_dashboard_candidate_market_application_path(mandataire_application.identifier)
+
+      expect(co_traitant_application.reload.edit_locked_by_user).to be_nil
+    end
+  end
+
   context 'when the mandataire works on their own application' do
     before { sign_in_as_candidate(mandataire_user, mandataire_application) }
 

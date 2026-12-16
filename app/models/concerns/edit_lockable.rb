@@ -10,6 +10,12 @@ module EditLockable
     belongs_to :edit_locked_by_user, class_name: 'User', optional: true
   end
 
+  class_methods do
+    def unlock_edits_by!(user)
+      where(edit_locked_by_user_id: user.id).update_all(edit_locked_by_user_id: nil, edit_locked_until: nil)
+    end
+  end
+
   def lock_edit!(user)
     locked_until = EDIT_SESSION_TIMEOUT.from_now
     locked = self.class.where(id:).and(lockable_by(user))
@@ -21,7 +27,7 @@ module EditLockable
   end
 
   def unlock_edit!(user)
-    self.class.where(id:, edit_locked_by_user_id: user.id).update_all(edit_locked_by_user_id: nil, edit_locked_until: nil)
+    self.class.where(id:).unlock_edits_by!(user)
     write_edit_lock(nil, nil) if edit_locked_by_user_id == user.id
   end
 
