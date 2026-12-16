@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Grouping::MemberActionsComponent < ViewComponent::Base
+  include Candidate::WizardStepPaths
+
   def initialize(member:, market_application:, presenter:)
     @member = member
     @market_application = market_application
@@ -20,13 +22,7 @@ class Grouping::MemberActionsComponent < ViewComponent::Base
   end
 
   def entry_path
-    identifier = member_application_identifier
-
-    case member.form_entry_step(market_with_lots: presenter.market_with_lots?)
-    when :company_identification then company_identification_candidate_market_application_path(identifier)
-    when :lot_selection then lot_selection_candidate_market_application_path(identifier)
-    else step_candidate_market_application_path(identifier, :market_information)
-    end
+    wizard_step_path(member.market_application, member.form_entry_step(market_with_lots: presenter.market_with_lots?))
   end
 
   def co_traitant_edition_path
