@@ -376,7 +376,7 @@ RSpec.describe GroupingMember, type: :model do
 
       expect { member.note_edit(by_mandataire: true) }
         .to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob).with(member.id)
-        .at(a_value_within(5.seconds).of(GroupingMember::EDIT_SESSION_TIMEOUT.from_now))
+        .at(a_value_within(5.seconds).of(MarketApplication::EDIT_SESSION_TIMEOUT.from_now))
     end
 
     it 'records nothing when the member edits their own form' do

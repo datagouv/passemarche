@@ -15,7 +15,6 @@ class GroupingMember < ApplicationRecord
 
   STARTED_STATUSES = %w[in_progress completed to_complete transmitted].freeze
   DONE_STATUSES = %w[completed transmitted].freeze
-  EDIT_SESSION_TIMEOUT = 30.minutes
 
   scope :started, -> { where(status: STARTED_STATUSES) }
   scope :mandataire_for, ->(public_market:, siret:) { mandataire.where(public_market:, siret:) }
@@ -93,12 +92,12 @@ class GroupingMember < ApplicationRecord
     update!(mandataire_edited_at: Time.current)
     mark_in_progress!
     ActiveRecord.after_all_transactions_commit do
-      NotifyCoTraitantOfMandataireEditJob.set(wait: EDIT_SESSION_TIMEOUT).perform_later(id)
+      NotifyCoTraitantOfMandataireEditJob.set(wait: MarketApplication::EDIT_SESSION_TIMEOUT).perform_later(id)
     end
   end
 
   def mandataire_edit_settled?
-    mandataire_edited_at.present? && mandataire_edited_at <= EDIT_SESSION_TIMEOUT.ago
+    mandataire_edited_at.present? && mandataire_edited_at <= MarketApplication::EDIT_SESSION_TIMEOUT.ago
   end
 
   def consume_mandataire_edit!

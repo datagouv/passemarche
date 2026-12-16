@@ -1,0 +1,102 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe EditLockable do
+  let(:market_application) { create(:market_application) }
+  let(:mandataire) { create(:user) }
+  let(:co_traitant) { create(:user) }
+
+  describe '#lock_edit!' do
+    it 'locks a free application for the user until the end of the edit session' do
+      freeze_time do
+        expect(market_application.lock_edit!(mandataire)).to be true
+
+        market_application.reload
+        expect(market_application.edit_locked_by_user).to eq(mandataire)
+        expect(market_application.edit_locked_until).to eq(MarketApplication::EDIT_SESSION_TIMEOUT.from_now)
+      end
+    end
+
+    it 'extends the lock of the user who already holds it' do
+      market_application.lock_edit!(mandataire)
+
+      travel 10.minutes do
+        expect(market_application.lock_edit!(mandataire)).to be true
+        expect(market_application.reload.edit_locked_until).to be_within(1.second).of(MarketApplication::EDIT_SESSION_TIMEOUT.from_now)
+      end
+    end
+
+    it 'refuses the lock while someone else holds it' do
+      market_application.lock_edit!(co_traitant)
+
+      expect(market_application.lock_edit!(mandataire)).to be false
+      expect(market_application.reload.edit_locked_by_user).to eq(co_traitant)
+    end
+
+    it 'hands the lock over once the holder stayed inactive for the whole edit session' do
+      market_application.lock_edit!(co_traitant)
+
+      travel(MarketApplication::EDIT_SESSION_TIMEOUT + 1.second) do
+        expect(market_application.lock_edit!(mandataire)).to be true
+        expect(market_application.reload.edit_locked_by_user).to eq(mandataire)
+      end
+    end
+
+    it 'decides against the database rather than a stale copy of the application' do
+      stale_copy = MarketApplication.find(market_application.id)
+      market_application.lock_edit!(co_traitant)
+
+      expect(stale_copy.lock_edit!(mandataire)).to be false
+    end
+
+    it 'leaves the last update of the application untouched' do
+      expect { market_application.lock_edit!(mandataire) }.not_to(change { market_application.reload.updated_at })
+    end
+  end
+
+  describe '#unlock_edit!' do
+    it 'frees the application locked by the user' do
+      market_application.lock_edit!(mandataire)
+
+      market_application.unlock_edit!(mandataire)
+
+      expect(market_application.reload.edit_locked_by_user).to be_nil
+      expect(market_application.edit_locked_until).to be_nil
+    end
+
+    it 'leaves alone the lock held by someone else' do
+      market_application.lock_edit!(co_traitant)
+
+      market_application.unlock_edit!(mandataire)
+
+      expect(market_application.reload.edit_locked_by_user).to eq(co_traitant)
+    end
+  end
+
+  describe '#edit_locked_by_someone_else?' do
+    it 'is false on a free application' do
+      expect(market_application.edit_locked_by_someone_else?(mandataire)).to be false
+    end
+
+    it 'is false for the holder of the lock' do
+      market_application.lock_edit!(mandataire)
+
+      expect(market_application.edit_locked_by_someone_else?(mandataire)).to be false
+    end
+
+    it 'is true while someone else holds the lock' do
+      market_application.lock_edit!(co_traitant)
+
+      expect(market_application.edit_locked_by_someone_else?(mandataire)).to be true
+    end
+
+    it 'is false once the lock of someone else has expired' do
+      market_application.lock_edit!(co_traitant)
+
+      travel(MarketApplication::EDIT_SESSION_TIMEOUT + 1.second) do
+        expect(market_application.edit_locked_by_someone_else?(mandataire)).to be false
+      end
+    end
+  end
+end
