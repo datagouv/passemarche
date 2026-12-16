@@ -52,5 +52,5 @@ end
 
 When('the edit session of the mandataire is over') do
   travel(GroupingMember::EDIT_SESSION_TIMEOUT + 1.minute)
-  ActiveJob::Base.queue_adapter.perform_due_jobs
+  perform_enqueued_jobs(at: Time.current)
 end
