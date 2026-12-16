@@ -435,6 +435,144 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
       end
     end
 
+    context 'when the mandataire puts back a lot it had withdrawn from a co-traitant' do
+      let(:public_market) { create(:public_market, :completed, :multi_type, editor:) }
+      let(:works_lot) { public_market.lots.find_by!(name: 'Gros œuvre') }
+      let(:services_lot) { public_market.lots.find_by!(name: 'Prestations SI') }
+      let!(:groupement_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+      let(:grouping) do
+        create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :conjoint)
+      end
+      let(:co_traitant_application) do
+        create(:market_application, public_market:, siret: '80245139600027', application_mode: :groupement)
+      end
+      let!(:member) do
+        create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application,
+          siret: co_traitant_application.siret, invitation_token_created_at: 1.day.ago, status: :completed)
+      end
+
+      def select_lots(modes)
+        described_class.call(market_application: groupement_application, confirmed: true,
+          lot_modes: modes.transform_keys { |lot| lot.id.to_s })
+      end
+
+      before { groupement_application.lots << [works_lot, services_lot] }
+
+      context 'when the co-traitant kept other lots' do
+        before do
+          co_traitant_application.lots << [works_lot, services_lot]
+          select_lots(works_lot => 'groupement', services_lot => 'none')
+        end
+
+        it 'gives the lot back to the co-traitant and ends the truncation' do
+          select_lots(works_lot => 'groupement', services_lot => 'groupement')
+
+          expect(co_traitant_application.reload.lots).to contain_exactly(works_lot, services_lot)
+          expect(member.reload.lost_type_codes).to be_empty
+          expect(member.lots_removed_at).to be_nil
+        end
+
+        it 'leaves the status of the co-traitant unchanged' do
+          select_lots(works_lot => 'groupement', services_lot => 'groupement')
+
+          expect(member.reload).to be_status_completed
+        end
+      end
+
+      context 'when the lot given back is of a type the co-traitant still has' do
+        let(:framing_lot) { public_market.lots.find_by!(name: 'Charpente') }
+
+        before do
+          groupement_application.lots << framing_lot
+          co_traitant_application.lots << [works_lot, framing_lot]
+          select_lots(works_lot => 'groupement', services_lot => 'groupement', framing_lot => 'none')
+        end
+
+        it 'leaves the status of the co-traitant unchanged' do
+          select_lots(works_lot => 'groupement', services_lot => 'groupement', framing_lot => 'groupement')
+
+          expect(co_traitant_application.reload.lots).to contain_exactly(works_lot, framing_lot)
+          expect(member.reload).to be_status_completed
+        end
+      end
+
+      context 'when the co-traitant had no lot left' do
+        before do
+          co_traitant_application.lots << services_lot
+          select_lots(works_lot => 'groupement', services_lot => 'none')
+        end
+
+        it 'gives the lot back but keeps the co-traitant to complete until it transmits again' do
+          expect(member.reload).to be_status_to_complete
+
+          select_lots(works_lot => 'groupement', services_lot => 'groupement')
+
+          expect(co_traitant_application.reload.lots).to contain_exactly(services_lot)
+          expect(member.reload).to be_status_to_complete
+          expect(member).to be_to_complete_reason_lots_removed
+        end
+
+        it 'keeps the co-traitant to complete when it already chose other lots meanwhile' do
+          Candidate::SaveCoTraitantLotSelection.call(market_application: co_traitant_application.reload, lot_ids: [works_lot.id])
+
+          select_lots(works_lot => 'groupement', services_lot => 'groupement')
+
+          expect(co_traitant_application.reload.lots).to contain_exactly(works_lot, services_lot)
+          expect(member.reload).to be_status_to_complete
+        end
+
+        it 'keeps the co-traitant to complete after the lot is withdrawn and given back twice' do
+          Candidate::SaveCoTraitantLotSelection.call(market_application: co_traitant_application.reload, lot_ids: [works_lot.id])
+          select_lots(works_lot => 'groupement', services_lot => 'groupement')
+          select_lots(works_lot => 'groupement', services_lot => 'none')
+
+          select_lots(works_lot => 'groupement', services_lot => 'groupement')
+
+          expect(member.reload).to be_status_to_complete
+        end
+      end
+
+      context 'when the co-traitant had transmitted its only lot' do
+        before do
+          member.update!(status: :transmitted, transmitted_at: 1.day.ago)
+          co_traitant_application.lots << services_lot
+          select_lots(works_lot => 'groupement', services_lot => 'none')
+        end
+
+        it 'gives the lot back but keeps the co-traitant to complete until it transmits again' do
+          select_lots(works_lot => 'groupement', services_lot => 'groupement')
+
+          expect(co_traitant_application.reload.lots).to contain_exactly(services_lot)
+          expect(member.reload).to be_status_to_complete
+        end
+      end
+
+      context 'when the co-traitant completed other lots after the withdrawal' do
+        before do
+          co_traitant_application.lots << services_lot
+          select_lots(works_lot => 'groupement', services_lot => 'none')
+          Candidate::SaveCoTraitantLotSelection.call(market_application: co_traitant_application.reload, lot_ids: [works_lot.id])
+          member.reload.mark_completed!
+        end
+
+        it 'leaves the co-traitant completed since it had already answered for the lot type it gets back' do
+          select_lots(works_lot => 'groupement', services_lot => 'groupement')
+
+          expect(co_traitant_application.reload.lots).to contain_exactly(works_lot, services_lot)
+          expect(member.reload).to be_status_completed
+        end
+      end
+
+      it 'does not give a co-traitant a lot it never had' do
+        co_traitant_application.lots << works_lot
+        select_lots(works_lot => 'groupement', services_lot => 'none')
+
+        select_lots(works_lot => 'groupement', services_lot => 'groupement')
+
+        expect(co_traitant_application.reload.lots).to contain_exactly(works_lot)
+      end
+    end
+
     context 'when a lot type leaves the groupement' do
       let(:public_market) { create(:public_market, :completed, :multi_type, editor:) }
       let(:works_lot) { public_market.lots.find_by!(name: 'Gros œuvre') }

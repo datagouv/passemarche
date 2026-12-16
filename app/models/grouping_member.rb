@@ -119,6 +119,28 @@ class GroupingMember < ApplicationRecord
       status_before_to_complete: nil, type_codes_before_to_complete: [])
   end
 
+  def withdraw_lots!(lot_ids)
+    withdrawn_ids = market_application.lot_ids & lot_ids
+    return if withdrawn_ids.empty?
+
+    market_application.lots.delete(Lot.where(id: withdrawn_ids))
+    update!(withdrawn_lot_ids: withdrawn_lot_ids | withdrawn_ids)
+  end
+
+  def restore_withdrawn_lots!(lot_ids)
+    restored_lot_ids = withdrawn_lot_ids & lot_ids
+    return if restored_lot_ids.empty?
+
+    type_codes_before = type_codes_answered_before_withdrawal
+    market_application.lots << Lot.where(id: restored_lot_ids)
+    record_restored_lots(withdrawn_lot_ids - restored_lot_ids)
+    follow_own_lots_change!(type_codes_before:, type_codes_after: market_application.applicable_market_type_codes)
+  end
+
+  def forget_lots_changes!
+    update!(withdrawn_lot_ids: [], lost_type_codes: [])
+  end
+
   def record_lots_change!(removal:, lost_type_codes:)
     changed_at = Time.current
     update!(lots_changed_at: changed_at, lots_removed_at: removal ? changed_at : lots_removed_at,
@@ -141,7 +163,21 @@ class GroupingMember < ApplicationRecord
     restore_status_if_back_to(market_application.reload.applicable_market_type_codes)
   end
 
+  def holding_for_new_typology?
+    status_to_complete? && status_before_to_complete.present?
+  end
+
   private
+
+  def type_codes_answered_before_withdrawal
+    market_application.applicable_market_type_codes | lost_type_codes
+  end
+
+  def record_restored_lots(still_withdrawn_lot_ids)
+    update!(withdrawn_lot_ids: still_withdrawn_lot_ids,
+      lost_type_codes: lost_type_codes - market_application.applicable_market_type_codes,
+      lots_removed_at: still_withdrawn_lot_ids.empty? ? nil : lots_removed_at)
+  end
 
   def hold_for_new_typology!(type_codes_before)
     update!(status: :to_complete, to_complete_reason: :lot_added, to_complete_at: Time.current,
@@ -167,10 +203,6 @@ class GroupingMember < ApplicationRecord
 
     history = MarketApplicationLotsHistory.new(market_application, since: transmitted_at)
     history.added_lot_ids.empty? && history.removed_lot_ids.empty?
-  end
-
-  def holding_for_new_typology?
-    status_to_complete? && status_before_to_complete.present?
   end
 
   def restore_status_if_back_to(type_codes)

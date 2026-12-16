@@ -33,6 +33,17 @@ Feature: The mandataire changes the lots after inviting the co-traitants
     And my declared lots should show the badge "Aucun lot"
 
   @javascript
+  Scenario: Putting back the only lot of a co-traitant gives it back, the co-traitant transmits again (CA-3)
+    Given the co-traitant transmitted its part on the lots "Lot 3 - Prestations SI"
+    When I remove the lot "Lot 3 - Prestations SI" from the groupement and confirm
+    And I put the lot "Lot 3 - Prestations SI" back in the groupement
+    Then the co-traitant "80245139601003" should have status "À compléter"
+    And the co-traitant should still have lot "Lot 3 - Prestations SI"
+    When the co-traitant visits its grouping dashboard
+    Then I should not see "Vous n’avez plus de lot dans cette candidature"
+    And I should see "Compléter ma candidature"
+
+  @javascript
   Scenario: Adding a lot to a conjoint grouping proposes it as new to every co-traitant (CA-4)
     Given the groupement only covered the lots "Lot 1 - Gros œuvre, Lot 2 - Charpente" when the co-traitants were invited
     And the co-traitant transmitted its part on the lots "Lot 1 - Gros œuvre"

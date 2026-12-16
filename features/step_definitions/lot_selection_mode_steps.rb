@@ -92,6 +92,13 @@ When('I remove the lot {string} from the groupement and confirm') do |lot_name|
   end
 end
 
+When('I put the lot {string} back in the groupement') do |lot_name|
+  visit lot_selection_mode_candidate_market_application_path(@market_application.identifier)
+  find("label[for='lot_mode_#{Lot.find_by!(name: lot_name).id}_groupement']").click
+  click_on 'Continuer'
+  expect(page).to have_current_path(grouping_dashboard_candidate_market_application_path(@market_application.identifier))
+end
+
 Then('the co-traitant should receive the email {string}') do |subject|
   expect(ActionMailer::Base.deliveries.map { |mail| [mail.to, mail.subject] }).to include([[grouping_co_traitant.email], subject])
 end

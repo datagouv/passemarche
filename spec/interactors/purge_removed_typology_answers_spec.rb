@@ -41,6 +41,17 @@ RSpec.describe PurgeRemovedTypologyAnswers, type: :interactor do
     expect(co_traitant_application.market_attribute_responses.reload).to be_empty
   end
 
+  it 'forgets the lots withdrawn from every member, whatever its status' do
+    member = co_traitant_application.grouping_member
+    member.update!(status: :to_complete, to_complete_reason: :lots_removed, withdrawn_lot_ids: [services_lot.id],
+      lost_type_codes: ['services'])
+
+    described_class.call(grouping:)
+
+    expect(member.reload.withdrawn_lot_ids).to be_empty
+    expect(member.lost_type_codes).to be_empty
+  end
+
   it 'keeps the responses of the lot types still declared' do
     co_traitant_application.lots = [works_lot]
 
