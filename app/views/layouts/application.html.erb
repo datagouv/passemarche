@@ -25,7 +25,7 @@
 
   <body>
     <%= render 'shared/header' %>
-    <%= render Candidate::CoTraitantFormBannerComponent.new(access: current_access) %>
+    <%= yield :after_header %>
     <%= render 'shared/environment_banner' %>
 
     <main role="main" id="content">
