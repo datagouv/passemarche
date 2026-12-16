@@ -2,6 +2,8 @@
 
 module Candidate
   class AttachmentsController < Candidate::ApplicationController
+    include Candidate::EditLockGuard
+
     allow_mandataire_delegation only: :destroy
 
     prepend_before_action :find_market_application
@@ -28,6 +30,10 @@ module Candidate
     rescue ActiveRecord::RecordNotFound
       render json: { success: false, message: I18n.t('candidate.attachments.application_not_found') },
         status: :not_found
+    end
+
+    def refuse_locked_edition
+      render json: { success: false, message: I18n.t('candidate.edit_lock.locked') }, status: :locked
     end
   end
 end

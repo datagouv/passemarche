@@ -1,0 +1,26 @@
+# frozen_string_literal: true
+
+module Candidate
+  module EditLockGuard
+    extend ActiveSupport::Concern
+    include Candidate::WizardRoutable
+
+    included do
+      before_action :hold_edit_lock
+    end
+
+    private
+
+    def hold_edit_lock
+      return unless @market_application&.co_traitant_of_grouping?
+      return if @market_application.lock_edit!(current_access.user)
+
+      refuse_locked_edition
+    end
+
+    def refuse_locked_edition
+      redirect_to grouping_member_dashboard_path(@market_application,
+        modification_en_cours: @market_application.grouping_member.id)
+    end
+  end
+end
