@@ -53,5 +53,5 @@ Feature: The mandataire changes the lots after inviting the co-traitants
     Then I should be on the grouping dashboard
     And the co-traitant "80245139601003" should have status "Complété"
     And the co-traitant should receive the email "Un lot a été ajouté à votre groupement"
-    When the co-traitant visits its lot selection
+    When the co-traitant follows the button "Voir les lots" of the email "Un lot a été ajouté à votre groupement"
     Then the lot "Lot 3 - Prestations SI" should carry the new badge

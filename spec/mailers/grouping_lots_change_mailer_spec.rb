@@ -87,6 +87,10 @@ RSpec.describe GroupingLotsChangeMailer, type: :mailer do
       expect(html_body(mail)).to include('Voir les lots')
     end
 
+    it 'opens the lot selection where the new lot can be ticked' do
+      expect(html_body(mail)).to include(lot_selection_candidate_market_application_url(co_traitant_application.identifier, edit: 1))
+    end
+
     context 'when the co-traitant has not joined yet' do
       let(:co_traitant) do
         create(:grouping_member, :co_traitant, grouping:, invitation_token: 'invitation-token-123',

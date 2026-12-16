@@ -99,6 +99,13 @@ When('I put the lot {string} back in the groupement') do |lot_name|
   expect(page).to have_current_path(grouping_dashboard_candidate_market_application_path(@market_application.identifier))
 end
 
+When('the co-traitant follows the button {string} of the email {string}') do |button, subject|
+  mail = ActionMailer::Base.deliveries.rfind { |delivery| delivery.subject == subject && delivery.to == [grouping_co_traitant.email] }
+  href = Capybara.string(mail.html_part.body.decoded).find_link(button)[:href]
+  authenticate_as_candidate_for(grouping_co_traitant.market_application)
+  visit URI(href).request_uri
+end
+
 Then('the co-traitant should receive the email {string}') do |subject|
   expect(ActionMailer::Base.deliveries.map { |mail| [mail.to, mail.subject] }).to include([[grouping_co_traitant.email], subject])
 end
