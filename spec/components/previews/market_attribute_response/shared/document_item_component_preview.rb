@@ -115,7 +115,7 @@ class MarketAttributeResponse::Shared::DocumentItemComponentPreview < Lookbook::
       filename:,
       content_type:
     )
-    response.documents.reload.find { |doc| doc.filename.to_s == filename }
+    response.reload.documents.find { |doc| doc.filename.to_s == filename }
   end
 
   def find_or_create_file_response(filename)

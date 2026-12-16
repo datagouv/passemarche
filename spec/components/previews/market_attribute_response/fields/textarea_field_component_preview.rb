@@ -102,7 +102,13 @@ class MarketAttributeResponse::Fields::TextareaFieldComponentPreview < Lookbook:
     )
     PublicMarket.create!(
       identifier: 'preview-market',
-      editor:
+      editor:,
+      name: 'Marché de preview',
+      deadline: 1.month.from_now,
+      siret: '73282932000074',
+      market_type_codes: [MarketType.find_or_create_by(code: 'works', deleted_at: nil).code],
+      completed_at: Time.zone.now,
+      sync_status: :sync_completed
     )
   end
 

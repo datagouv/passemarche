@@ -122,7 +122,7 @@ Rails.application.routes.draw do
       path: 'market_application/:identifier/sync_status'
   end
 
-  mount Lookbook::Engine, at: '/lookbook' if Rails.env.development? || Rails.env.sandbox?
+  mount Lookbook::Engine, at: '/lookbook' if Rails.env.local? || Rails.env.sandbox?
 
   get 'robots.txt', to: 'robots_txt#show', as: :robots_txt
 
