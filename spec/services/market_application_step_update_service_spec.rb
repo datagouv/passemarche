@@ -144,39 +144,6 @@ RSpec.describe MarketApplicationStepUpdateService do
           expect(result[:completed]).to be_nil
           expect(market_application.reload).not_to be_completed
         end
-
-        it 'closes the edit session once a step is saved as draft' do
-          allow(Candidate::CloseEditSession).to receive(:call)
-
-          described_class.call(market_application, :contact, {}, draft: true, access:)
-
-          expect(Candidate::CloseEditSession).to have_received(:call).with(market_application:, access:)
-        end
-
-        it 'closes the edit session when leaving the summary as draft' do
-          allow(Candidate::CloseEditSession).to receive(:call)
-
-          described_class.call(market_application, :summary, {}, draft: true, access:)
-
-          expect(Candidate::CloseEditSession).to have_received(:call).with(market_application:, access:)
-        end
-
-        it 'keeps the edit session open when the draft could not be saved' do
-          allow(market_application).to receive(:save).and_return(false)
-          allow(Candidate::CloseEditSession).to receive(:call)
-
-          described_class.call(market_application, :contact, {}, draft: true, access:)
-
-          expect(Candidate::CloseEditSession).not_to have_received(:call)
-        end
-
-        it 'keeps the edit session open when a step is saved to continue' do
-          allow(Candidate::CloseEditSession).to receive(:call)
-
-          described_class.call(market_application, :contact, {}, access:)
-
-          expect(Candidate::CloseEditSession).not_to have_received(:call)
-        end
       end
     end
 
@@ -198,13 +165,39 @@ RSpec.describe MarketApplicationStepUpdateService do
 
       before { allow(SiretValidator).to receive(:valid?).and_return(true) }
 
-      def save_contact(text)
+      def save_contact(text, draft: false)
         params = ActionController::Parameters.new(
           market_attribute_responses_attributes: {
             '0' => { 'id' => response.id.to_s, 'market_attribute_id' => market_attribute.id.to_s, 'type' => 'TextInput', 'text' => text }
           }
         ).permit!
-        described_class.call(market_application, :contact, params, access: delegated_access)
+        described_class.call(market_application, :contact, params, access: delegated_access, draft:)
+      end
+
+      it 'tells the co_traitant right away when the mandataire saves the change as draft' do
+        expect { save_contact('Après', draft: true) }.to have_enqueued_mail(GroupingFormEditedMailer, :edited)
+        expect(member.reload.mandataire_edited_at).to be_nil
+      end
+
+      it 'tells the co_traitant when the mandataire leaves the summary as draft after a change' do
+        save_contact('Après')
+
+        expect { described_class.call(market_application, :summary, {}, access: delegated_access, draft: true) }
+          .to have_enqueued_mail(GroupingFormEditedMailer, :edited)
+      end
+
+      it 'waits for the end of the edit session when the mandataire goes on to the next step' do
+        expect { save_contact('Après') }.to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob).with(member.id)
+      end
+
+      it 'does not tell the co_traitant before the end of the edit session' do
+        expect { save_contact('Après') }.not_to have_enqueued_mail(GroupingFormEditedMailer)
+      end
+
+      it 'tells nobody when the draft could not be saved' do
+        allow(market_application).to receive(:save).and_return(false)
+
+        expect { save_contact('Après', draft: true) }.not_to have_enqueued_mail(GroupingFormEditedMailer)
       end
 
       it 'records the edit when an answer changed' do

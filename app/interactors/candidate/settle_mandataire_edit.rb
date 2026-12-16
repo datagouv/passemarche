@@ -6,8 +6,7 @@ module Candidate
 
     def call
       grouping_member = market_application.grouping_member
-      return unless grouping_member&.co_traitant?
-      return grouping_member.forget_mandataire_edit! if access.own?
+      return unless access.delegated? && grouping_member&.co_traitant?
 
       NotifyCoTraitantOfMandataireEdit.call!(grouping_member:)
     end

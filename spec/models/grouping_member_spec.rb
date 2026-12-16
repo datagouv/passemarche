@@ -247,12 +247,16 @@ RSpec.describe GroupingMember, type: :model do
       expect(member.reload).to be_status_completed
     end
 
-    it 'keeps the pending mandataire edit when the edit of the co_traitant fails' do
-      member.update!(mandataire_edited_at: 1.hour.ago)
+    it 'rolls back the mandataire edit and its notification when the edit fails' do
+      delegated_access = build(:market_application_access, :delegated)
 
-      member.with_edit_lock(access: own_access) { raise ActiveRecord::Rollback }
-
-      expect(member.reload.mandataire_edited_at).to be_present
+      expect do
+        member.with_edit_lock(access: delegated_access) do
+          member.note_edit(access: delegated_access)
+          raise ActiveRecord::Rollback
+        end
+      end.not_to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob)
+      expect(member.reload.mandataire_edited_at).to be_nil
     end
   end
 
@@ -268,12 +272,12 @@ RSpec.describe GroupingMember, type: :model do
       expect(member.reload).to be_status_in_progress
     end
 
-    it 'forgets a pending mandataire edit once the co_traitant edits their form' do
+    it 'keeps a pending mandataire edit when the co_traitant edits their form, so that they are still told' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed, mandataire_edited_at: 1.hour.ago)
 
       member.register_edit(access: own_access)
 
-      expect(member.reload.mandataire_edited_at).to be_nil
+      expect(member.reload.mandataire_edited_at).to be_present
     end
 
     it 'moves a member who never transmitted to in_progress when the mandataire edits their form' do
