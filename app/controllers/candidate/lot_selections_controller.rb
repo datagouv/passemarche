@@ -35,7 +35,7 @@ module Candidate
     def save_lot_selection
       return save_co_traitant_lot_selection if @market_application.co_traitant_of_grouping?
 
-      @market_application.with_grouping_edit_lock(access: current_access) do
+      @market_application.with_grouping_edit_lock(by_mandataire: current_access.delegated?) do
         @market_application.update_declared_lots!(lot_ids_param)
       end
     end

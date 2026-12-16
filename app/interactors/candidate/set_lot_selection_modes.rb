@@ -8,7 +8,7 @@ module Candidate
       assign_applications
       validate_selection
 
-      applied = groupement_application.with_grouping_edit_lock(access:) { update_locked_applications }
+      applied = groupement_application.with_grouping_edit_lock(by_mandataire:) { update_locked_applications }
       fail_confirmation_required if context.confirmation_required
       fail_grouping_locked unless applied
     end
@@ -143,6 +143,10 @@ module Candidate
 
     def fail_platform_lots_locked
       context.fail!(errors: { base: [I18n.t('candidate.validations.platform_lots_locked')] })
+    end
+
+    def by_mandataire
+      access.delegated?
     end
   end
 end

@@ -40,14 +40,18 @@ module Candidate
     def delete_attachment
       return unless context.attachment
 
-      deleted = market_application.with_grouping_edit_lock(access:) do
+      deleted = market_application.with_grouping_edit_lock(by_mandataire:) do
         context.attachment.purge_later
-        market_application.note_grouping_edit(access:)
+        market_application.note_grouping_edit(by_mandataire:)
         true
       end
       context.fail!(message: 'locked') unless deleted
 
       context.deleted = true
+    end
+
+    def by_mandataire
+      access.delegated?
     end
   end
 end
