@@ -74,6 +74,19 @@ RSpec.describe EditLockable do
     end
   end
 
+  describe '.unlock_edits_by!' do
+    it 'frees every application of the scope locked by the user, and only those' do
+      other_application = create(:market_application, siret: '35600000000048')
+      market_application.lock_edit!(mandataire)
+      other_application.lock_edit!(co_traitant)
+
+      MarketApplication.where(id: [market_application.id, other_application.id]).unlock_edits_by!(mandataire)
+
+      expect(market_application.reload.edit_locked_by_user).to be_nil
+      expect(other_application.reload.edit_locked_by_user).to eq(co_traitant)
+    end
+  end
+
   describe '#edit_locked_by_someone_else?' do
     it 'is false on a free application' do
       expect(market_application.edit_locked_by_someone_else?(mandataire)).to be false

@@ -56,6 +56,25 @@ RSpec.describe Candidate::CloseEditSession, type: :interactor do
       end
     end
 
+    context 'when the session ends' do
+      it 'frees the form for the others' do
+        market_application.lock_edit!(delegated_access.user)
+
+        described_class.call(market_application:, access: delegated_access)
+
+        expect(market_application.reload.edit_locked_by_user).to be_nil
+      end
+
+      it 'leaves alone the lock somebody else took meanwhile' do
+        other_user = create(:user)
+        market_application.lock_edit!(other_user)
+
+        described_class.call(market_application:, access: delegated_access)
+
+        expect(market_application.reload.edit_locked_by_user).to eq(other_user)
+      end
+    end
+
     context 'when the application is a solo application' do
       it 'succeeds without notifying anybody' do
         solo_application = create(:market_application, public_market:, siret: '35600000000048')
