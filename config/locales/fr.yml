@@ -675,6 +675,7 @@ fr:
   candidate:
     edit_lock:
       locked: "Une autre personne est en train de modifier cette candidature. Réessayez dans quelques instants."
+      unsaved: "Vos dernières saisies n'ont pas été enregistrées : une autre personne a repris la modification de ce formulaire."
       modal:
         title: "Une modification est déjà en cours"
         body: "Le mandataire ou le co-traitant est en train de modifier cette candidature. Pour éviter que des saisies ne s'écrasent mutuellement, une seule personne peut la modifier à la fois. Vous pourrez y accéder dès que cette modification sera terminée ou après 30 minutes d'inactivité de sa part."

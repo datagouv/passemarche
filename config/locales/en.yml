@@ -669,6 +669,7 @@ en:
   candidate:
     edit_lock:
       locked: "Someone else is currently editing this application. Please try again in a moment."
+      unsaved: "Your latest entries were not saved: someone else has taken over the editing of this form."
       modal:
         title: "Someone is already editing this application"
         body: "The lead contractor or the co-contractor is currently editing this application. To prevent entries from overwriting each other, only one person can edit it at a time. You will be able to access it as soon as this edit is finished or after 30 minutes of inactivity on their part."
