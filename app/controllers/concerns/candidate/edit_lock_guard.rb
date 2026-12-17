@@ -22,14 +22,18 @@ module Candidate
       return refuse_locked_edition unless @market_application.lock_edit!(current_access.user)
 
       @held_edit_lock_application = @market_application
+      @edit_lock_refused_path = edit_lock_refused_path
     end
 
     def refuse_locked_edition
       return head :locked if request.format.json?
 
       flash[:alert] = t('candidate.edit_lock.unsaved') unless request.get?
-      redirect_to grouping_member_dashboard_path(@market_application,
-        modification_en_cours: @market_application.grouping_member.id)
+      redirect_to edit_lock_refused_path
+    end
+
+    def edit_lock_refused_path
+      grouping_member_dashboard_path(@market_application, modification_en_cours: @market_application.grouping_member.id)
     end
   end
 end

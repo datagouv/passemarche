@@ -146,6 +146,34 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       expect(flash[:alert]).to be_nil
     end
 
+    it 'frees the form when the person leaves the page, if nothing extended the lock since' do
+      get step_candidate_market_application_path(identifier, :market_information)
+
+      delete edit_lock_candidate_market_application_path(identifier),
+        params: { locked_until: co_traitant_application.reload.edit_locked_until.iso8601(6) }
+
+      expect(response).to have_http_status(:no_content)
+      expect(co_traitant_application.reload.edit_lock_holder).to be_nil
+    end
+
+    it 'keeps the lock taken by the next page when the previous page is left' do
+      get step_candidate_market_application_path(identifier, :market_information)
+      left_page_end = co_traitant_application.reload.edit_locked_until.iso8601(6)
+
+      travel 1.minute do
+        get step_candidate_market_application_path(identifier, :market_information)
+        delete edit_lock_candidate_market_application_path(identifier), params: { locked_until: left_page_end }
+
+        expect(co_traitant_application.reload.edit_lock_holder).to eq(mandataire_user)
+      end
+    end
+
+    it 'refuses a release without a valid end of session' do
+      delete edit_lock_candidate_market_application_path(identifier), params: { locked_until: 'not-a-date' }
+
+      expect(response).to have_http_status(:bad_request)
+    end
+
     it 'lets the page extend the lock while the person keeps typing' do
       get step_candidate_market_application_path(identifier, :market_information)
 
@@ -159,9 +187,10 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       travel 20.minutes do
         patch edit_lock_candidate_market_application_path(identifier, format: :json)
 
-        expect(response).to have_http_status(:no_content)
+        expect(response).to have_http_status(:ok)
         expect(co_traitant_application.reload.edit_locked_until)
           .to be_within(1.second).of(MarketApplication::EDIT_SESSION_TIMEOUT.from_now)
+        expect(response.parsed_body['locked_until']).to eq(co_traitant_application.edit_locked_until.iso8601(6))
       end
     end
 

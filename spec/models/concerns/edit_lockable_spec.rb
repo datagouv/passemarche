@@ -93,6 +93,26 @@ RSpec.describe EditLockable do
 
       expect(market_application.reload.edit_lock_holder).to eq(co_traitant)
     end
+
+    it 'frees the lock only if it was not extended since the given end of session' do
+      market_application.lock_edit!(mandataire)
+      first_end = market_application.edit_locked_until
+
+      travel 1.minute do
+        market_application.lock_edit!(mandataire)
+        market_application.unlock_edit!(mandataire, locked_until: first_end)
+
+        expect(market_application.reload.edit_lock_holder).to eq(mandataire)
+      end
+    end
+
+    it 'frees the lock when the given end of session is still the current one' do
+      market_application.lock_edit!(mandataire)
+
+      market_application.unlock_edit!(mandataire, locked_until: market_application.reload.edit_locked_until)
+
+      expect(market_application.reload.edit_lock_holder).to be_nil
+    end
   end
 
   describe '#edit_locked_by_someone_else?' do
