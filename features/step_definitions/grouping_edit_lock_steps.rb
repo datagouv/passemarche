@@ -32,7 +32,7 @@ Given('I am authenticated as the co-traitant {string}') do |siret|
 end
 
 Then('the form of the co-traitant {string} should still be locked by the co-traitant') do |siret|
-  expect(co_traitant_application_for(siret).reload.edit_locked_by_user).to eq(co_traitant_user_for(siret))
+  expect(co_traitant_application_for(siret).reload.edit_lock_holder).to eq(co_traitant_user_for(siret))
 end
 
 Then('I should be on the grouping dashboard of the co-traitant {string}') do |siret|

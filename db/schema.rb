@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -158,6 +158,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
     t.boolean "attests_no_exclusion_motifs", default: false, null: false
     t.datetime "completed_at"
     t.datetime "created_at", null: false
+    t.string "edit_lock_token"
     t.bigint "edit_locked_by_user_id"
     t.datetime "edit_locked_until"
     t.string "identifier", null: false
