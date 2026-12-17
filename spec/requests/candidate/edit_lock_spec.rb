@@ -145,6 +145,16 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
     end
   end
 
+  context 'when a page is displayed' do
+    before { sign_in_as_candidate(mandataire_user, mandataire_application) }
+
+    it 'never lets Turbo prefetch the links, which would take or free a lock on hover' do
+      get grouping_dashboard_candidate_market_application_path(mandataire_application.identifier)
+
+      expect(response.body).to include('<meta name="turbo-prefetch" content="false">')
+    end
+  end
+
   context 'when the mandataire works on their own application' do
     before { sign_in_as_candidate(mandataire_user, mandataire_application) }
 
