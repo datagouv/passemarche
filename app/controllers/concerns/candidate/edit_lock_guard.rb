@@ -13,12 +13,15 @@ module Candidate
 
     def hold_edit_lock
       return unless @market_application&.co_traitant_of_grouping?
-      return if @market_application.lock_edit!(current_access.user)
+      return @held_edit_lock_application = @market_application if @market_application.lock_edit!(current_access.user)
 
       refuse_locked_edition
     end
 
     def refuse_locked_edition
+      return head :locked if request.format.json?
+
+      flash[:alert] = t('candidate.edit_lock.unsaved') unless request.get?
       redirect_to grouping_member_dashboard_path(@market_application,
         modification_en_cours: @market_application.grouping_member.id)
     end

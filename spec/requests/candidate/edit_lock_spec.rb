@@ -38,9 +38,31 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       )
     end
 
-    it 'refuses to save anything' do
-      patch step_candidate_market_application_path(identifier, :market_information)
+    it 'saves none of the entries of the mandataire and tells them so' do
+      market_attribute = create(:market_attribute, :text_input, category_key: 'contact', subcategory_key: 'contact',
+        public_markets: [public_market])
 
+      patch step_candidate_market_application_path(identifier, :contact), params: {
+        market_application: { market_attribute_responses_attributes: {
+          '0' => { market_attribute_id: market_attribute.id, type: 'TextInput', text: 'Saisie du mandataire' }
+        } }
+      }
+
+      expect(co_traitant_application.market_attribute_responses).to be_empty
+      expect(co_traitant_application.reload.edit_locked_by_user).to eq(co_traitant_user)
+      expect(flash[:alert]).to eq(I18n.t('candidate.edit_lock.unsaved'))
+    end
+
+    it 'answers the status polling of the form without redirecting it' do
+      get step_candidate_market_application_path(identifier, :summary, format: :json)
+
+      expect(response).to have_http_status(:locked)
+    end
+
+    it 'refuses to extend a lock held by someone else' do
+      patch edit_lock_candidate_market_application_path(identifier, format: :json)
+
+      expect(response).to have_http_status(:locked)
       expect(co_traitant_application.reload.edit_locked_by_user).to eq(co_traitant_user)
     end
 
@@ -94,6 +116,31 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
 
       expect(response).to have_http_status(:ok)
       expect(co_traitant_application.reload.edit_locked_by_user).to eq(mandataire_user)
+    end
+
+    it 'lets the page extend the lock while the person keeps typing' do
+      get step_candidate_market_application_path(identifier, :market_information)
+
+      expect(response.body).to include('data-controller="edit-lock-heartbeat"',
+        edit_lock_candidate_market_application_path(identifier))
+    end
+
+    it 'extends the lock of the person editing the form' do
+      get step_candidate_market_application_path(identifier, :market_information)
+
+      travel 20.minutes do
+        patch edit_lock_candidate_market_application_path(identifier, format: :json)
+
+        expect(response).to have_http_status(:no_content)
+        expect(co_traitant_application.reload.edit_locked_until)
+          .to be_within(1.second).of(MarketApplication::EDIT_SESSION_TIMEOUT.from_now)
+      end
+    end
+
+    it 'does not ask the dashboard to extend any lock' do
+      get grouping_dashboard_candidate_market_application_path(mandataire_application.identifier)
+
+      expect(response.body).not_to include('data-controller="edit-lock-heartbeat"')
     end
   end
 
