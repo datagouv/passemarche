@@ -23,8 +23,10 @@ module EditLockable
     true
   end
 
-  def unlock_edit!(user)
-    return if self.class.where(id:, edit_locked_by_user_id: user.id).update_all(edit_locked_until: nil).zero?
+  def unlock_edit!(user, locked_until: nil)
+    scope = self.class.where(id:, edit_locked_by_user_id: user.id)
+    scope = scope.where(edit_locked_until: locked_until) if locked_until
+    return if scope.update_all(edit_locked_until: nil).zero?
 
     write_edit_lock(user.id, nil, edit_lock_token)
   end

@@ -3,7 +3,9 @@
   <% if held_edit_lock_application %>
     <div hidden
          data-controller="edit-lock-heartbeat"
-         data-edit-lock-heartbeat-url-value="<%= edit_lock_candidate_market_application_path(held_edit_lock_application.identifier) %>"></div>
+         data-edit-lock-heartbeat-url-value="<%= edit_lock_candidate_market_application_path(held_edit_lock_application.identifier) %>"
+         data-edit-lock-heartbeat-locked-until-value="<%= held_edit_lock_application.edit_locked_until.iso8601(6) %>"
+         data-edit-lock-heartbeat-refused-url-value="<%= @edit_lock_refused_path %>"></div>
   <% end %>
 <% end %>
 <%= render template: 'layouts/application' %>
