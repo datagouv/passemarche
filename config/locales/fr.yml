@@ -60,6 +60,11 @@ fr:
       title: "Votre candidature a été modifiée"
       intro: "%{mandataire_name} a modifié votre formulaire de candidature pour le marché : %{market_name}."
       cta: "Voir mon formulaire"
+    transmitted:
+      subject: "Votre candidature a été transmise"
+      title: "Votre candidature a été transmise"
+      intro: "%{mandataire_name} a complété et transmis votre formulaire de candidature pour le marché : %{market_name}."
+      cta: "Voir mon formulaire"
 
   grouping_member_completion_mailer:
     dashboard_explanation: "Consultez votre tableau de bord pour suivre l'état de votre groupement et soumettre votre candidature quand tous vos co-traitants sont prêts."

@@ -56,4 +56,22 @@ RSpec.describe GroupingFormEditedMailer, type: :mailer do
 
     expect(mail.html_part.body.decoded).to include('73282932000074 a modifié')
   end
+
+  describe '#transmitted' do
+    let(:transmitted_mail) { described_class.transmitted(co_traitant) }
+
+    it 'tells the co-traitant that the mandataire transmitted their form' do
+      expect(transmitted_mail.to).to eq(['contact@menuiseries-loire.fr'])
+      expect(transmitted_mail.subject).to eq('Votre candidature a été transmise')
+      expect(transmitted_mail.html_part.body.decoded)
+        .to include('Atlantique Bâtiment SAS a complété et transmis votre formulaire de candidature')
+    end
+
+    it 'links to the co-traitant form summary' do
+      summary_url = "http://example.com/candidate/market_applications/#{co_traitant_application.identifier}/summary"
+
+      expect(transmitted_mail.html_part.body.decoded).to include(summary_url, 'Voir mon formulaire')
+      expect(transmitted_mail.text_part.body.decoded).to include(summary_url)
+    end
+  end
 end
