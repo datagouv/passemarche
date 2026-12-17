@@ -14,6 +14,7 @@ module Candidate
     def hold_edit_lock
       return unless @market_application&.co_traitant_of_grouping?
       return refuse_locked_edition if @market_application.stale_edit_lock_token?(params[:edit_lock_token])
+      return check_edit_lock if request.get? && request.format.json?
 
       take_edit_lock
     end
@@ -25,6 +26,10 @@ module Candidate
       @edit_lock_refused_path = edit_lock_refused_path
     end
 
+    def check_edit_lock
+      refuse_locked_edition if @market_application.edit_locked_by_someone_else?(current_access.user)
+    end
+
     def refuse_locked_edition
       return head :locked if request.format.json?
 
@@ -33,7 +38,8 @@ module Candidate
     end
 
     def edit_lock_refused_path
-      grouping_member_dashboard_path(@market_application, modification_en_cours: @market_application.grouping_member.id)
+      grouping_member_dashboard_path(@market_application, modification_en_cours: @market_application.grouping_member.id) ||
+        candidate_dashboard_path
     end
   end
 end

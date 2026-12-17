@@ -146,6 +146,17 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       expect(flash[:alert]).to be_nil
     end
 
+    it 'never extends the lock on an automatic status polling' do
+      get step_candidate_market_application_path(identifier, :market_information)
+      locked_until = co_traitant_application.reload.edit_locked_until
+
+      travel 10.minutes do
+        get step_candidate_market_application_path(identifier, :summary, format: :json)
+
+        expect(co_traitant_application.reload.edit_locked_until).to eq(locked_until)
+      end
+    end
+
     it 'frees the form when the person leaves the page, if nothing extended the lock since' do
       get step_candidate_market_application_path(identifier, :market_information)
 
@@ -227,6 +238,7 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       visit_dashboard(co_traitant.id)
 
       expect(response.body).to include('Une modification est déjà en cours')
+      expect(response.body).to include('<meta name="turbo-cache-control" content="no-cache">')
     end
 
     it 'shows nothing once the form is free again' do
@@ -257,6 +269,14 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       visit_dashboard(stranger.id)
 
       expect(response.body).not_to include('Une modification est déjà en cours')
+    end
+  end
+
+  context 'when the session of the person has expired' do
+    it 'answers the lock extension with an unauthorized status rather than the login page' do
+      patch edit_lock_candidate_market_application_path(identifier, format: :json)
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 
