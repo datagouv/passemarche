@@ -86,6 +86,14 @@ RSpec.describe 'Candidate::ApplicationConsultations', type: :request do
         expect(response.body).to include('Formulaire de candidature du co-traitant :', 'Menuiserie de Loire SARL')
         expect(response.body).to include(grouping_dashboard_candidate_market_application_path(mandataire_application.identifier))
         expect(response.body).not_to include('Déposée le')
+        expect(response.body).not_to include(I18n.t('candidate.market_applications.summary.submission_disclaimer'))
+      end
+
+      it 'leads the breadcrumb back to the dashboard of the grouping' do
+        get consultation_candidate_market_application_path(co_traitant_application.identifier)
+
+        breadcrumb = Nokogiri::HTML(response.body).at_css('nav.fr-breadcrumb')
+        expect(breadcrumb.to_html).to include(grouping_dashboard_candidate_market_application_path(mandataire_application.identifier))
       end
 
       it 'never takes the edit lock' do
