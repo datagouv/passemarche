@@ -103,10 +103,10 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       get step_candidate_market_application_path(identifier, :market_information)
     end
 
-    it 'frees the form for the others' do
+    it 'keeps the form locked, since the form may still be open in another tab' do
       get grouping_dashboard_candidate_market_application_path(mandataire_application.identifier)
 
-      expect(co_traitant_application.reload.edit_locked_by_user).to be_nil
+      expect(co_traitant_application.reload.edit_locked_by_user).to eq(mandataire_user)
     end
   end
 
