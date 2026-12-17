@@ -733,6 +733,7 @@ fr:
     application_consultations:
       submitted_on: "Déposée le %{date}"
       back_to_dashboard: "Retour à mes candidatures"
+      back_to_grouping_dashboard: "Retour au suivi du groupement"
       download_attestation: "Télécharger l'attestation de candidature"
       not_found: "Candidature introuvable"
       not_accessible: "Cette candidature n'est pas consultable"

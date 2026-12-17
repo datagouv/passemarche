@@ -16,10 +16,12 @@
   <p class="fr-text--sm fr-text--mention-grey fr-mb-0">
     <span class="fr-icon-building-line fr-icon--sm" aria-hidden="true"></span>
     <%= @presenter.market_siret %>
-    &nbsp;
-    <span class="fr-icon-calendar-line fr-icon--sm" aria-hidden="true"></span>
-    <%= t('candidate.application_consultations.submitted_on',
-          date: l(@presenter.submitted_at.to_date, format: :day_month_year)) %>
+    <% if @presenter.submitted_at %>
+      &nbsp;
+      <span class="fr-icon-calendar-line fr-icon--sm" aria-hidden="true"></span>
+      <%= t('candidate.application_consultations.submitted_on',
+            date: l(@presenter.submitted_at.to_date, format: :day_month_year)) %>
+    <% end %>
   </p>
 </div>
 
@@ -42,9 +44,16 @@
   </p>
 
   <div class="fr-btns-group fr-btns-group--right fr-btns-group--inline fr-btns-group--icon-left">
-    <%= link_to candidate_dashboard_path, class: "fr-btn fr-btn--secondary fr-btn--icon-left" do %>
-      <span class="fr-icon-arrow-left-line" aria-hidden="true"></span>
-      <%= t('candidate.application_consultations.back_to_dashboard') %>
+    <% if @grouping_dashboard_path %>
+      <%= link_to @grouping_dashboard_path, class: "fr-btn fr-btn--secondary fr-btn--icon-left" do %>
+        <span class="fr-icon-arrow-left-line" aria-hidden="true"></span>
+        <%= t('candidate.application_consultations.back_to_grouping_dashboard') %>
+      <% end %>
+    <% else %>
+      <%= link_to candidate_dashboard_path, class: "fr-btn fr-btn--secondary fr-btn--icon-left" do %>
+        <span class="fr-icon-arrow-left-line" aria-hidden="true"></span>
+        <%= t('candidate.application_consultations.back_to_dashboard') %>
+      <% end %>
     <% end %>
 
     <% if @presenter.attestation_attached? %>
