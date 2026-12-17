@@ -62,7 +62,7 @@ RSpec.describe Candidate::CloseEditSession, type: :interactor do
 
         described_class.call(market_application:, access: delegated_access)
 
-        expect(market_application.reload.edit_locked_by_user).to be_nil
+        expect(market_application.reload.edit_lock_holder).to be_nil
       end
 
       it 'leaves alone the lock somebody else took meanwhile' do
@@ -71,7 +71,7 @@ RSpec.describe Candidate::CloseEditSession, type: :interactor do
 
         described_class.call(market_application:, access: delegated_access)
 
-        expect(market_application.reload.edit_locked_by_user).to eq(other_user)
+        expect(market_application.reload.edit_lock_holder).to eq(other_user)
       end
     end
 

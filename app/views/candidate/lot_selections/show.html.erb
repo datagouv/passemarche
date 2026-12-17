@@ -70,6 +70,7 @@
                       local: true,
                       id: "lot-selection-form",
                       data: { turbo: false } do %>
+          <%= edit_lock_token_field %>
 
           <% if FeatureFlags::LotLimit.enabled? && public_market.lot_limit.present? %>
             <div class="fr-mb-2w">

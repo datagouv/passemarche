@@ -13,9 +13,15 @@ module Candidate
 
     def hold_edit_lock
       return unless @market_application&.co_traitant_of_grouping?
-      return @held_edit_lock_application = @market_application if @market_application.lock_edit!(current_access.user)
+      return refuse_locked_edition if @market_application.stale_edit_lock_token?(params[:edit_lock_token])
 
-      refuse_locked_edition
+      take_edit_lock
+    end
+
+    def take_edit_lock
+      return refuse_locked_edition unless @market_application.lock_edit!(current_access.user)
+
+      @held_edit_lock_application = @market_application
     end
 
     def refuse_locked_edition

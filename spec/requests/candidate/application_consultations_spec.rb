@@ -99,7 +99,7 @@ RSpec.describe 'Candidate::ApplicationConsultations', type: :request do
       it 'never takes the edit lock' do
         get consultation_candidate_market_application_path(co_traitant_application.identifier)
 
-        expect(co_traitant_application.reload.edit_locked_by_user).to be_nil
+        expect(co_traitant_application.reload.edit_lock_holder).to be_nil
       end
 
       it 'reads it even while someone else is editing it' do
