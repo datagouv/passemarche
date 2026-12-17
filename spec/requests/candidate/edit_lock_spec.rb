@@ -178,6 +178,17 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       expect(response.body).not_to include('Une modification est déjà en cours')
     end
 
+    it 'never tells a co_traitant about the form of another co_traitant' do
+      other_application = create(:market_application, public_market:, siret: '13002526500013', application_mode: :groupement)
+      other = create(:grouping_member, :co_traitant, grouping:, siret: '13002526500013', market_application: other_application)
+      other_application.lock_edit!(mandataire_user)
+      sign_in_as_candidate(co_traitant_user, co_traitant_application)
+
+      get grouping_dashboard_candidate_market_application_path(identifier, modification_en_cours: other.id)
+
+      expect(response.body).not_to include('Une modification est déjà en cours')
+    end
+
     it 'shows nothing for a member of another grouping' do
       other_application = create(:market_application, public_market:, siret: '35600000000048', application_mode: :groupement)
       other_grouping = create(:grouping, public_market:, mandataire_market_application: other_application)
