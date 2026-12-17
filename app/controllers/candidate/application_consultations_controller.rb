@@ -2,11 +2,16 @@
 
 module Candidate
   class ApplicationConsultationsController < Candidate::ApplicationController
+    include Candidate::WizardRoutable
+
+    allow_mandataire_delegation only: :show
+
     prepend_before_action :find_market_application
-    before_action :require_completed_application
+    before_action :require_viewable_application
 
     def show
       @presenter = MarketApplicationPresenter.new(@market_application)
+      @grouping_dashboard_path = grouping_member_dashboard_path(@market_application)
     end
 
     private
@@ -17,8 +22,8 @@ module Candidate
       redirect_to candidate_dashboard_path, alert: t('candidate.application_consultations.not_found')
     end
 
-    def require_completed_application
-      return if @market_application&.completed_at?
+    def require_viewable_application
+      return if @market_application&.completed_at? || @market_application&.part_of_grouping?
 
       redirect_to candidate_dashboard_path, alert: t('candidate.application_consultations.not_accessible')
     end

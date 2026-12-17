@@ -727,6 +727,7 @@ en:
     application_consultations:
       submitted_on: "Submitted on %{date}"
       back_to_dashboard: "Back to my applications"
+      back_to_grouping_dashboard: "Back to the group follow-up"
       download_attestation: "Download application certificate"
       not_found: "Application not found"
       not_accessible: "This application cannot be viewed"
