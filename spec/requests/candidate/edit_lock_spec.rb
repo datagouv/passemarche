@@ -110,6 +110,41 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
     end
   end
 
+  context 'when the dashboard is asked to tell about an edition in progress' do
+    before { sign_in_as_candidate(mandataire_user, mandataire_application) }
+
+    def visit_dashboard(member_id)
+      get grouping_dashboard_candidate_market_application_path(mandataire_application.identifier, modification_en_cours: member_id)
+    end
+
+    it 'shows the modal while someone else edits the form of the co_traitant' do
+      co_traitant_application.lock_edit!(co_traitant_user)
+
+      visit_dashboard(co_traitant.id)
+
+      expect(response.body).to include('Une modification est déjà en cours')
+    end
+
+    it 'shows nothing once the form is free again' do
+      visit_dashboard(co_traitant.id)
+
+      expect(response.body).not_to include('Une modification est déjà en cours')
+    end
+
+    it 'shows nothing for a member of another grouping' do
+      other_application = create(:market_application, public_market:, siret: '35600000000048', application_mode: :groupement)
+      other_grouping = create(:grouping, public_market:, mandataire_market_application: other_application)
+      stranger_application = create(:market_application, public_market:, siret: '13002526500013', application_mode: :groupement)
+      stranger = create(:grouping_member, :co_traitant, grouping: other_grouping, siret: '13002526500013',
+        market_application: stranger_application)
+      stranger_application.lock_edit!(co_traitant_user)
+
+      visit_dashboard(stranger.id)
+
+      expect(response.body).not_to include('Une modification est déjà en cours')
+    end
+  end
+
   context 'when the mandataire works on their own application' do
     before { sign_in_as_candidate(mandataire_user, mandataire_application) }
 
