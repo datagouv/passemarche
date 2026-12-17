@@ -128,14 +128,22 @@ RSpec.describe Candidate::CompleteGroupingMember, type: :interactor do
         expect { result }.not_to have_enqueued_mail(GroupingMemberCompletionMailer)
       end
 
-      it 'does not notify the co_traitant of a form they never transmitted' do
-        expect { result }.not_to have_enqueued_mail(GroupingFormEditedMailer)
+      it 'tells the co_traitant that the mandataire transmitted the form they never transmitted' do
+        expect { result }.to have_enqueued_mail(GroupingFormEditedMailer, :transmitted).with(market_application.grouping_member)
+      end
+
+      it 'does not tell the co_traitant that their form was modified' do
+        expect { result }.not_to have_enqueued_mail(GroupingFormEditedMailer, :edited)
       end
 
       context 'when the co_traitant had already transmitted the edited form' do
         before do
           market_application.complete!
           member.update!(status: :completed, mandataire_edited_at: Time.current)
+        end
+
+        it 'does not tell the co_traitant again that their form was transmitted' do
+          expect { result }.not_to have_enqueued_mail(GroupingFormEditedMailer, :transmitted)
         end
 
         it 'notifies the co_traitant of the edits once' do

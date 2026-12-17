@@ -1,26 +1,29 @@
 # frozen_string_literal: true
 
 class GroupingFormEditedEmailComponent < ViewComponent::Base
-  SCOPE = 'grouping_form_edited_mailer.edited'
-
-  def initialize(url:, market_name:, mandataire_name:)
+  def initialize(url:, market_name:, mandataire_name:, event: 'edited')
     @url = url
     @market_name = market_name
     @mandataire_name = mandataire_name
+    @event = event
   end
 
   def call
     render EmailComponent.new(EmailComponent::Content.new(
-      title: t('title', scope: SCOPE),
+      title: t('title', scope: event_scope),
       intro:,
-      cta_label: t('cta', scope: SCOPE),
+      cta_label: t('cta', scope: event_scope),
       url: @url
     ))
   end
 
   private
 
+  def event_scope
+    "grouping_form_edited_mailer.#{@event}"
+  end
+
   def intro
-    t('intro', scope: SCOPE, mandataire_name: @mandataire_name, market_name: @market_name)
+    t('intro', scope: event_scope, mandataire_name: @mandataire_name, market_name: @market_name)
   end
 end

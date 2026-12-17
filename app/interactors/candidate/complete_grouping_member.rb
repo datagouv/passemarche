@@ -9,6 +9,7 @@ module Candidate
       complete_application
 
       NotifyMandataireOfCoTraitantCompletion.call!(context)
+      NotifyCoTraitantOfTransmissionByMandataire.call!(context)
       CloseEditSession.call!(market_application:, access:)
     end
 

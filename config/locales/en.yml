@@ -60,6 +60,11 @@ en:
       title: "Your application has been modified"
       intro: "%{mandataire_name} has modified your application form for the tender: %{market_name}."
       cta: "View my form"
+    transmitted:
+      subject: "Your application has been submitted"
+      title: "Your application has been submitted"
+      intro: "%{mandataire_name} has completed and submitted your application form for the tender: %{market_name}."
+      cta: "View my form"
 
   grouping_member_completion_mailer:
     dashboard_explanation: "Check your dashboard to follow the status of your group and submit your application once all your co-contractors are ready."

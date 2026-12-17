@@ -74,3 +74,4 @@ Feature: Mandataire fills in the form of a co-traitant
     Then I should be on the grouping dashboard
     And the co-traitant "80245139601003" should have status "Complété"
     And "mandataire@example.com" should not receive the email "Un co-traitant a complété son formulaire"
+    And "contact@menuiseries-loire.fr" should receive the email "Votre candidature a été transmise"
