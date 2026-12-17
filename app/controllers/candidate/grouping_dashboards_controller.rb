@@ -7,7 +7,6 @@ module Candidate
     include Candidate::ConfirmedCompositionGuard
 
     def show
-      grouping.market_applications.unlock_edits_by!(current_candidate)
       @presenter = presenter
       @edit_locked_member = edit_locked_member
     end
