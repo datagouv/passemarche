@@ -59,6 +59,27 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       expect(response).to have_http_status(:locked)
     end
 
+    it 'refuses to extend the lock from a page opened before someone else took the form over' do
+      sign_in_as_candidate(co_traitant_user, co_traitant_application)
+      get step_candidate_market_application_path(identifier, :market_information)
+      stale_token = co_traitant_application.reload.edit_lock_token
+      co_traitant_application.unlock_edit!(co_traitant_user)
+      co_traitant_application.lock_edit!(mandataire_user)
+      co_traitant_application.unlock_edit!(mandataire_user)
+
+      patch edit_lock_candidate_market_application_path(identifier, format: :json), headers: { 'X-Edit-Lock-Token' => stale_token }
+
+      expect(response).to have_http_status(:locked)
+      expect(co_traitant_application.reload.edit_lock_holder).to be_nil
+    end
+
+    it 'refuses to delete a document from a page opened before someone else took the form over' do
+      delete delete_attachment_candidate_market_application_path(identifier, 'any-signed-id'),
+        headers: { 'X-Edit-Lock-Token' => 'previous-session' }
+
+      expect(response).to have_http_status(:locked)
+    end
+
     it 'refuses to extend a lock held by someone else' do
       patch edit_lock_candidate_market_application_path(identifier, format: :json)
 
