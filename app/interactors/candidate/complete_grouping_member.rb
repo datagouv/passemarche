@@ -5,7 +5,6 @@ module Candidate
     delegate :market_application, :access, to: :context
 
     def call
-      context.already_transmitted = market_application.completed?
       complete_application
 
       NotifyMandataireOfCoTraitantCompletion.call!(context)
@@ -16,15 +15,17 @@ module Candidate
     private
 
     def complete_application
-      validate_retransmitted_application if context.already_transmitted
-
       outcome = market_application.with_grouping_lock { transmit }
+      fail_with('completion_error') if outcome == :invalid
       fail_with('lots_missing_error') if outcome == :lots_missing
       fail_with('grouping_locked_error') unless outcome
     end
 
     def transmit
-      return :lots_missing if lots_missing?
+      market_application.reload
+      context.already_transmitted = already_transmitted?
+      blocking_reason = transmission_blocking_reason
+      return blocking_reason if blocking_reason
 
       MarkApplicationAsCompleted.call!(context) unless context.already_transmitted
       market_application.grouping_member&.mark_completed!
@@ -35,14 +36,19 @@ module Candidate
       context.fail!(message: I18n.t("candidate.market_applications.#{message_key}"))
     end
 
-    def lots_missing?
-      market_application.grouping_lots_missing?
+    def transmission_blocking_reason
+      return :invalid if context.already_transmitted && !market_application.valid?
+
+      :lots_missing if lots_missing?
     end
 
-    def validate_retransmitted_application
-      return if market_application.valid?
+    def already_transmitted?
+      member = market_application.grouping_member
+      member ? member.already_transmitted? : market_application.completed?
+    end
 
-      fail_with('completion_error')
+    def lots_missing?
+      market_application.grouping_lots_missing?
     end
   end
 end
