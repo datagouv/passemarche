@@ -141,6 +141,15 @@ module Candidate
       lots_notices.status_reason(member)
     end
 
+    def member_fields_progress(member)
+      return if member.status_invited? || member.market_application.nil?
+      return if viewing_as_co_traitant? && member != current_member
+      return if left_without_lot?(member)
+
+      application = MarketApplicationPresenter.new(member.market_application)
+      I18n.t('candidate.lot_selection.fields_count', filled: application.filled_fields_count, total: application.total_fields_count)
+    end
+
     def declared_lots_badge(member)
       return I18n.t('candidate.grouping_dashboard.declared_lots_none') if left_without_lot?(member)
 

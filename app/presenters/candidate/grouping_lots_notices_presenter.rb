@@ -47,11 +47,12 @@ module Candidate
     def new_lot_ids_for(member)
       return [] if @grouping.legal_type_solidaire?
 
-      @grouping.lots_history(since: member.lots_reviewed_at || member.invitation_token_created_at).present_added_lot_ids
+      added_lot_ids = @grouping.lots_history(since: member.lots_reviewed_at || member.invitation_token_created_at).present_added_lot_ids
+      added_lot_ids - (member.market_application&.lot_ids || [])
     end
 
     def new_typology_lot_ids_for(member)
-      return [] unless member.done? || member.status_before_to_complete.present?
+      return [] unless member.done? || member.holding_for_new_typology?
 
       application = member.market_application
       known_codes = member.type_codes_before_to_complete.presence || application.applicable_market_type_codes

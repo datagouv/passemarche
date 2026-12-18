@@ -266,7 +266,7 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
   context 'when the mandataire removes a lot then puts it back' do
     before { member.update!(invitation_token_created_at: 36.hours.ago) }
 
-    it 'keeps telling a co-traitant left without lot why, and proposes the lot again as new' do
+    it 'gives a co-traitant left without lot its lot back, and keeps the reason it has to transmit again' do
       co_traitant_application.update!(lot_ids: [works_lot.id])
       travel_to(1.day.ago) { change_lots([other_works_lot.id]) }
       change_lots([works_lot.id, other_works_lot.id])
@@ -274,16 +274,17 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
       member.reload
       expect(notices.status_reason(member)).to eq("Lots retirés le #{I18n.l(1.day.ago.to_date, format: :day_month)}.")
       expect(notices.changed_at_for(member)).to be_present
-      expect(notices.alerts_for(member)).to eq([:no_lot_left])
-      expect(notices.new_lot_ids_for(member)).to include(works_lot.id)
+      expect(notices.alerts_for(member)).to be_empty
+      expect(notices.new_lot_ids_for(member)).to be_empty
     end
 
-    it 'flags the lots of a co-traitant who keeps other lots as modified' do
+    it 'no longer flags the lots of a co-traitant who got them all back' do
       travel_to(1.day.ago) { change_lots([works_lot.id]) }
       change_lots([works_lot.id, other_works_lot.id])
 
-      expect(notices.lots_modified?(member.reload)).to be true
-      expect(notices.new_lot_ids_for(member)).to eq([other_works_lot.id])
+      expect(notices.lots_modified?(member.reload)).to be false
+      expect(notices.new_lot_ids_for(member)).to be_empty
+      expect(notices.alerts_for(member)).to be_empty
     end
   end
 

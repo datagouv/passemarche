@@ -313,6 +313,34 @@ RSpec.describe GroupingMember, type: :model do
     end
   end
 
+  describe '#withdraw_lots!' do
+    let(:first_lot) { create(:lot, public_market: grouping.public_market) }
+    let(:second_lot) { create(:lot, public_market: grouping.public_market) }
+    let(:application) do
+      create(:market_application, public_market: grouping.public_market, siret: '80245139600027', application_mode: :groupement)
+    end
+    let(:member) do
+      create(:grouping_member, :co_traitant, grouping:, market_application: application, siret: application.siret)
+    end
+
+    before { application.lots << [first_lot, second_lot] }
+
+    it 'takes the lots out of the application and remembers them' do
+      member.withdraw_lots!([first_lot.id])
+
+      expect(application.reload.lots).to contain_exactly(second_lot)
+      expect(member.reload.withdrawn_lot_ids).to eq([first_lot.id])
+    end
+
+    it 'only remembers the lots the member had' do
+      other_lot = create(:lot, public_market: grouping.public_market)
+
+      member.withdraw_lots!([first_lot.id, other_lot.id])
+
+      expect(member.reload.withdrawn_lot_ids).to eq([first_lot.id])
+    end
+  end
+
   describe '#record_lots_change!' do
     let(:member) { create(:grouping_member, :co_traitant, grouping:, lost_type_codes: ['services']) }
 

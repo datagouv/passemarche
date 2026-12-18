@@ -41,6 +41,9 @@
               <% if (reason = presenter.member_status_reason(member)) %>
                 <p class="fr-text--xs fr-text--mention-grey fr-mb-0 fr-mt-1v"><%= reason %></p>
               <% end %>
+              <% if (progress = presenter.member_fields_progress(member)) %>
+                <p class="fr-text--sm fr-text-title--blue-france fr-mb-0 fr-mt-1v"><%= progress %></p>
+              <% end %>
             </td>
             <td>
               <% if (badge = presenter.declared_lots_badge(member)) %>
