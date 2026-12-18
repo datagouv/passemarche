@@ -122,6 +122,14 @@ RSpec.describe Candidate::CompleteGroupingMember, type: :interactor do
         create(:grouping_member, :co_traitant, grouping:, siret: market_application.siret, market_application:)
       end
 
+      it 'decides from the stored application rather than a stale copy, so that a second transmission sends no second mail' do
+        stale_copy = MarketApplication.find(market_application.id)
+        described_class.call(market_application:, access:)
+
+        expect { described_class.call(market_application: stale_copy, access:) }
+          .not_to have_enqueued_mail(GroupingFormEditedMailer, :transmitted)
+      end
+
       it 'transmits the co_traitant application' do
         expect(result).to be_success
         expect(market_application.reload).to be_completed
