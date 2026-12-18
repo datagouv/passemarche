@@ -62,9 +62,9 @@ RSpec.describe GroupingFormEditedMailer, type: :mailer do
 
     it 'tells the co-traitant that the mandataire transmitted their form' do
       expect(transmitted_mail.to).to eq(['contact@menuiseries-loire.fr'])
-      expect(transmitted_mail.subject).to eq('Votre candidature a été transmise')
+      expect(transmitted_mail.subject).to eq('Votre formulaire a été complété par le mandataire')
       expect(transmitted_mail.html_part.body.decoded)
-        .to include('Atlantique Bâtiment SAS a complété et transmis votre formulaire de candidature')
+        .to include('Atlantique Bâtiment SAS a complété votre formulaire de candidature')
     end
 
     it 'links to the co-traitant form summary' do
