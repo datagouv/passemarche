@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
-# Use inline adapter so jobs (emails, API calls) execute immediately during Cucumber scenarios.
-# Individual jobs are tested in isolation via their own specs.
-
 Before do
-  ActiveJob::Base.queue_adapter = :inline
+  ActiveJob::Base.queue_adapter = :test
+  ActiveJob::Base.queue_adapter.perform_enqueued_jobs = true
+end
+
+After do
+  travel_back
 end

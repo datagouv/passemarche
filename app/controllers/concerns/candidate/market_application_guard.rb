@@ -12,7 +12,11 @@ module Candidate
     private
 
     def check_application_editable
-      case @market_application&.lock_reason
+      lock_reason = @market_application&.lock_reason
+      return if lock_reason.nil?
+      return redirect_to grouping_member_dashboard_path(@market_application) if current_access&.delegated?
+
+      case lock_reason
       when :deadline_passed
         redirect_to deadline_passed_candidate_market_application_path(@market_application.identifier)
       when :grouping_submitted

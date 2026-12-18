@@ -101,6 +101,8 @@ Rails.application.routes.draw do
           as: :grouping_composition_confirmation
         patch 'grouping_composition_confirmation', to: 'grouping_composition_confirmations#update'
         get 'suivi', to: 'grouping_dashboards#show', as: :grouping_dashboard
+        post 'suivi/co_traitants/:grouping_member_id/edition', to: 'grouping_member_editions#create',
+          as: :grouping_member_edition
         post 'grouping_submission', to: 'grouping_submissions#create', as: :grouping_submission
         get 'grouping_submission', to: 'grouping_submissions#show'
         get 'grouping_reopening', to: 'grouping_reopenings#show', as: :grouping_reopening

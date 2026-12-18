@@ -1,0 +1,8 @@
+<%= t("grouping_form_edited_mailer.#{@event}.title") %>
+
+<%= t("grouping_form_edited_mailer.#{@event}.intro", mandataire_name: @mandataire_name, market_name: @market_name) %>
+
+<%= t("grouping_form_edited_mailer.#{@event}.cta") %> : <%= @form_url %>
+
+<%= t('mailer.shared_footer.copyright') %>
+<%= t('mailer.shared_footer.contact') %>

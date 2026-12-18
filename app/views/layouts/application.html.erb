@@ -25,6 +25,7 @@
 
   <body>
     <%= render 'shared/header' %>
+    <%= yield :after_header %>
     <%= render 'shared/environment_banner' %>
 
     <main role="main" id="content">

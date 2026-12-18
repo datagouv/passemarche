@@ -5,8 +5,7 @@ class GroupingInvitationMailer < ApplicationMailer
     @grouping_member = grouping_member
     @url = url
     @market_name = grouping_member.grouping.public_market.name
-    mandataire = grouping_member.grouping.mandataire_grouping_member
-    @mandataire_name = mandataire.company_name.presence || mandataire.siret
+    @mandataire_name = grouping_member.grouping.mandataire_grouping_member.display_name
 
     mail(to: @grouping_member.email, subject: I18n.t('grouping_invitation_mailer.invitation.subject'))
   end

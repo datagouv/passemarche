@@ -5,6 +5,8 @@ module Candidate
     include Candidate::Authentication
     include Candidate::WebhookSubmission
 
+    layout 'candidate'
+
     before_action :require_candidate_authentication
     before_action :set_paper_trail_whodunnit
 

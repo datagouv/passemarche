@@ -3,6 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe Candidate::DeleteFile, type: :organizer do
+  let(:access) { build(:market_application_access) }
+
   describe '.call' do
     let(:market_application) { create(:market_application) }
     let(:market_attribute) do
@@ -28,6 +30,7 @@ RSpec.describe Candidate::DeleteFile, type: :organizer do
 
       it 'succeeds via DeleteAttachedFile' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -38,6 +41,7 @@ RSpec.describe Candidate::DeleteFile, type: :organizer do
       it 'deletes the attachment' do
         expect do
           described_class.call(
+            access:,
             signed_id:,
             market_application:
           )
@@ -46,6 +50,7 @@ RSpec.describe Candidate::DeleteFile, type: :organizer do
 
       it 'sets deleted flag' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -66,6 +71,7 @@ RSpec.describe Candidate::DeleteFile, type: :organizer do
 
       it 'succeeds via DeleteUnattachedBlob' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -76,6 +82,7 @@ RSpec.describe Candidate::DeleteFile, type: :organizer do
       it 'enqueues blob purge job' do
         expect do
           described_class.call(
+            access:,
             signed_id:,
             market_application:
           )
@@ -84,6 +91,7 @@ RSpec.describe Candidate::DeleteFile, type: :organizer do
 
       it 'sets deleted flag' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -97,6 +105,7 @@ RSpec.describe Candidate::DeleteFile, type: :organizer do
 
       it 'fails' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -106,6 +115,7 @@ RSpec.describe Candidate::DeleteFile, type: :organizer do
 
       it 'provides error message' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -128,6 +138,7 @@ RSpec.describe Candidate::DeleteFile, type: :organizer do
 
       it 'fails' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )

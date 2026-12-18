@@ -43,6 +43,18 @@ RSpec.describe Grouping::MemberActionsComponent, type: :component do
     expect(page).to have_css('a.fr-icon-edit-line')
   end
 
+  it 'lets the mandataire edit the form of a co_traitant through the edition entry point' do
+    member = create(:grouping_member, :co_traitant, grouping:, status: :invited, company_name: 'Menuiserie de Loire SARL')
+
+    render_inline(described_class.new(member:, market_application: grouping.mandataire_market_application, presenter:))
+
+    expect(page).to have_css(
+      "form[method='post'][action='/candidate/market_applications/#{grouping.mandataire_market_application.identifier}/suivi/co_traitants/#{member.id}/edition']"
+    )
+    expect(page).to have_button('Modifier', exact: true)
+    expect(page).to have_css("button[aria-label='Modifier le formulaire de Menuiserie de Loire SARL']")
+  end
+
   it 'wraps the actions in a per-member container id' do
     member = create(:grouping_member, :co_traitant, grouping:)
 
