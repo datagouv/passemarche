@@ -200,6 +200,14 @@ RSpec.describe MarketApplicationStepUpdateService do
         expect { save_contact('Après', draft: true) }.not_to have_enqueued_mail(GroupingFormEditedMailer)
       end
 
+      it 'keeps the earlier edits of the mandataire for the end of the session when the draft could not be saved' do
+        member.update!(mandataire_edited_at: 1.minute.ago)
+        allow(market_application).to receive(:save).and_return(false)
+
+        expect { save_contact('Après', draft: true) }.not_to have_enqueued_mail(GroupingFormEditedMailer)
+        expect(member.reload.mandataire_edited_at).to be_present
+      end
+
       it 'records the edit when an answer changed' do
         save_contact('Après')
 

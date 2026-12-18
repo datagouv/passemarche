@@ -54,6 +54,10 @@ RSpec.describe Candidate::CompleteGroupingMember, type: :interactor do
         expect { result }.to have_enqueued_mail(GroupingMemberCompletionMailer, :completed)
       end
 
+      it 'does not tell the co_traitant that the mandataire completed the form they transmitted themselves' do
+        expect { result }.not_to have_enqueued_mail(GroupingFormEditedMailer, :transmitted)
+      end
+
       context 'when the mandataire removed its only lot on a market with lots' do
         before do
           create(:lot, public_market:)
