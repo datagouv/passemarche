@@ -31,3 +31,11 @@
     </div>
   <% end %>
 </div>
+
+<% if @edit_locked_member %>
+  <% content_for :head do %>
+    <meta name="turbo-cache-control" content="no-cache">
+  <% end %>
+  <%= render Grouping::EditLockedModalComponent.new(member: @edit_locked_member, dashboard_application: @market_application,
+        market_with_lots: @presenter.market_with_lots?) %>
+<% end %>

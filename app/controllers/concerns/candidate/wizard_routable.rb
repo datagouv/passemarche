@@ -33,19 +33,19 @@ module Candidate
       application_mode_candidate_market_application_path(market_application.identifier, readonly: true)
     end
 
-    def grouping_member_dashboard_path(market_application)
+    def grouping_member_dashboard_path(market_application, **query)
       return nil unless market_application.grouping_member
 
-      confirmed_grouping_dashboard_path(market_application)
+      confirmed_grouping_dashboard_path(market_application, **query)
     end
 
-    def confirmed_grouping_dashboard_path(market_application)
+    def confirmed_grouping_dashboard_path(market_application, **query)
       dashboard_application = delegated_dashboard_application ||
                               market_application.confirmed_mandataire_grouping_application ||
                               market_application.confirmed_co_traitant_grouping_application
       return nil if dashboard_application.nil?
 
-      grouping_dashboard_candidate_market_application_path(dashboard_application.identifier)
+      grouping_dashboard_candidate_market_application_path(dashboard_application.identifier, **query)
     end
 
     def delegated_dashboard_application

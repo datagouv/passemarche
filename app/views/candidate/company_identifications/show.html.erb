@@ -19,6 +19,7 @@
                       local: true,
                       data: { turbo: false },
                       class: "fr-mb-4w" do |form| %>
+          <%= edit_lock_token_field %>
           <div class="fr-mb-4w">
             <div class="fr-input-group fr-input-group--disabled">
               <%= form.label :siret, t('candidate.shared.siret_label'), class: "fr-label" %>

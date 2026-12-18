@@ -667,6 +667,15 @@ en:
         motifs_exclusion_reminder_body: "In accordance with article R2144-4 of the French Public Procurement Code, \"the buyer may only require the single candidate to whom it plans to award the contract to prove that it is not subject to a ground for exclusion from the awarding procedure.\" Accordingly, verification of these automatically retrieved supporting documents only occurs at the award stage, for the intended awardee alone. At the application stage, the candidate's sworn statement that none of the grounds for exclusion apply is sufficient (article R. 2143-3 of the French Public Procurement Code)."
 
   candidate:
+    edit_lock:
+      locked: "Someone else is currently editing this application. Please try again in a moment."
+      unsaved: "Your latest entries were not saved: someone else has taken over the editing of this form."
+      modal:
+        title: "Someone is already editing this application"
+        body: "The lead contractor or the co-contractor is currently editing this application. To prevent entries from overwriting each other, only one person can edit it at a time. You will be able to access it as soon as this edit is finished or after 30 minutes of inactivity on their part."
+        consult: "View in read-only mode"
+        retry: "Try again"
+        close: "Close"
     co_traitant_form_banner:
       label: "Application form of the co-contractor:"
     locked_applications:
@@ -719,6 +728,7 @@ en:
     application_consultations:
       submitted_on: "Submitted on %{date}"
       back_to_dashboard: "Back to my applications"
+      back_to_grouping_dashboard: "Back to the group follow-up"
       download_attestation: "Download application certificate"
       not_found: "Application not found"
       not_accessible: "This application cannot be viewed"

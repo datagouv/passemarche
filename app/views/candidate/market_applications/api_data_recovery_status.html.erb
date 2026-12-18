@@ -31,6 +31,7 @@
       </div>
 
       <%= form_with model: @market_application, url: wizard_path, method: :put, local: true, data: { turbo: false } do |form| %>
+        <%= edit_lock_token_field %>
         <div class="fr-btns-group fr-btns-group--inline fr-mt-4w">
           <%= link_to @back_path, class: "fr-btn fr-btn--secondary" do %>
             <span class="fr-icon-arrow-left-line" aria-hidden="true"></span>
