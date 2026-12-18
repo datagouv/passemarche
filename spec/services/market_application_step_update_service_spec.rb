@@ -221,6 +221,24 @@ RSpec.describe MarketApplicationStepUpdateService do
         expect(member.reload).to be_status_completed
       end
 
+      it 'records the edit when the mandataire only adds a document to an answer that already has one' do
+        file_attribute = create(:market_attribute, :file_upload, subcategory_key: 'contact', category_key: 'contact',
+          public_markets: [public_market])
+        file_response = create(:market_attribute_response_file_upload, market_application:, market_attribute: file_attribute)
+        file_response.documents.attach(io: StringIO.new('premier'), filename: 'attestation.pdf', content_type: 'application/pdf')
+        blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new('contenu'), filename: 'kbis.pdf', content_type: 'application/pdf')
+        params = ActionController::Parameters.new(
+          market_attribute_responses_attributes: {
+            '0' => { 'id' => file_response.id.to_s, 'market_attribute_id' => file_attribute.id.to_s, 'type' => 'FileUpload',
+                     'files' => [blob.signed_id] }
+          }
+        ).permit!
+
+        described_class.call(market_application, :contact, params, access: delegated_access)
+
+        expect(member.reload.mandataire_edited_at).to be_present
+      end
+
       it 'records nothing when the mandataire only goes through the step' do
         save_contact('Avant')
 
