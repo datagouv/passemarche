@@ -4,7 +4,7 @@
   <% end %>
 <% end %>
 <% content_for :after_header do %>
-  <%= render Candidate::CoTraitantFormBannerComponent.new(access: current_access) %>
+  <%= render Candidate::CompanyBannerComponent.new(access: current_access) %>
   <% if held_edit_lock_application %>
     <div hidden
          data-controller="edit-lock-heartbeat"
