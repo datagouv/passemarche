@@ -6,6 +6,8 @@ class MarketApplication < ApplicationRecord
   include GroupementWizardSteps
   include ApplicableMarketAttributes
 
+  INSEE_SOCIAL_REASON_ATTRIBUTE = { api_name: 'insee', api_key: 'social_reason' }.freeze
+
   has_paper_trail on: %i[update], only: [:completed_at]
 
   belongs_to :public_market
@@ -96,6 +98,11 @@ class MarketApplication < ApplicationRecord
     return transaction(&) unless grouping_member
 
     grouping_member.with_edit_lock(by_mandataire:, &)
+  end
+
+  def declared_company_name
+    market_attribute_responses.joins(:market_attribute)
+      .find_by(market_attributes: INSEE_SOCIAL_REASON_ATTRIBUTE)&.text.presence
   end
 
   def note_grouping_edit(by_mandataire:)
