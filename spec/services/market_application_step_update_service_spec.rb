@@ -208,11 +208,17 @@ RSpec.describe MarketApplicationStepUpdateService do
         expect(member.reload.mandataire_edited_at).to be_present
       end
 
-      it 'records the edit when an answer changed' do
+      it 'records the edit and sends the member back in progress when an answer changed' do
         save_contact('Après')
 
         expect(member.reload.mandataire_edited_at).to be_present
-        expect(member).to be_status_completed
+        expect(member).to be_status_in_progress
+      end
+
+      it 'keeps the member completed while the mandataire only goes through the step' do
+        save_contact('Avant')
+
+        expect(member.reload).to be_status_completed
       end
 
       it 'records nothing when the mandataire only goes through the step' do

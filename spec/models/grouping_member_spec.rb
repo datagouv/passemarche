@@ -282,7 +282,7 @@ RSpec.describe GroupingMember, type: :model do
       expect(member.reload).to be_status_in_progress
     end
 
-    it 'keeps a transmitted member completed when the mandataire edits their form' do
+    it 'keeps a transmitted member completed while the mandataire only goes through their form' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
 
       member.register_edit(by_mandataire: true)
@@ -290,7 +290,7 @@ RSpec.describe GroupingMember, type: :model do
       expect(member.reload).to be_status_completed
     end
 
-    it 'keeps a transmitted member to complete when the mandataire edits their form' do
+    it 'keeps a transmitted member to complete while the mandataire only goes through their form' do
       application = create(:market_application, :completed, public_market:, siret: '35600000000048')
       member = create(:grouping_member, :co_traitant, grouping:, siret: '35600000000048', market_application: application,
         status: :to_complete, to_complete_reason: :lot_added)
@@ -351,12 +351,23 @@ RSpec.describe GroupingMember, type: :model do
   end
 
   describe '#note_edit' do
-    it 'records the mandataire edit of a transmitted member without changing its status' do
+    it 'records the mandataire edit of a completed member and sends it back in progress for the mandataire to finish' do
       member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
 
       member.note_edit(by_mandataire: true)
 
-      expect(member.reload).to be_status_completed
+      expect(member.reload).to be_status_in_progress
+      expect(member.mandataire_edited_at).to be_present
+    end
+
+    it 'sends back in progress a member whose part the buyer holds since a reopening, so that the change can be submitted' do
+      application = create(:market_application, :completed, public_market:, siret: '35600000000048')
+      member = create(:grouping_member, :co_traitant, grouping:, siret: '35600000000048', market_application: application,
+        status: :transmitted)
+
+      member.note_edit(by_mandataire: true)
+
+      expect(member.reload).to be_status_in_progress
       expect(member.mandataire_edited_at).to be_present
     end
 

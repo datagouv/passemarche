@@ -41,8 +41,11 @@ Feature: Mandataire fills in the form of a co-traitant
     And I fill in the "draft_note" field with "Corrigé par le mandataire"
     And I click on "Sauvegarder en brouillon"
     Then I should be on the grouping dashboard
-    And the co-traitant "80245139601003" should have status "Complété"
+    And the co-traitant "80245139601003" should have status "En cours"
     And "contact@menuiseries-loire.fr" should receive the email "Votre candidature a été modifiée"
+    When I visit the form step "summary" of the co-traitant "80245139601003"
+    And I click on "Candidature terminée - Transmettre au mandataire"
+    Then the co-traitant "80245139601003" should have status "Complété"
 
   Scenario: The co-traitant is told even when the mandataire leaves without saving a draft
     Given the co-traitant "80245139601003" has transmitted their form
