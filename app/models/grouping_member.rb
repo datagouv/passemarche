@@ -91,6 +91,7 @@ class GroupingMember < ApplicationRecord
     return unless mandataire_edit_of_transmitted_form?(by_mandataire)
 
     update!(mandataire_edited_at: Time.current)
+    mark_in_progress!
     ActiveRecord.after_all_transactions_commit do
       NotifyCoTraitantOfMandataireEditJob.set(wait: EDIT_SESSION_TIMEOUT).perform_later(id)
     end
