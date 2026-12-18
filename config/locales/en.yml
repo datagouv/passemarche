@@ -667,8 +667,10 @@ en:
         motifs_exclusion_reminder_body: "In accordance with article R2144-4 of the French Public Procurement Code, \"the buyer may only require the single candidate to whom it plans to award the contract to prove that it is not subject to a ground for exclusion from the awarding procedure.\" Accordingly, verification of these automatically retrieved supporting documents only occurs at the award stage, for the intended awardee alone. At the application stage, the candidate's sworn statement that none of the grounds for exclusion apply is sufficient (article R. 2143-3 of the French Public Procurement Code)."
 
   candidate:
-    co_traitant_form_banner:
-      label: "Application form of the co-contractor:"
+    company_banner:
+      co_traitant_label: "Application form of the co-contractor:"
+      own_company_label: "Application form of your company:"
+      siret_label: "SIRET:"
     locked_applications:
       title: "Application locked"
       heading: "You can no longer edit your application"

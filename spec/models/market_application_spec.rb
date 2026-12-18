@@ -34,6 +34,30 @@ RSpec.describe MarketApplication, type: :model do
     end
   end
 
+  describe '#declared_company_name' do
+    let(:market_application) { create(:market_application) }
+    let(:social_reason) { create(:market_attribute, :text_input, api_name: 'insee', api_key: 'social_reason') }
+
+    it 'reads the company name filled in from the INSEE' do
+      create(:market_attribute_response_text_input, market_application:, market_attribute: social_reason,
+        value: { 'text' => 'Atlantique Bâtiment SAS' })
+
+      expect(market_application.declared_company_name).to eq('Atlantique Bâtiment SAS')
+    end
+
+    it 'is unknown while the INSEE has not filled it in' do
+      create(:market_attribute_response_text_input, market_application:, market_attribute: social_reason, value: { 'text' => '' })
+
+      expect(market_application.declared_company_name).to be_nil
+    end
+
+    it 'ignores the other text answers of the form' do
+      create(:market_attribute_response_text_input, market_application:, value: { 'text' => 'Autre réponse' })
+
+      expect(market_application.declared_company_name).to be_nil
+    end
+  end
+
   describe 'siret normalization' do
     it 'stores the siret without surrounding whitespace' do
       application = create(:market_application, public_market:, siret: " 41816609600069 \n")
