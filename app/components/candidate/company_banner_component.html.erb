@@ -1,0 +1,13 @@
+<div class="fr-notice fr-notice--info">
+  <div class="fr-container">
+    <div class="fr-notice__body">
+      <p>
+        <span class="fr-notice__title"><%= label %></span>
+        <% if company_name %>
+          <span class="fr-notice__desc"><%= company_name %></span>
+        <% end %>
+        <span class="fr-notice__desc fr-ml-3w fr-text-mention--grey"><strong><%= t('candidate.company_banner.siret_label') %></strong> <%= formatted_siret %></span>
+      </p>
+    </div>
+  </div>
+</div>
