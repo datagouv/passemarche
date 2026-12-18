@@ -13,7 +13,7 @@ RSpec.describe EditLockable do
         expect(market_application.lock_edit!(mandataire)).to be true
 
         market_application.reload
-        expect(market_application.edit_lock_holder).to eq(mandataire)
+        expect(edit_lock_holder(market_application)).to eq(mandataire)
         expect(market_application.edit_locked_until).to eq(MarketApplication::EDIT_SESSION_TIMEOUT.from_now)
       end
     end
@@ -31,7 +31,7 @@ RSpec.describe EditLockable do
       market_application.lock_edit!(co_traitant)
 
       expect(market_application.lock_edit!(mandataire)).to be false
-      expect(market_application.reload.edit_lock_holder).to eq(co_traitant)
+      expect(edit_lock_holder(market_application)).to eq(co_traitant)
     end
 
     it 'hands the lock over once the holder stayed inactive for the whole edit session' do
@@ -39,7 +39,7 @@ RSpec.describe EditLockable do
 
       travel(MarketApplication::EDIT_SESSION_TIMEOUT + 1.second) do
         expect(market_application.lock_edit!(mandataire)).to be true
-        expect(market_application.reload.edit_lock_holder).to eq(mandataire)
+        expect(edit_lock_holder(market_application)).to eq(mandataire)
       end
     end
 
@@ -82,7 +82,7 @@ RSpec.describe EditLockable do
 
       market_application.unlock_edit!(mandataire)
 
-      expect(market_application.reload.edit_lock_holder).to be_nil
+      expect(edit_lock_holder(market_application)).to be_nil
       expect(market_application.lock_edit!(co_traitant)).to be true
     end
 
@@ -91,7 +91,7 @@ RSpec.describe EditLockable do
 
       market_application.unlock_edit!(mandataire)
 
-      expect(market_application.reload.edit_lock_holder).to eq(co_traitant)
+      expect(edit_lock_holder(market_application)).to eq(co_traitant)
     end
   end
 

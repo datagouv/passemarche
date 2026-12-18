@@ -49,7 +49,7 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       }
 
       expect(co_traitant_application.market_attribute_responses).to be_empty
-      expect(co_traitant_application.reload.edit_lock_holder).to eq(co_traitant_user)
+      expect(edit_lock_holder(co_traitant_application)).to eq(co_traitant_user)
       expect(flash[:alert]).to eq(I18n.t('candidate.edit_lock.unsaved'))
     end
 
@@ -70,7 +70,7 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       patch edit_lock_candidate_market_application_path(identifier, format: :json), headers: { 'X-Edit-Lock-Token' => stale_token }
 
       expect(response).to have_http_status(:locked)
-      expect(co_traitant_application.reload.edit_lock_holder).to be_nil
+      expect(edit_lock_holder(co_traitant_application)).to be_nil
     end
 
     it 'refuses to delete a document from a page opened before someone else took the form over' do
@@ -84,7 +84,7 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       patch edit_lock_candidate_market_application_path(identifier, format: :json)
 
       expect(response).to have_http_status(:locked)
-      expect(co_traitant_application.reload.edit_lock_holder).to eq(co_traitant_user)
+      expect(edit_lock_holder(co_traitant_application)).to eq(co_traitant_user)
     end
 
     it 'also guards the lot selection' do
@@ -109,7 +109,7 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
         get step_candidate_market_application_path(identifier, :market_information)
 
         expect(response).to have_http_status(:ok)
-        expect(co_traitant_application.reload.edit_lock_holder).to eq(mandataire_user)
+        expect(edit_lock_holder(co_traitant_application)).to eq(mandataire_user)
       end
     end
   end
@@ -136,7 +136,7 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       get step_candidate_market_application_path(identifier, :market_information)
 
       expect(response).to have_http_status(:ok)
-      expect(co_traitant_application.reload.edit_lock_holder).to eq(mandataire_user)
+      expect(edit_lock_holder(co_traitant_application)).to eq(mandataire_user)
     end
 
     it 'carries the edit session token in the form' do
@@ -155,7 +155,7 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
       patch step_candidate_market_application_path(identifier, :market_information), params: { edit_lock_token: stale_token }
 
       expect(flash[:alert]).to eq(I18n.t('candidate.edit_lock.unsaved'))
-      expect(co_traitant_application.reload.edit_lock_holder).to be_nil
+      expect(edit_lock_holder(co_traitant_application)).to be_nil
     end
 
     it 'accepts the entries of a page of the current edit session' do
@@ -213,7 +213,7 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
     it 'keeps the form locked, since the form may still be open in another tab' do
       get grouping_dashboard_candidate_market_application_path(mandataire_application.identifier)
 
-      expect(co_traitant_application.reload.edit_lock_holder).to eq(mandataire_user)
+      expect(edit_lock_holder(co_traitant_application)).to eq(mandataire_user)
     end
   end
 
@@ -288,7 +288,7 @@ RSpec.describe 'One person at a time on the form of a co_traitant', type: :reque
     it 'never locks it' do
       get step_candidate_market_application_path(mandataire_application.identifier, :market_information)
 
-      expect(mandataire_application.reload.edit_lock_holder).to be_nil
+      expect(edit_lock_holder(mandataire_application)).to be_nil
     end
   end
 end

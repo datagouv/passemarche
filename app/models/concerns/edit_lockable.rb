@@ -33,10 +33,6 @@ module EditLockable
     edit_locked_until.present? && edit_locked_until.future?
   end
 
-  def edit_lock_holder
-    edit_locked_by_user if edit_locked?
-  end
-
   def edit_locked_by_someone_else?(user)
     edit_locked? && edit_locked_by_user_id != user.id
   end
