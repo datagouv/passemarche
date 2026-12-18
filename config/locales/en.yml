@@ -61,9 +61,9 @@ en:
       intro: "%{mandataire_name} has modified your application form for the tender: %{market_name}."
       cta: "View my form"
     transmitted:
-      subject: "Your application has been submitted"
-      title: "Your application has been submitted"
-      intro: "%{mandataire_name} has completed and submitted your application form for the tender: %{market_name}."
+      subject: "Your form has been completed by the lead contractor"
+      title: "Your form has been completed by the lead contractor"
+      intro: "%{mandataire_name} has completed your application form for the tender: %{market_name}."
       cta: "View my form"
 
   grouping_member_completion_mailer:
