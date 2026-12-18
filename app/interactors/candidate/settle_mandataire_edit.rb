@@ -5,10 +5,9 @@ module Candidate
     delegate :market_application, :access, to: :context
 
     def call
-      grouping_member = market_application.grouping_member
-      return unless access.delegated? && grouping_member&.co_traitant?
+      return unless access.delegated?
 
-      NotifyCoTraitantOfMandataireEdit.call!(grouping_member:)
+      NotifyCoTraitantOfMandataireEdit.call!(grouping_member: market_application.grouping_member)
     end
   end
 end
