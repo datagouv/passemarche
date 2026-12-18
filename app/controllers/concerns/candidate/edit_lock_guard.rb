@@ -13,10 +13,14 @@ module Candidate
 
     def hold_edit_lock
       return unless @market_application&.co_traitant_of_grouping?
-      return refuse_locked_edition if @market_application.stale_edit_lock_token?(params[:edit_lock_token])
+      return refuse_locked_edition if @market_application.stale_edit_lock_token?(submitted_edit_lock_token)
       return check_edit_lock if request.get? && request.format.json?
 
       take_edit_lock
+    end
+
+    def submitted_edit_lock_token
+      params[:edit_lock_token].presence || request.headers['X-Edit-Lock-Token']
     end
 
     def take_edit_lock

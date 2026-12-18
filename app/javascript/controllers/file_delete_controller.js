@@ -28,6 +28,7 @@ export default class extends Controller {
         method: 'DELETE',
         headers: {
           'X-CSRF-Token': csrfToken,
+          'X-Edit-Lock-Token': document.querySelector('meta[name="edit-lock-token"]')?.content || '',
           'Accept': 'application/json',
           'Content-Type': 'application/json'
         }
