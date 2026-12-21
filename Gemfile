@@ -6,7 +6,7 @@ ruby '4.0.10'
 
 gem 'bootsnap', require: false
 gem 'csv'
-gem 'clamby', '~> 1.6'
+gem 'clamby', '~> 1.7'
 gem 'devise'
 gem 'doorkeeper', '~> 5.9'
 gem 'faraday', '~> 2.16'
