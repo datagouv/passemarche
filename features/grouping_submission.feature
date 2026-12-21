@@ -86,13 +86,13 @@ Feature: Mandataire submits the grouping candidacy
     And I click on "Confirmer et envoyer les invitations"
     Then I should be on the grouping dashboard
     And I navigate to the "summary" step
-    And I complete the application on summary step
+    And I confirm my application information on summary step
     Then I should be on the grouping dashboard
     And I should see "Modifier ma candidature"
     And I should not see "Consulter le formulaire"
     When I navigate to the "summary" step
     Then I should be on the "summary" step
-    When I complete the application on summary step
+    When I confirm my application information on summary step
     Then I should be on the grouping dashboard
 
   @javascript

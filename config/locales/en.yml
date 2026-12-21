@@ -228,6 +228,7 @@ en:
     continue: "Continue"
     submit_to_mandataire: "Application complete - Send to the lead contractor"
     submit_summary: "Submit all my applications"
+    submit_summary_mandataire: "Confirm my application information"
 
   malware_scan:
     label:

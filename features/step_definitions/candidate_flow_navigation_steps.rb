@@ -29,6 +29,11 @@ When('I complete the application on summary step') do
   click_button I18n.t('button.submit_summary')
 end
 
+When('I confirm my application information on summary step') do
+  expect(page).to have_current_path(/summary/)
+  click_button I18n.t('button.submit_summary_mandataire')
+end
+
 Then('I should be on the {string} step') do |expected_step|
   expected_path = "/candidate/market_applications/#{@market_application.identifier}/#{expected_step}"
   expect(current_path).to eq(expected_path)

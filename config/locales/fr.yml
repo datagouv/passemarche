@@ -234,6 +234,7 @@ fr:
     continue: "Continuer"
     submit_to_mandataire: "Candidature terminée - Transmettre au mandataire"
     submit_summary: "Transmettre l'ensemble de mes candidatures"
+    submit_summary_mandataire: "Confirmer mes informations de candidature"
 
   malware_scan:
     label:
