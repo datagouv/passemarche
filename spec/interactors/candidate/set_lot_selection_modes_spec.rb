@@ -481,7 +481,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
       end
 
       def select_lots(modes)
-        described_class.call(market_application: groupement_application, confirmed: true,
+        described_class.call(market_application: groupement_application, confirmed: true, access:,
           lot_modes: modes.transform_keys { |lot| lot.id.to_s })
       end
 
@@ -542,7 +542,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         end
 
         it 'keeps the co-traitant to complete when it already chose other lots meanwhile' do
-          Candidate::SaveCoTraitantLotSelection.call(market_application: co_traitant_application.reload, lot_ids: [works_lot.id])
+          Candidate::SaveCoTraitantLotSelection.call(market_application: co_traitant_application.reload, lot_ids: [works_lot.id], access:)
 
           select_lots(works_lot => 'groupement', services_lot => 'groupement')
 
@@ -551,7 +551,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         end
 
         it 'keeps the co-traitant to complete after the lot is withdrawn and given back twice' do
-          Candidate::SaveCoTraitantLotSelection.call(market_application: co_traitant_application.reload, lot_ids: [works_lot.id])
+          Candidate::SaveCoTraitantLotSelection.call(market_application: co_traitant_application.reload, lot_ids: [works_lot.id], access:)
           select_lots(works_lot => 'groupement', services_lot => 'groupement')
           select_lots(works_lot => 'groupement', services_lot => 'none')
 
@@ -580,7 +580,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         before do
           co_traitant_application.lots << services_lot
           select_lots(works_lot => 'groupement', services_lot => 'none')
-          Candidate::SaveCoTraitantLotSelection.call(market_application: co_traitant_application.reload, lot_ids: [works_lot.id])
+          Candidate::SaveCoTraitantLotSelection.call(market_application: co_traitant_application.reload, lot_ids: [works_lot.id], access:)
           member.reload.mark_completed!
         end
 
