@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
 class GroupingLotsChangeMailer < ApplicationMailer
-  CTA_ROUTES = { 'no_lot_left' => :lot_selection, 'lot_added' => :lot_selection, 'new_typology' => :grouping_dashboard }.freeze
+  CTA_ROUTES = {
+    'no_lot_left' => [:lot_selection, {}],
+    'lot_added' => [:lot_selection, { edit: 1 }],
+    'new_typology' => [:grouping_dashboard, {}]
+  }.freeze
 
   def changed(grouping_member, impact, lot_ids)
     grouping = grouping_member.grouping
@@ -36,12 +40,12 @@ class GroupingLotsChangeMailer < ApplicationMailer
   end
 
   def cta_url(grouping_member)
-    route = CTA_ROUTES[@variant]
+    route, params = CTA_ROUTES[@variant]
     return if route.nil?
 
     application = grouping_member.market_application
     return candidate_grouping_invitation_url(grouping_member.invitation_token) if application.nil?
 
-    public_send(:"#{route}_candidate_market_application_url", application.identifier)
+    public_send(:"#{route}_candidate_market_application_url", application.identifier, **params)
   end
 end

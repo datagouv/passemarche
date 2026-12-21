@@ -25,12 +25,14 @@ module Candidate
     end
 
     def update_locked_applications
-      locked_co_traitant_applications = co_traitant_applications.each(&:lock!)
+      co_traitant_members.each { |member| member.market_application.lock! }
       groupement_application.lock!
       members_to_complete = prepare_lots_change
+      previous_groupement_lot_ids = groupement_application.lot_ids
 
-      update_applications(locked_co_traitant_applications)
+      update_applications(previous_groupement_lot_ids)
       record_lots_change(members_to_complete)
+      restore_lots_to_co_traitants(groupement_lot_ids - previous_groupement_lot_ids)
       true
     end
 
@@ -51,12 +53,10 @@ module Candidate
       context.lots_change&.members_to_complete || []
     end
 
-    def update_applications(co_traitant_applications)
-      previous_groupement_lot_ids = groupement_application.lot_ids
-
+    def update_applications(previous_groupement_lot_ids)
       solo_application&.update!(lot_ids: solo_lot_ids)
       groupement_application.update!(lot_ids: groupement_lot_ids)
-      remove_lots_from_co_traitants(co_traitant_applications, previous_groupement_lot_ids - groupement_lot_ids)
+      withdraw_lots_from_co_traitants(previous_groupement_lot_ids - groupement_lot_ids)
 
       [solo_application, groupement_application].compact.reject(&:part_of_grouping?).each(&:purge_inapplicable_data!)
     end
@@ -78,20 +78,26 @@ module Candidate
       @grouping ||= groupement_application.mandataire_grouping
     end
 
-    def remove_lots_from_co_traitants(co_traitant_applications, removed_lot_ids)
+    def withdraw_lots_from_co_traitants(removed_lot_ids)
       return if removed_lot_ids.empty?
 
-      removed_lots = Lot.where(id: removed_lot_ids)
-
-      co_traitant_applications.each do |co_traitant_application|
-        co_traitant_application.lots.delete(removed_lots)
-      end
+      co_traitant_members.each { |member| member.withdraw_lots!(removed_lot_ids) }
     end
 
-    def co_traitant_applications
+    def restore_lots_to_co_traitants(added_lot_ids)
+      return if added_lot_ids.empty?
+
+      load_co_traitant_members.each { |member| member.restore_withdrawn_lots!(added_lot_ids) }
+    end
+
+    def co_traitant_members
+      @co_traitant_members ||= load_co_traitant_members
+    end
+
+    def load_co_traitant_members
       return [] if grouping.nil?
 
-      grouping.grouping_members.co_traitant.includes(:market_application).filter_map(&:market_application)
+      grouping.grouping_members.co_traitant.includes(:market_application).select(&:market_application)
     end
 
     def assign_applications

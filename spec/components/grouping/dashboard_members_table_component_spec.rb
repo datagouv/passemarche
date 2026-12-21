@@ -18,6 +18,69 @@ RSpec.describe Grouping::DashboardMembersTableComponent, type: :component do
     expect(page).to have_css('span.fr-badge', text: 'CO-TRAITANT')
   end
 
+  describe 'progress of the applications' do
+    let(:public_market) { grouping.public_market }
+    let(:co_traitant_application) do
+      create(:market_application, public_market:, siret: '80245139600027', application_mode: :groupement)
+    end
+    let!(:co_traitant) do
+      create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application,
+        siret: co_traitant_application.siret, status: :in_progress)
+    end
+
+    before do
+      identity_attribute = create(:market_attribute, key: 'company_name', category_key: 'identite_entreprise',
+        subcategory_key: 'identification', public_markets: [public_market])
+      create(:market_attribute, key: 'exclusion_question', category_key: 'exclusion_criteria',
+        subcategory_key: 'exclusion_criteria', public_markets: [public_market])
+      MarketAttributeResponse::TextInput.create!(market_application: co_traitant_application,
+        market_attribute: identity_attribute, value: { text: 'ACME Corp' })
+    end
+
+    it 'counts the completed fields of a member who started, under its status' do
+      render_inline(described_class.new(presenter:, market_application: grouping.mandataire_market_application))
+
+      expect(page).to have_css("#grouping_member_row_#{co_traitant.id} td", text: '1/2 champs complétés')
+    end
+
+    it 'counts the fields of a member who has logged in but not started yet' do
+      co_traitant.update!(status: :to_prepare)
+
+      render_inline(described_class.new(presenter:, market_application: grouping.mandataire_market_application))
+
+      expect(page).to have_css("#grouping_member_row_#{co_traitant.id} td", text: '1/2 champs complétés')
+    end
+
+    it 'shows no counter for an invited member' do
+      co_traitant.update!(status: :invited)
+
+      render_inline(described_class.new(presenter:, market_application: grouping.mandataire_market_application))
+
+      expect(page).to have_no_text('champs complétés')
+    end
+
+    it 'shows no counter for a co-traitant left without any lot' do
+      create(:lot, public_market:)
+      co_traitant.update!(status: :to_complete, to_complete_reason: :lots_removed, to_complete_at: Time.current,
+        lots_removed_at: Time.current)
+
+      render_inline(described_class.new(presenter:, market_application: grouping.mandataire_market_application))
+
+      expect(page).to have_css("#grouping_member_row_#{co_traitant.id} td", text: 'Aucun lot')
+      expect(page).to have_no_text('champs complétés')
+    end
+
+    it 'shows a co-traitant only its own progress' do
+      co_traitant_presenter = Candidate::GroupingDashboardPresenter.new(co_traitant_application, grouping:, current_member: co_traitant)
+      grouping.mandataire_grouping_member.update!(status: :in_progress)
+
+      render_inline(described_class.new(presenter: co_traitant_presenter, market_application: co_traitant_application))
+
+      expect(page).to have_css("#grouping_member_row_#{co_traitant.id} td", text: '1/2 champs complétés')
+      expect(page).to have_no_css("#grouping_member_row_#{grouping.mandataire_grouping_member.id} td", text: 'champs complétés')
+    end
+  end
+
   it 'gives each member row a stable id for targeted updates' do
     member = create(:grouping_member, :co_traitant, grouping:)
 

@@ -143,6 +143,10 @@
   width: 32%;
 }
 
+.fr-table > .grouping-dashboard-members-table td {
+  vertical-align: top;
+}
+
 .grouping-dashboard-members-table .fr-badge,
 .grouping-dashboard-members-table .fr-btn,
 .grouping-dashboard-members-table__siret {
