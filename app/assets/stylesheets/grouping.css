@@ -130,17 +130,20 @@
 
 /* Dashboard members table */
 .grouping-dashboard-members-table__col--company {
-  width: 26%;
+  width: 24%;
 }
 
 .grouping-dashboard-members-table__col--role,
-.grouping-dashboard-members-table__col--status,
 .grouping-dashboard-members-table__col--lots {
   width: 12%;
 }
 
+.grouping-dashboard-members-table__col--status {
+  width: 20%;
+}
+
 .grouping-dashboard-members-table__col--actions {
-  width: 38%;
+  width: 32%;
 }
 
 .grouping-dashboard-members-table .grouping-member-actions {
@@ -154,6 +157,16 @@
 .grouping-dashboard-members-table .fr-badge,
 .grouping-dashboard-members-table .fr-btn,
 .grouping-dashboard-members-table__siret {
+  white-space: nowrap;
+}
+
+.grouping-dashboard-members-table .grouping-dashboard-members-table__wrapping-badge {
+  flex-wrap: wrap;
+  column-gap: 0.25em;
+  width: min-content;
+}
+
+.grouping-dashboard-members-table__unbreakable {
   white-space: nowrap;
 }
 

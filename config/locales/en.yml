@@ -986,6 +986,7 @@ en:
       status_to_prepare: "To prepare"
       status_in_progress: "In progress"
       status_completed: "Completed"
+      status_transmitted_to_mandataire: "Sent to the lead"
       status_to_complete: "To complete"
       status_reason:
         lots_removed: "Lots removed on %{date}."

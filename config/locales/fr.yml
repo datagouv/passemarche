@@ -992,6 +992,7 @@ fr:
       status_to_prepare: "À préparer"
       status_in_progress: "En cours"
       status_completed: "Complété"
+      status_transmitted_to_mandataire: "Transmis au mandataire"
       status_to_complete: "À compléter"
       status_reason:
         lots_removed: "Lots retirés le %{date}."
