@@ -241,14 +241,16 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
 
       it 'accepts a lot within the groupement scope' do
         patch lot_selection_candidate_market_application_path(market_application.identifier),
-          params: { market_application: { lot_ids: [lot.id] } }
+          params: { market_application: { lot_ids: [lot.id] } },
+          headers: edit_session_headers(market_application)
 
         expect(market_application.reload.lot_ids).to contain_exactly(lot.id)
       end
 
       it 'redirects to the lot selection recap screen, like solo and mandataire applications' do
         patch lot_selection_candidate_market_application_path(market_application.identifier),
-          params: { market_application: { lot_ids: [lot.id] } }
+          params: { market_application: { lot_ids: [lot.id] } },
+          headers: edit_session_headers(market_application)
 
         expect(response).to redirect_to(
           lot_selection_candidate_market_application_path(market_application.identifier)
@@ -257,7 +259,8 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
 
       it 'rejects a lot outside the groupement scope' do
         patch lot_selection_candidate_market_application_path(market_application.identifier),
-          params: { market_application: { lot_ids: [other_lot.id] } }
+          params: { market_application: { lot_ids: [other_lot.id] } },
+          headers: edit_session_headers(market_application)
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(market_application.reload.lot_ids).to be_empty
@@ -269,14 +272,17 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         market_application.grouping_member.mark_completed!
 
         patch lot_selection_candidate_market_application_path(market_application.identifier),
-          params: { market_application: { lot_ids: [lot.id] } }
+          params: { market_application: { lot_ids: [lot.id] } },
+          headers: edit_session_headers(market_application)
 
+        expect(flash[:alert]).to be_nil
         expect(market_application.grouping_member.reload).to be_status_completed
       end
 
       it 'remembers when the co_traitant validated its selection' do
         patch lot_selection_candidate_market_application_path(market_application.identifier),
-          params: { market_application: { lot_ids: [lot.id] } }
+          params: { market_application: { lot_ids: [lot.id] } },
+          headers: edit_session_headers(market_application)
 
         expect(market_application.grouping_member.reload.lots_reviewed_at).to be_present
       end
@@ -372,7 +378,8 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
 
       it 'redirects to the recap without saving any lot' do
         patch lot_selection_candidate_market_application_path(market_application.identifier),
-          params: { market_application: { lot_ids: [lot.id] } }
+          params: { market_application: { lot_ids: [lot.id] } },
+          headers: edit_session_headers(market_application)
 
         expect(response).to redirect_to(lot_selection_candidate_market_application_path(market_application.identifier))
         expect(market_application.reload.lot_ids).to be_empty
@@ -416,7 +423,8 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
 
       it 'ignores a forged final submission and keeps the lots' do
         patch lot_selection_candidate_market_application_path(co_traitant_application.identifier),
-          params: { final_submit: '1' }
+          params: { final_submit: '1' },
+          headers: edit_session_headers(co_traitant_application)
 
         expect(response).to redirect_to(lot_selection_candidate_market_application_path(co_traitant_application.identifier))
         expect(co_traitant_application.reload).not_to be_completed

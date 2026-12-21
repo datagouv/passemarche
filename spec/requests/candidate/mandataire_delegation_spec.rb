@@ -54,25 +54,26 @@ RSpec.describe 'Mandataire filling in the form of a co_traitant', type: :request
     end
 
     it 'moves a co_traitant who never started to in progress' do
-      patch step_candidate_market_application_path(identifier, :market_information)
+      patch step_candidate_market_application_path(identifier, :market_information), headers: edit_session_headers(co_traitant_application)
 
       expect(co_traitant.reload).to be_status_in_progress
     end
 
     it 'never attaches the co_traitant application to the mandataire' do
-      patch step_candidate_market_application_path(identifier, :market_information)
+      patch step_candidate_market_application_path(identifier, :market_information), headers: edit_session_headers(co_traitant_application)
 
+      expect(flash[:alert]).to be_nil
       expect(co_traitant_application.reload.user).to be_nil
     end
 
     it 'brings the mandataire back to their dashboard after saving a draft' do
-      patch step_candidate_market_application_path(identifier, :identite_entreprise_contact), params: { draft: '1' }
+      patch step_candidate_market_application_path(identifier, :identite_entreprise_contact), params: { draft: '1' }, headers: edit_session_headers(co_traitant_application)
 
       expect(response).to redirect_to(mandataire_dashboard_path)
     end
 
     it 'brings the mandataire back to their dashboard after transmitting the form' do
-      patch step_candidate_market_application_path(identifier, :summary)
+      patch step_candidate_market_application_path(identifier, :summary), headers: edit_session_headers(co_traitant_application)
 
       expect(response).to redirect_to(mandataire_dashboard_path)
       expect(co_traitant.reload).to be_status_completed

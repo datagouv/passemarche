@@ -15,8 +15,17 @@ module Candidate
       return unless @market_application&.co_traitant_of_grouping?
       return refuse_locked_edition if @market_application.stale_edit_lock_token?(submitted_edit_lock_token)
       return check_edit_lock if request.get? && request.format.json?
+      return refuse_locked_edition if edit_lock_token_missing?
 
       take_edit_lock
+    end
+
+    def edit_lock_token_missing?
+      !read_request? && submitted_edit_lock_token.blank?
+    end
+
+    def read_request?
+      request.get? || request.head?
     end
 
     def submitted_edit_lock_token
@@ -37,7 +46,7 @@ module Candidate
     def refuse_locked_edition
       return head :locked if request.format.json?
 
-      flash[:alert] = t('candidate.edit_lock.unsaved') unless request.get?
+      flash[:alert] = t('candidate.edit_lock.unsaved') unless read_request?
       redirect_to edit_lock_refused_path
     end
 

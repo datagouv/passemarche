@@ -708,7 +708,8 @@ RSpec.describe 'Candidate::MarketApplications', type: :request do
 
     it 'redirects to the grouping dashboard with a notice after saving a step' do
       patch step_candidate_market_application_path(co_traitant_application.identifier, :exclusion_criteria),
-        params: { draft: '1' }
+        params: { draft: '1' },
+        headers: edit_session_headers(co_traitant_application)
 
       expect(response).to redirect_to(dashboard_path)
       expect(flash[:notice]).to eq(I18n.t('candidate.market_applications.draft_saved'))
@@ -716,7 +717,8 @@ RSpec.describe 'Candidate::MarketApplications', type: :request do
 
     it 'leaves the application uncompleted when saving the summary as draft' do
       patch step_candidate_market_application_path(co_traitant_application.identifier, :summary),
-        params: { draft: '1' }
+        params: { draft: '1' },
+        headers: edit_session_headers(co_traitant_application)
 
       expect(response).to redirect_to(dashboard_path)
       expect(co_traitant_application.reload).not_to be_completed
@@ -735,7 +737,7 @@ RSpec.describe 'Candidate::MarketApplications', type: :request do
     end
 
     it 'redirects to the transmission confirmation after completing the summary' do
-      patch step_candidate_market_application_path(co_traitant_application.identifier, :summary)
+      patch step_candidate_market_application_path(co_traitant_application.identifier, :summary), headers: edit_session_headers(co_traitant_application)
 
       expect(response).to redirect_to(candidate_sync_status_path(co_traitant_application.identifier))
       expect(co_traitant_application.reload).to be_completed
@@ -761,14 +763,14 @@ RSpec.describe 'Candidate::MarketApplications', type: :request do
       end
 
       it 'moves the co_traitant back to in progress as soon as it saves a step' do
-        patch step_candidate_market_application_path(co_traitant_application.identifier, :market_information)
+        patch step_candidate_market_application_path(co_traitant_application.identifier, :market_information), headers: edit_session_headers(co_traitant_application)
 
         expect(co_traitant_application.grouping_member.reload).to be_status_in_progress
       end
 
       it 'notifies the mandataire of the modification when transmitting again' do
         expect do
-          patch step_candidate_market_application_path(co_traitant_application.identifier, :summary)
+          patch step_candidate_market_application_path(co_traitant_application.identifier, :summary), headers: edit_session_headers(co_traitant_application)
         end.to have_enqueued_mail(GroupingMemberCompletionMailer, :modified)
 
         expect(response).to redirect_to(candidate_sync_status_path(co_traitant_application.identifier))
