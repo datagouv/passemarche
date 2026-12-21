@@ -802,7 +802,7 @@ en:
       siret_hint_link: "the business directory"
       email_label: "Contact email"
       email_hint: "Recipient of the invitation"
-      add_button: "Add to the group"
+      add_button: "Add this co-contractor"
       remove_button: "Remove"
       removal_error_title: "Unable to remove this co-contractor"
       removal_modal:

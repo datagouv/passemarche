@@ -23,7 +23,7 @@ Feature: Mandataire composes the grouping and sends invitations
     When I visit the magic link
     And I choose the candidacy mode "groupement"
     And I choose the grouping legal type "conjoint_mandataire_solidaire"
-    Then the "Ajouter au groupement" button should be disabled
+    Then the "Ajouter ce co-traitant" button should be disabled
 
   @javascript
   Scenario: Continue link is disabled until at least one co-traitant is added
