@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class GroupingMember < ApplicationRecord
+  include MandataireEditable
+
   has_paper_trail skip: %i[invitation_token],
     meta: { invitation_token_digest: ->(member) { digest_invitation_token(member.invitation_token) } }
 
@@ -15,7 +17,6 @@ class GroupingMember < ApplicationRecord
 
   STARTED_STATUSES = %w[in_progress completed to_complete transmitted].freeze
   DONE_STATUSES = %w[completed transmitted].freeze
-  EDIT_SESSION_TIMEOUT = 30.minutes
 
   scope :started, -> { where(status: STARTED_STATUSES) }
   scope :mandataire_for, ->(public_market:, siret:) { mandataire.where(public_market:, siret:) }
@@ -74,40 +75,6 @@ class GroupingMember < ApplicationRecord
 
   def mark_in_progress!
     update!(status: :in_progress, status_before_to_complete: nil, type_codes_before_to_complete: []) unless status_in_progress?
-  end
-
-  def with_edit_lock(by_mandataire:)
-    with_grouping_lock do
-      register_edit(by_mandataire:)
-      yield
-    end
-  end
-
-  def register_edit(by_mandataire:)
-    mark_in_progress! unless mandataire_edit_of_transmitted_form?(by_mandataire)
-  end
-
-  def note_edit(by_mandataire:)
-    return unless mandataire_edit_of_transmitted_form?(by_mandataire)
-
-    update!(mandataire_edited_at: Time.current)
-    mark_in_progress!
-    ActiveRecord.after_all_transactions_commit do
-      NotifyCoTraitantOfMandataireEditJob.set(wait: EDIT_SESSION_TIMEOUT).perform_later(id)
-    end
-  end
-
-  def mandataire_edit_settled?
-    mandataire_edited_at.present? && mandataire_edited_at <= EDIT_SESSION_TIMEOUT.ago
-  end
-
-  def consume_mandataire_edit!
-    with_lock do
-      next false if mandataire_edited_at.nil?
-
-      update!(mandataire_edited_at: nil)
-      true
-    end
   end
 
   def with_grouping_lock
@@ -241,10 +208,6 @@ class GroupingMember < ApplicationRecord
 
     history = MarketApplicationLotsHistory.new(market_application, since: transmitted_at)
     history.added_lot_ids.empty? && history.removed_lot_ids.empty?
-  end
-
-  def mandataire_edit_of_transmitted_form?(by_mandataire)
-    by_mandataire && already_transmitted?
   end
 
   def restore_status_if_back_to(type_codes)
