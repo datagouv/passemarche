@@ -3,6 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
+  let(:access) { build(:market_application_access) }
+
   describe '.call' do
     let(:market_application) { create(:market_application) }
     let(:market_attribute) do
@@ -28,6 +30,7 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
 
       it 'succeeds' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -38,6 +41,7 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
       it 'deletes the attachment' do
         expect do
           described_class.call(
+            access:,
             signed_id:,
             market_application:
           )
@@ -47,6 +51,7 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
       it 'enqueues blob purge job' do
         expect do
           described_class.call(
+            access:,
             signed_id:,
             market_application:
           )
@@ -55,6 +60,7 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
 
       it 'sets deleted flag in context' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -78,15 +84,23 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
         end
 
         it 'moves the co_traitant back to in progress' do
-          described_class.call(signed_id:, market_application:)
+          described_class.call(signed_id:, market_application:, access:)
 
           expect(grouping_member.reload).to be_status_in_progress
+        end
+
+        it 'records the edit when the mandataire deletes the document on behalf of the co_traitant' do
+          described_class.call(signed_id:, market_application:,
+            access: build(:market_application_access, :delegated, market_application:))
+
+          expect(grouping_member.reload).to be_status_in_progress
+          expect(grouping_member.mandataire_edited_at).to be_present
         end
 
         it 'keeps the document once the grouping has been submitted' do
           grouping.update!(submitted_at: Time.current)
 
-          result = described_class.call(signed_id:, market_application:)
+          result = described_class.call(signed_id:, market_application:, access:)
 
           expect(result).to be_failure
           expect(ActiveStorage::Attachment.exists?(blob:)).to be true
@@ -100,6 +114,7 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
 
       it 'fails' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -109,6 +124,7 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
 
       it 'provides error message' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -129,6 +145,7 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
 
       it 'succeeds but does not delete' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -161,6 +178,7 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
 
       it 'fails' do
         result = described_class.call(
+          access:,
           signed_id:,
           market_application:
         )
@@ -171,6 +189,7 @@ RSpec.describe Candidate::DeleteAttachedFile, type: :interactor do
       it 'does not delete the attachment' do
         expect do
           described_class.call(
+            access:,
             signed_id:,
             market_application:
           )

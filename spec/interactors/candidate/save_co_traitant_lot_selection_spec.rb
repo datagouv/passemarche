@@ -21,7 +21,25 @@ RSpec.describe Candidate::SaveCoTraitantLotSelection, type: :interactor do
   end
 
   def save(lots)
-    described_class.call(market_application: market_application.reload, lot_ids: lots.map(&:id))
+    described_class.call(market_application: market_application.reload, lot_ids: lots.map(&:id), access: build(:market_application_access))
+  end
+
+  context 'when the mandataire saves the lots on behalf of the co-traitant' do
+    def save_as_mandataire(lots)
+      described_class.call(market_application: market_application.reload, lot_ids: lots.map(&:id),
+        access: build(:market_application_access, :delegated, market_application:))
+    end
+
+    it 'records the edit and schedules the notification of the co-traitant when the lots changed' do
+      expect { save_as_mandataire([works_lot, other_works_lot]) }
+        .to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob).with(member.id)
+      expect(member.reload.mandataire_edited_at).to be_present
+    end
+
+    it 'records nothing when the same lots are saved again' do
+      expect { save_as_mandataire([works_lot]) }.not_to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob)
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
   end
 
   it 'asks a completed co-traitant to complete its application when it takes a lot of a new typology' do

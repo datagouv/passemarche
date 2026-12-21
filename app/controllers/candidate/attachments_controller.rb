@@ -2,12 +2,15 @@
 
 module Candidate
   class AttachmentsController < Candidate::ApplicationController
+    allow_mandataire_delegation only: :destroy
+
     prepend_before_action :find_market_application
 
     def destroy
       result = Candidate::DeleteFile.call(
         signed_id: params[:signed_id],
-        market_application: @market_application
+        market_application: @market_application,
+        access: current_access
       )
 
       if result.success?

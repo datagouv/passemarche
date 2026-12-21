@@ -136,6 +136,7 @@ RSpec.describe 'Candidate::GroupingDashboards', type: :request do
           grouping.update!(legal_type: :conjoint)
           co_traitant_member.update!(status: :completed, invitation_token_created_at: 1.day.ago)
           Candidate::SetLotSelectionModes.call(
+            access: build(:market_application_access),
             market_application: mandataire_application, confirmed: true,
             lot_modes: { removed_lot.id.to_s => 'none', kept_lot.id.to_s => 'groupement' }
           )

@@ -65,7 +65,7 @@ module Candidate
       return unless kind == :co_traitant
 
       mandataire = grouping.mandataire_grouping_member
-      I18n.t('candidate.dashboard.application.mandataire', name: mandataire.company_name.presence || mandataire.siret)
+      I18n.t('candidate.dashboard.application.mandataire', name: mandataire.display_name)
     end
 
     def status

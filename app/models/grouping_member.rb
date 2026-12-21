@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class GroupingMember < ApplicationRecord
+  include MandataireEditable
+
   has_paper_trail skip: %i[invitation_token],
     meta: { invitation_token_digest: ->(member) { digest_invitation_token(member.invitation_token) } }
 
@@ -49,6 +51,10 @@ class GroupingMember < ApplicationRecord
       .last&.reify
   end
 
+  def display_name
+    company_name.presence || siret
+  end
+
   def invitation_sent?
     invitation_token_created_at.present?
   end
@@ -69,13 +75,6 @@ class GroupingMember < ApplicationRecord
 
   def mark_in_progress!
     update!(status: :in_progress, status_before_to_complete: nil, type_codes_before_to_complete: []) unless status_in_progress?
-  end
-
-  def with_edit_lock
-    with_grouping_lock do
-      mark_in_progress!
-      yield
-    end
   end
 
   def with_grouping_lock
@@ -108,6 +107,12 @@ class GroupingMember < ApplicationRecord
 
   def part_held_by_buyer?
     transmitted_at.present? && transmitted_at == grouping.buyer_submission_at
+  end
+
+  def form_entry_step(market_with_lots: public_market.lots.exists?)
+    return :company_identification unless started?
+
+    market_with_lots ? :lot_selection : :market_information
   end
 
   def already_transmitted?

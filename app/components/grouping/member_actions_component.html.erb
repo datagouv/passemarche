@@ -3,11 +3,17 @@
     <% case action %>
     <% when :edit %>
       <%= link_to t('candidate.grouping_dashboard.action_edit'),
-            edit_path,
+            entry_path,
             class: 'fr-btn fr-btn--sm fr-btn--secondary fr-icon-edit-line fr-btn--icon-left' %>
     <% when :complete %>
       <%= link_to t('candidate.grouping_dashboard.action_complete'),
-            edit_path,
+            entry_path,
+            class: 'fr-btn fr-btn--sm fr-btn--secondary fr-icon-edit-line fr-btn--icon-left' %>
+    <% when :edit_co_traitant %>
+      <%= button_to t('candidate.grouping_dashboard.action_edit_co_traitant'),
+            co_traitant_edition_path,
+            method: :post,
+            aria: { label: co_traitant_edition_label },
             class: 'fr-btn fr-btn--sm fr-btn--secondary fr-icon-edit-line fr-btn--icon-left' %>
     <% when :choose_lots %>
       <%= link_to t('candidate.grouping_dashboard.action_choose_lots'),
@@ -19,7 +25,7 @@
             class: 'fr-btn fr-btn--sm fr-btn--secondary' %>
     <% when :prepare %>
       <%= link_to t('candidate.grouping_dashboard.action_prepare'),
-            company_identification_candidate_market_application_path(member_application_identifier),
+            entry_path,
             class: 'fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right' %>
     <% when :copy_link %>
       <% if invitation_sent? %>

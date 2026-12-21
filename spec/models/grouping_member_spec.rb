@@ -221,7 +221,7 @@ RSpec.describe GroupingMember, type: :model do
     it 'moves the member back to in_progress and runs the edit' do
       edited = false
 
-      result = member.with_edit_lock { edited = true }
+      result = member.with_edit_lock(by_mandataire: false) { edited = true }
 
       expect(result).to be true
       expect(edited).to be true
@@ -233,7 +233,7 @@ RSpec.describe GroupingMember, type: :model do
       grouping.update!(submitted_at: Time.current)
       edited = false
 
-      result = member.with_edit_lock { edited = true }
+      result = member.with_edit_lock(by_mandataire: false) { edited = true }
 
       expect(result).to be false
       expect(edited).to be false
@@ -241,9 +241,193 @@ RSpec.describe GroupingMember, type: :model do
     end
 
     it 'rolls back the status change when the edit fails' do
-      member.with_edit_lock { raise ActiveRecord::Rollback }
+      member.with_edit_lock(by_mandataire: false) { raise ActiveRecord::Rollback }
 
       expect(member.reload).to be_status_completed
+    end
+
+    it 'rolls back the mandataire edit and its notification when the edit fails' do
+      expect do
+        member.with_edit_lock(by_mandataire: true) do
+          member.note_edit(by_mandataire: true)
+          raise ActiveRecord::Rollback
+        end
+      end.not_to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob)
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
+  end
+
+  describe '#register_edit' do
+    it 'moves the member to in_progress when they edit their own form' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.register_edit(by_mandataire: false)
+
+      expect(member.reload).to be_status_in_progress
+    end
+
+    it 'keeps a pending mandataire edit when the co_traitant edits their form, so that they are still told' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed, mandataire_edited_at: 1.hour.ago)
+
+      member.register_edit(by_mandataire: false)
+
+      expect(member.reload.mandataire_edited_at).to be_present
+    end
+
+    it 'moves a member who never transmitted to in_progress when the mandataire edits their form' do
+      member = create(:grouping_member, :co_traitant, grouping:)
+
+      member.register_edit(by_mandataire: true)
+
+      expect(member.reload).to be_status_in_progress
+    end
+
+    it 'keeps a transmitted member completed while the mandataire only goes through their form' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.register_edit(by_mandataire: true)
+
+      expect(member.reload).to be_status_completed
+    end
+
+    it 'keeps a transmitted member to complete while the mandataire only goes through their form' do
+      application = create(:market_application, :completed, public_market:, siret: '35600000000048')
+      member = create(:grouping_member, :co_traitant, grouping:, siret: '35600000000048', market_application: application,
+        status: :to_complete, to_complete_reason: :lot_added)
+
+      member.register_edit(by_mandataire: true)
+
+      expect(member.reload).to be_status_to_complete
+    end
+
+    it 'records no mandataire edit by itself, since nothing has changed yet' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.register_edit(by_mandataire: true)
+
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
+  end
+
+  describe '#display_name' do
+    it 'shows the company name when it is known' do
+      member = build(:grouping_member, :co_traitant, grouping:, company_name: 'Menuiseries de Loire SARL')
+
+      expect(member.display_name).to eq('Menuiseries de Loire SARL')
+    end
+
+    it 'falls back on the siret while the company name is unknown' do
+      member = build(:grouping_member, :co_traitant, grouping:, siret: '80245139600021', company_name: '')
+
+      expect(member.display_name).to eq('80245139600021')
+    end
+  end
+
+  describe '#form_entry_step' do
+    it 'starts with the company identification for a member who never started' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :to_prepare)
+
+      expect(member.form_entry_step(market_with_lots: true)).to eq(:company_identification)
+    end
+
+    it 'reopens the lot selection of a started member when the market has lots' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      expect(member.form_entry_step(market_with_lots: true)).to eq(:lot_selection)
+    end
+
+    it 'reopens the first form step of a started member when the market has no lots' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :in_progress)
+
+      expect(member.form_entry_step(market_with_lots: false)).to eq(:market_information)
+    end
+
+    it 'looks up the lots of the market by default' do
+      create(:lot, public_market:)
+      member = create(:grouping_member, :co_traitant, grouping:, status: :to_complete)
+
+      expect(member.form_entry_step).to eq(:lot_selection)
+    end
+  end
+
+  describe '#note_edit' do
+    it 'records the mandataire edit of a completed member and sends it back in progress for the mandataire to finish' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.note_edit(by_mandataire: true)
+
+      expect(member.reload).to be_status_in_progress
+      expect(member.mandataire_edited_at).to be_present
+    end
+
+    it 'sends back in progress a member whose part the buyer holds since a reopening, so that the change can be submitted' do
+      application = create(:market_application, :completed, public_market:, siret: '35600000000048')
+      member = create(:grouping_member, :co_traitant, grouping:, siret: '35600000000048', market_application: application,
+        status: :transmitted)
+
+      member.note_edit(by_mandataire: true)
+
+      expect(member.reload).to be_status_in_progress
+      expect(member.mandataire_edited_at).to be_present
+    end
+
+    it 'schedules the notification of the co_traitant once the edit session is over' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      expect { member.note_edit(by_mandataire: true) }
+        .to have_enqueued_job(NotifyCoTraitantOfMandataireEditJob).with(member.id)
+        .at(a_value_within(5.seconds).of(GroupingMember::EDIT_SESSION_TIMEOUT.from_now))
+    end
+
+    it 'records nothing when the member edits their own form' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      member.note_edit(by_mandataire: false)
+
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
+
+    it 'records nothing when the mandataire edits a form never transmitted' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :in_progress)
+
+      member.note_edit(by_mandataire: true)
+
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
+  end
+
+  describe '#consume_mandataire_edit!' do
+    let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :completed) }
+
+    it 'clears a pending mandataire edit and reports it' do
+      member.update!(mandataire_edited_at: Time.current)
+
+      expect(member.consume_mandataire_edit!).to be true
+      expect(member.reload.mandataire_edited_at).to be_nil
+    end
+
+    it 'reports nothing when no mandataire edit is pending' do
+      expect(member.consume_mandataire_edit!).to be false
+    end
+  end
+
+  describe '#mandataire_edit_settled?' do
+    let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :completed) }
+
+    it 'waits for the edit session of the mandataire to be over' do
+      member.update!(mandataire_edited_at: 10.minutes.ago)
+
+      expect(member).not_to be_mandataire_edit_settled
+    end
+
+    it 'is settled once the mandataire stopped editing for the whole session timeout' do
+      member.update!(mandataire_edited_at: 31.minutes.ago)
+
+      expect(member).to be_mandataire_edit_settled
+    end
+
+    it 'is not settled when no mandataire edit is pending' do
+      expect(member).not_to be_mandataire_edit_settled
     end
   end
 

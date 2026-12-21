@@ -13,7 +13,9 @@ RSpec.describe Candidate::NotifyMandataireOfCoTraitantCompletion, type: :interac
   before { allow(SiretValidator).to receive(:valid?).and_return(true) }
 
   describe '.call' do
-    subject(:result) { described_class.call(market_application:) }
+    subject(:result) { described_class.call(market_application:, access:) }
+
+    let(:access) { build(:market_application_access) }
 
     context 'when the application belongs to a co_traitant' do
       let(:market_application) do
@@ -32,10 +34,18 @@ RSpec.describe Candidate::NotifyMandataireOfCoTraitantCompletion, type: :interac
       end
 
       context 'when the co_traitant had already transmitted its application' do
-        subject(:result) { described_class.call(market_application:, already_transmitted: true) }
+        subject(:result) { described_class.call(market_application:, access:, already_transmitted: true) }
 
         it 'notifies the mandataire of the modification' do
           expect { result }.to have_enqueued_mail(GroupingMemberCompletionMailer, :modified)
+        end
+      end
+
+      context 'when the mandataire transmitted the form on behalf of the co_traitant' do
+        let(:access) { build(:market_application_access, :delegated, market_application:) }
+
+        it 'does not notify the mandataire of their own transmission' do
+          expect { result }.not_to have_enqueued_mail(GroupingMemberCompletionMailer)
         end
       end
     end

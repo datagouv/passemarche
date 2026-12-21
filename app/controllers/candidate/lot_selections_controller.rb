@@ -5,6 +5,8 @@ module Candidate
     include Candidate::MarketApplicationGuard
     include Candidate::ApplicationModeGuard
 
+    allow_mandataire_delegation only: %i[show update]
+
     prepend_before_action :find_market_application
     before_action :redirect_if_no_lots, only: [:show]
 
@@ -31,11 +33,15 @@ module Candidate
     private
 
     def save_lot_selection
-      return Candidate::SaveCoTraitantLotSelection.call(market_application: @market_application, lot_ids: lot_ids_param) if @market_application.co_traitant_of_grouping?
+      return save_co_traitant_lot_selection if @market_application.co_traitant_of_grouping?
 
-      @market_application.with_grouping_edit_lock do
+      @market_application.with_grouping_edit_lock(by_mandataire: current_access.delegated?) do
         @market_application.update_declared_lots!(lot_ids_param)
       end
+    end
+
+    def save_co_traitant_lot_selection
+      Candidate::SaveCoTraitantLotSelection.call(market_application: @market_application, lot_ids: lot_ids_param, access: current_access)
     end
 
     def find_market_application
@@ -75,7 +81,7 @@ module Candidate
     end
 
     def complete_application
-      result = MarketApplicationStepUpdateService.call(@market_application, :summary, {})
+      result = MarketApplicationStepUpdateService.call(@market_application, :summary, {}, access: current_access)
 
       return render_submission_error(result[:flash_messages]) unless result[:success]
 

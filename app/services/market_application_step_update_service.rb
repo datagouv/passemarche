@@ -3,16 +3,17 @@
 class MarketApplicationStepUpdateService < ApplicationService
   attr_reader :flash_messages
 
-  def initialize(market_application, step, params = {}, draft: false)
+  def initialize(market_application, step, params = {}, access:, draft: false)
     @market_application = market_application
     @step = step
     @params = params
+    @access = access
     @draft = draft
     @flash_messages = {}
   end
 
   def call
-    return build_result(true) if draft && step == :summary
+    return close_draft_session if draft && step == :summary
 
     case step
     when :api_data_recovery_status
@@ -28,20 +29,26 @@ class MarketApplicationStepUpdateService < ApplicationService
 
   private
 
-  attr_reader :market_application, :step, :params, :draft
+  attr_reader :market_application, :step, :params, :access, :draft
+
+  def close_draft_session
+    Candidate::CloseEditSession.call(market_application:, access:)
+    build_result(true)
+  end
 
   def handle_navigation_only_step
     build_result(true)
   end
 
   def handle_market_information_step
-    market_application.with_grouping_edit_lock { true }
+    market_application.with_grouping_edit_lock(by_mandataire:) { true }
     build_result(true)
   end
 
   def handle_generic_step
     if save_step
       market_application.market_attribute_responses.reload
+      Candidate::CloseEditSession.call(market_application:, access:) if draft
       build_result(true)
     else
       handle_step_failure
@@ -49,9 +56,12 @@ class MarketApplicationStepUpdateService < ApplicationService
   end
 
   def save_step
-    market_application.with_grouping_edit_lock do
+    market_application.with_grouping_edit_lock(by_mandataire:) do
       market_application.assign_attributes(assign_existing_response_ids(params))
+      changed = market_application.changed_for_autosave?
       market_application.save(context: step) || raise(ActiveRecord::Rollback)
+      market_application.note_grouping_edit(by_mandataire:) if changed
+      true
     end
   end
 
@@ -71,7 +81,7 @@ class MarketApplicationStepUpdateService < ApplicationService
   end
 
   def handle_grouping_member_completion
-    result = Candidate::CompleteGroupingMember.call(market_application:)
+    result = Candidate::CompleteGroupingMember.call(market_application:, access:)
     result.success? ? build_result(true, completed: true) : handle_completion_failure(result.message)
   end
 
@@ -101,5 +111,9 @@ class MarketApplicationStepUpdateService < ApplicationService
     result = { success:, market_application:, flash_messages: }
     result[:draft] = true if draft
     result.merge(additional_data)
+  end
+
+  def by_mandataire
+    access.delegated?
   end
 end
