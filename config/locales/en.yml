@@ -680,6 +680,9 @@ en:
       co_traitant_label: "Application form of the co-contractor:"
       own_company_label: "Application form of your company:"
       siret_label: "SIRET:"
+    market_information_lots:
+      consultation_title: "All lots of the consultation (%{count})"
+      application_title: "The lots you are applying for (%{count})"
     locked_applications:
       title: "Application locked"
       heading: "You can no longer edit your application"
@@ -1106,8 +1109,6 @@ en:
       next: "Next"
       form_logo_alt: "Form logo"
       market_name: "Tender name"
-      lot_name: "Lot name"
-      application_lot_name: "Your lots"
       deadline: "Submission deadline"
       market_type: "Tender type"
       no_market_type: "No tender type defined"

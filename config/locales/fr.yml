@@ -686,6 +686,9 @@ fr:
       co_traitant_label: "Formulaire de candidature du co-traitant :"
       own_company_label: "Formulaire de candidature de votre entreprise :"
       siret_label: "SIRET :"
+    market_information_lots:
+      consultation_title: "Intégralité des lots de la consultation (%{count})"
+      application_title: "Les lots auxquels vous candidatez (%{count})"
     locked_applications:
       title: "Candidature verrouillée"
       heading: "Vous ne pouvez plus modifier votre candidature"
@@ -1112,8 +1115,6 @@ fr:
       next: "Suivant"
       form_logo_alt: "Logo de formulaire"
       market_name: "Nom du marché"
-      lot_name: "Nom des lots"
-      application_lot_name: "Vos lots"
       deadline: "Date et heure limite de remise des plis"
       market_type: "Typologie de marché"
       no_market_type: "Aucun type de marché défini"

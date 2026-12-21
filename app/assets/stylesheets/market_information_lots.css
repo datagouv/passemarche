@@ -1,0 +1,21 @@
+/*
+ * Styles for the lots block of the candidate's market information page.
+ */
+
+.market-information-lots__application {
+  border: 1px solid var(--border-default-blue-france);
+  background-color: var(--background-alt-blue-france);
+}
+
+.market-information-lots__application-title {
+  color: var(--text-title-blue-france);
+}
+
+.fr-badge.market-information-lots__application-badge {
+  color: var(--text-action-high-blue-france);
+  background-color: var(--background-contrast-blue-france);
+}
+
+.market-information-lots .collapsible-list__toggle-wrapper:has(> .collapsible-list__toggle[hidden]) {
+  display: none;
+}

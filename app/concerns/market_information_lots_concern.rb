@@ -1,13 +1,11 @@
 # frozen_string_literal: true
 
 module MarketInformationLotsConcern
-  def public_market_lots = @public_market_lots ||= public_market.lots.ordered.to_a
+  def public_market_lots = @public_market_lots ||= public_market.lots.ordered.includes(:market_type, :platform_market_type).to_a
 
   def public_market_has_lots? = public_market_lots.any?
 
-  def market_information_lots = lots_locked? ? selected_lots : public_market_lots
+  def consultation_lot_labels = public_market_lots.map { |lot| lot_display_label(lot) }
 
-  def market_information_lots_title
-    I18n.t(lots_locked? ? 'candidate.shared.application_lot_name' : 'candidate.shared.lot_name')
-  end
+  def application_lot_labels = selected_lots.map { |lot| lot_display_label(lot) }
 end
