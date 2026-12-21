@@ -36,5 +36,18 @@ RSpec.describe MarketPresenterConcern, type: :helper do
     it 'returns nil for unknown key' do
       expect(helper.field_by_key('unknown')).to be_nil
     end
+
+    it 'loads the fields and their market types once, whatever the number of lookups' do
+      works_type = create(:market_type, :works)
+      create(:market_attribute, key: 'other_field', market_types: [works_type])
+      query_count = 0
+      callback = ->(*, payload) { query_count += 1 unless payload[:name] == 'SCHEMA' }
+
+      ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+        %w[test_field other_field test_field].each { |key| helper.field_by_key(key).market_types.to_a }
+      end
+
+      expect(query_count).to eq(3)
+    end
   end
 end
