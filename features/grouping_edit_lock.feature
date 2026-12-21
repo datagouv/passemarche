@@ -52,3 +52,22 @@ Feature: One person at a time on the form of a co-traitant
     When I visit the form step "market_information" of the co-traitant "80245139601003"
     Then I should be on the grouping dashboard of the co-traitant "80245139601003"
     And I should see "Une modification est déjà en cours"
+
+  @javascript
+  Scenario: The co-traitant keeps the form while typing past the end of the edit session
+    Given the public market asks for a contact text field
+    And I am authenticated as the co-traitant "80245139601003"
+    And I visit the form step "contact" of the co-traitant "80245139601003"
+    And the edit session on the form of the co-traitant "80245139601003" is about to end
+    When I type in the form
+    Then the edit session on the form of the co-traitant "80245139601003" should last another 30 minutes
+
+  @javascript
+  Scenario: The co-traitant is sent away while typing once the mandataire took the form over
+    Given the public market asks for a contact text field
+    And I am authenticated as the co-traitant "80245139601003"
+    And I visit the form step "contact" of the co-traitant "80245139601003"
+    And the mandataire takes the form of the co-traitant "80245139601003" over
+    When I type in the form
+    Then I should be on the grouping dashboard of the co-traitant "80245139601003"
+    And I should see "Une modification est déjà en cours"
