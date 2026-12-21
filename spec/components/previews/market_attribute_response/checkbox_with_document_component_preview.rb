@@ -76,6 +76,15 @@ class MarketAttributeResponse::CheckboxWithDocumentComponentPreview < Lookbook::
     )
   end
 
+  # @label Summary - To Complete (Web)
+  def summary_to_complete
+    response = create_response(source: :manual, checked: false, with_file: false)
+    render MarketAttributeResponse::CheckboxWithDocumentComponent.new(
+      market_attribute_response: response,
+      to_complete: true
+    )
+  end
+
   private
 
   # rubocop:disable Metrics/AbcSize

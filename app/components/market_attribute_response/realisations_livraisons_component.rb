@@ -38,7 +38,7 @@ class MarketAttributeResponse::RealisationsLivraisonsComponent < MarketAttribute
   end
 
   def no_data_message
-    'Aucune réalisation renseignée'
+    empty_field_message('Aucune réalisation renseignée')
   end
 
   def formatted_date(date_str)

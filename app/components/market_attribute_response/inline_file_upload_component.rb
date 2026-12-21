@@ -5,7 +5,7 @@ class MarketAttributeResponse::InlineFileUploadComponent < MarketAttributeRespon
   delegate :attached?, to: :documents, prefix: :documents
 
   def no_documents_message
-    'Aucun fichier téléchargé'
+    empty_field_message('Aucun fichier téléchargé')
   end
 
   def naming_service
@@ -23,9 +23,5 @@ class MarketAttributeResponse::InlineFileUploadComponent < MarketAttributeRespon
 
   def error_messages
     market_attribute_response.errors[:documents]
-  end
-
-  def not_provided_message
-    'Non renseigné'
   end
 end

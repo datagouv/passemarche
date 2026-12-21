@@ -6,7 +6,7 @@ class MarketAttributeResponse::UrlInputComponent < MarketAttributeResponse::Base
   end
 
   def display_value
-    return 'Non renseigné' if text_value.blank?
+    return not_provided_label if text_value.blank?
 
     text_value
   end

@@ -2,6 +2,12 @@
 
 <%= render "stepper", step: step, wizard_steps: @wizard_steps %>
 
+<% if @presenter&.fields_to_complete? %>
+  <div class="fr-alert fr-alert--error fr-alert--sm fr-mb-2w">
+    <p><%= t('candidate.market_applications.summary.fields_to_complete_banner') %></p>
+  </div>
+<% end %>
+
 <% if @presenter&.optional_market_attributes? %>
   <%= render 'shared/notice',
              notice_text: t('candidate.market_applications.summary.buyer_additional_info_banner'),
@@ -23,7 +29,8 @@
         <%= render 'shared/application_summary_content',
                    market_application: @market_application,
                    presenter: @presenter,
-                   context: :web %>
+                   context: :web,
+                   to_complete: true %>
       </div>
     <% end %>
   </div>
