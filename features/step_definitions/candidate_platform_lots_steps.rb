@@ -105,13 +105,17 @@ When('the candidate visits the market information step') do
   visit step_candidate_market_application_path(@market_application.identifier, :market_information)
 end
 
-Then('the candidate should only see their lots {string} on the market information page') do |lot_label|
-  expect(page).to have_content(I18n.t('candidate.shared.application_lot_name'))
-  expect(page).to have_css('[data-collapsible-list-target="item"]', text: lot_label)
-  expect(page).to have_css('[data-collapsible-list-target="item"]', count: 1)
+Then('the candidate should apply only to the lot {string} on the market information page') do |lot_label|
+  expect(page).to have_css('.market-information-lots__consultation .fr-badge', count: @multi_public_market.lots.count)
+  within('.market-information-lots__application') do
+    expect(page).to have_css('.fr-badge', text: lot_label)
+    expect(page).to have_css('.fr-badge', count: 1)
+  end
 end
 
 Then('the candidate should see every lot of the market on the market information page') do
-  expect(page).to have_content(I18n.t('candidate.shared.lot_name'))
-  expect(page).to have_css('[data-collapsible-list-target="item"]', count: @multi_public_market.lots.count)
+  expect(page).to have_content(
+    I18n.t('candidate.market_information_lots.consultation_title', count: @multi_public_market.lots.count)
+  )
+  expect(page).to have_css('.market-information-lots__consultation .fr-badge', count: @multi_public_market.lots.count)
 end
