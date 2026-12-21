@@ -21,7 +21,15 @@ module MarketAttributeScopeResolver
       .uniq
   end
 
+  def legend_scopes(attributes = scope_legend_attributes)
+    return [] unless multi_type_lots?
+
+    attributes.flat_map { |attribute| scopes_for_attribute(attribute) }.uniq
+  end
+
   private
+
+  def scope_legend_attributes = all_market_attributes
 
   def scope_commun_attributes(type_ids)
     scope_available_attributes.select do |attr|

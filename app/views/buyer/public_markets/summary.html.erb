@@ -146,6 +146,8 @@
         <% else %>
           <p class="fr-text--sm fr-text--mention-grey"><%= t('buyer.summary.no_fields_configured') %></p>
         <% end %>
+
+        <%= render Shared::ScopeLegendComponent.new(scopes: @presenter.summary_page_legend_scopes) %>
       </div>
     </div>
 

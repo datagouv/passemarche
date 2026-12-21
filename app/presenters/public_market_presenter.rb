@@ -87,6 +87,10 @@ class PublicMarketPresenter
 
   delegate :multi_type_lots?, to: :@public_market
 
+  def summary_page_legend_scopes
+    legend_scopes(selected_market_attributes_ordered.reject { |attribute| mandatory_motif_exclusion?(attribute) })
+  end
+
   def lots
     @lots ||= @public_market.lots.ordered.to_a
   end
@@ -150,7 +154,13 @@ class PublicMarketPresenter
 
   # Returns selected market attributes ordered by ID (preserves CSV import order)
   def selected_market_attributes_ordered
-    @selected_market_attributes_ordered ||= @public_market.market_attributes.active.order(:id).to_a
+    @selected_market_attributes_ordered ||= @public_market.market_attributes.active.includes(:market_types).order(:id).to_a
+  end
+
+  alias scope_legend_attributes selected_market_attributes_ordered
+
+  def mandatory_motif_exclusion?(attribute)
+    attribute.category_key == 'motifs_exclusion' && attribute.mandatory
   end
 
   # Organizes fields maintaining category order from selected_category_keys

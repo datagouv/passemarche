@@ -193,6 +193,54 @@ RSpec.describe GenerateAttestationPdf, type: :interactor do
       end
     end
 
+    context 'with lots of several types' do
+      let!(:works_type) { MarketType.find_or_create_by!(code: 'works') }
+      let!(:services_type) { MarketType.find_or_create_by!(code: 'services') }
+      let(:public_market) { create(:public_market, :completed, market_type_codes: %w[works services]) }
+      let(:lot_works) { create(:lot, public_market:, market_type: works_type) }
+      let(:lot_services) { create(:lot, public_market:, market_type: services_type) }
+      let(:market_application) { create(:market_application, public_market:) }
+
+      before do
+        public_market.add_market_attributes([
+          create(:market_attribute, key: 'legend_common_field', category_key: 'legend_cat', subcategory_key: 'legend_sub',
+            market_types: [works_type, services_type]),
+          create(:market_attribute, key: 'legend_works_field', category_key: 'legend_cat', subcategory_key: 'legend_sub',
+            market_types: [works_type])
+        ])
+        market_application.lots = [lot_works, lot_services]
+      end
+
+      it 'explains only the badges shown in the attestation' do
+        capture_html do |html|
+          expect(html).to include(I18n.t('shared.scope_legend.title'))
+          expect(html).to include(ERB::Util.html_escape(I18n.t('shared.scope_legend.explanations.commun')))
+          expect(html).to include(ERB::Util.html_escape(I18n.t('shared.scope_legend.explanations.works')))
+          expect(html).not_to include(ERB::Util.html_escape(I18n.t('shared.scope_legend.explanations.services')))
+        end
+      end
+    end
+
+    context 'with lots of a single type' do
+      let!(:works_type) { MarketType.find_or_create_by!(code: 'works') }
+      let(:public_market) { create(:public_market, :completed, market_type_codes: %w[works]) }
+      let(:market_application) { create(:market_application, public_market:) }
+
+      before do
+        public_market.add_market_attributes([
+          create(:market_attribute, key: 'legend_works_only_field', category_key: 'legend_cat', subcategory_key: 'legend_sub',
+            market_types: [works_type])
+        ])
+        market_application.lots = create_list(:lot, 2, public_market:, market_type: works_type)
+      end
+
+      it 'shows no badge legend' do
+        capture_html do |html|
+          expect(html).not_to include(I18n.t('shared.scope_legend.title'))
+        end
+      end
+    end
+
     context 'without lots' do
       it 'does not include the lots summary section' do
         capture_html do |html|
