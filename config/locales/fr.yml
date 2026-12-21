@@ -682,8 +682,10 @@ fr:
         consult: "Consulter en lecture seule"
         retry: "Réessayer"
         close: "Fermer"
-    co_traitant_form_banner:
-      label: "Formulaire de candidature du co-traitant :"
+    company_banner:
+      co_traitant_label: "Formulaire de candidature du co-traitant :"
+      own_company_label: "Formulaire de candidature de votre entreprise :"
+      siret_label: "SIRET :"
     locked_applications:
       title: "Candidature verrouillée"
       heading: "Vous ne pouvez plus modifier votre candidature"
