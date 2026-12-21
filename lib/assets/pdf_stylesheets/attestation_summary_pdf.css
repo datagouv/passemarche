@@ -636,3 +636,42 @@ strong {
   background-color: #f6f6f6;
   font-weight: 700;
 }
+
+.scope-legend {
+  page-break-inside: avoid;
+  margin-top: 24px;
+  padding: 16px 20px;
+  border-left: 4px solid #000091;
+  background-color: #f6f6f6;
+}
+
+.scope-legend__title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.scope-legend__title .fr-icon-information-line {
+  display: none;
+}
+
+.scope-legend__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.scope-legend__badge {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.scope-legend__table td {
+  padding: 4px 24px 4px 0;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.scope-legend .fr-badge,
+.scope-legend .market-scope-tag {
+  background-color: #e5e5e5;
+}
