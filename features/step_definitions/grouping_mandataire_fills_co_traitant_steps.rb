@@ -51,6 +51,6 @@ Then('{string} should not receive the email {string}') do |email, subject|
 end
 
 When('the edit session of the mandataire is over') do
-  travel(GroupingMember::EDIT_SESSION_TIMEOUT + 1.minute)
+  travel(MarketApplication::EDIT_SESSION_TIMEOUT + 1.minute)
   perform_enqueued_jobs(at: Time.current)
 end

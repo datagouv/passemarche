@@ -5,6 +5,7 @@ class MarketApplication < ApplicationRecord
   include Syncable
   include GroupementWizardSteps
   include ApplicableMarketAttributes
+  include EditLockable
 
   has_paper_trail on: %i[update], only: [:completed_at]
 

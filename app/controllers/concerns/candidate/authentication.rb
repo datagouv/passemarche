@@ -20,6 +20,7 @@ module Candidate
     def require_candidate_authentication
       return if candidate_authenticated?
       return redirect_to_mandataire_dashboard if resolved_access&.delegated?
+      return head :unauthorized if request.format.json?
 
       clear_candidate_authentication_session
       session[:return_to] = request.original_url

@@ -673,6 +673,15 @@ fr:
         motifs_exclusion_reminder_body: "Conformément à l'article R2144-4 du CCP, « L'acheteur ne peut exiger que du seul candidat auquel il est envisagé d'attribuer le marché qu'il justifie ne pas relever d'un motif d'exclusion de la procédure de passation du marché. » Ainsi, le contrôle de ces justificatifs récupérés automatiquement n'intervient qu'au stade de l'attribution, auprès du seul attributaire pressenti. A la phase candidature, l'attestation sur l'honneur du candidat qu'il n'entre dans aucun des cas de motif d'exclusion suffit (article R. 2143-3 du CCP)."
 
   candidate:
+    edit_lock:
+      locked: "Une autre personne est en train de modifier cette candidature. Réessayez dans quelques instants."
+      unsaved: "Vos dernières saisies n'ont pas été enregistrées : une autre personne a repris la modification de ce formulaire."
+      modal:
+        title: "Une modification est déjà en cours"
+        body: "Le mandataire ou le co-traitant est en train de modifier cette candidature. Pour éviter que des saisies ne s'écrasent mutuellement, une seule personne peut la modifier à la fois. Vous pourrez y accéder dès que cette modification sera terminée ou après 30 minutes d'inactivité de sa part."
+        consult: "Consulter en lecture seule"
+        retry: "Réessayer"
+        close: "Fermer"
     co_traitant_form_banner:
       label: "Formulaire de candidature du co-traitant :"
     locked_applications:
@@ -725,6 +734,7 @@ fr:
     application_consultations:
       submitted_on: "Déposée le %{date}"
       back_to_dashboard: "Retour à mes candidatures"
+      back_to_grouping_dashboard: "Retour au suivi du groupement"
       download_attestation: "Télécharger l'attestation de candidature"
       not_found: "Candidature introuvable"
       not_accessible: "Cette candidature n'est pas consultable"

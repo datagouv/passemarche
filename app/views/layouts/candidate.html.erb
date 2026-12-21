@@ -1,4 +1,15 @@
+<% content_for :head do %>
+  <% if held_edit_lock_application %>
+    <meta name="edit-lock-token" content="<%= held_edit_lock_application.edit_lock_token %>">
+  <% end %>
+<% end %>
 <% content_for :after_header do %>
   <%= render Candidate::CoTraitantFormBannerComponent.new(access: current_access) %>
+  <% if held_edit_lock_application %>
+    <div hidden
+         data-controller="edit-lock-heartbeat"
+         data-edit-lock-heartbeat-url-value="<%= edit_lock_candidate_market_application_path(held_edit_lock_application.identifier) %>"
+         data-edit-lock-heartbeat-refused-url-value="<%= @edit_lock_refused_path %>"></div>
+  <% end %>
 <% end %>
 <%= render template: 'layouts/application' %>

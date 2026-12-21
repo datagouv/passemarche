@@ -3,8 +3,6 @@
 module MandataireEditable
   extend ActiveSupport::Concern
 
-  EDIT_SESSION_TIMEOUT = 30.minutes
-
   def with_edit_lock(by_mandataire:)
     with_grouping_lock do
       register_edit(by_mandataire:)
@@ -22,12 +20,12 @@ module MandataireEditable
     update!(mandataire_edited_at: Time.current)
     mark_in_progress!
     ActiveRecord.after_all_transactions_commit do
-      NotifyCoTraitantOfMandataireEditJob.set(wait: EDIT_SESSION_TIMEOUT).perform_later(id)
+      NotifyCoTraitantOfMandataireEditJob.set(wait: MarketApplication::EDIT_SESSION_TIMEOUT).perform_later(id)
     end
   end
 
   def mandataire_edit_settled?
-    mandataire_edited_at.present? && mandataire_edited_at <= EDIT_SESSION_TIMEOUT.ago
+    mandataire_edited_at.present? && mandataire_edited_at <= MarketApplication::EDIT_SESSION_TIMEOUT.ago
   end
 
   def consume_mandataire_edit!

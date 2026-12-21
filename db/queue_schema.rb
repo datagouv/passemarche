@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -159,6 +159,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.boolean "attests_no_exclusion_motifs", default: false, null: false
     t.datetime "completed_at"
     t.datetime "created_at", null: false
+    t.string "edit_lock_token"
+    t.bigint "edit_locked_by_user_id"
+    t.datetime "edit_locked_until"
     t.string "identifier", null: false
     t.datetime "lots_changed_by_platform_at"
     t.boolean "lots_locked", default: false, null: false
@@ -169,6 +172,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id"
     t.datetime "started_at"
+    t.index ["edit_locked_by_user_id"], name: "index_market_applications_on_edit_locked_by_user_id"
     t.index ["identifier"], name: "index_market_applications_on_identifier", unique: true
     t.index ["provider_user_id"], name: "index_market_applications_on_provider_user_id"
     t.index ["public_market_id"], name: "index_market_applications_on_public_market_id"
@@ -494,6 +498,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
   add_foreign_key "market_application_lots", "market_applications"
   add_foreign_key "market_applications", "public_markets"
   add_foreign_key "market_applications", "users"
+  add_foreign_key "market_applications", "users", column: "edit_locked_by_user_id"
   add_foreign_key "market_attribute_responses", "market_applications"
   add_foreign_key "market_attribute_responses", "market_attributes"
   add_foreign_key "market_attribute_selections", "market_attributes"
