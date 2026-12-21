@@ -1,0 +1,19 @@
+<div class="market-information-lots">
+  <div class="market-information-lots__consultation fr-mb-2w">
+    <p id="market-information-lots-consultation-title" class="fr-text--bold fr-mb-1w"><%= t('candidate.market_information_lots.consultation_title', count: consultation_lot_labels.size) %></p>
+    <%= badge_list(consultation_lot_labels, labelled_by: 'market-information-lots-consultation-title') %>
+  </div>
+
+  <div class="market-information-lots__application fr-p-2w">
+    <p id="market-information-lots-application-title" class="market-information-lots__application-title fr-text--bold fr-mb-1w">
+      <span class="fr-icon-checkbox-circle-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
+      <%= t('candidate.market_information_lots.application_title', count: application_lot_labels.size) %>
+    </p>
+    <%= badge_list(application_lot_labels, labelled_by: 'market-information-lots-application-title',
+                                           badge_class: 'market-information-lots__application-badge') %>
+  </div>
+
+  <% if lots_locked %>
+    <%= render 'shared/notice', notice_text: t('shared.platform_lots_notices.locked') %>
+  <% end %>
+</div>

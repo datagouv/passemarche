@@ -696,22 +696,60 @@ RSpec.describe MarketApplicationPresenter, type: :presenter do
       end
     end
 
-    describe '#market_information_lots' do
+    describe 'lots shown on the market information page' do
       let(:single_application) do
         create(:market_application, public_market: multi_type_market, lots: [lot_works]).tap { lot_services }
       end
       let(:single_presenter) { described_class.new(single_application) }
+      let(:works_label) { single_presenter.lot_display_label(lot_works) }
+      let(:services_label) { single_presenter.lot_display_label(lot_services) }
 
-      it 'lists every lot of the market while the candidate chooses the lots' do
-        expect(single_presenter.market_information_lots).to contain_exactly(lot_works, lot_services)
-        expect(single_presenter.market_information_lots_title).to eq(I18n.t('candidate.shared.lot_name'))
+      it 'lists every lot of the consultation and only the lots the candidate applies to' do
+        expect(single_presenter.consultation_lot_labels).to eq([works_label, services_label])
+        expect(single_presenter.application_lot_labels).to eq([works_label])
       end
 
-      it 'lists only the lots of the application once the platform transmitted them' do
+      it 'keeps both lists when the platform transmitted the lots' do
         single_application.update!(lots_locked: true)
 
-        expect(single_presenter.market_information_lots).to contain_exactly(lot_works)
-        expect(single_presenter.market_information_lots_title).to eq(I18n.t('candidate.shared.application_lot_name'))
+        expect(single_presenter.consultation_lot_labels).to eq([works_label, services_label])
+        expect(single_presenter.application_lot_labels).to eq([works_label])
+      end
+
+      it 'keeps both lists when the candidate applies to every lot' do
+        single_application.lots << lot_services
+
+        expect(single_presenter.application_lot_labels).to eq(single_presenter.consultation_lot_labels)
+      end
+
+      context 'when the candidate is a co_traitant of a grouping' do
+        let(:mandataire_application) do
+          create(:market_application, public_market: multi_type_market, application_mode: :groupement, lots: [lot_works, lot_services])
+        end
+        let(:co_traitant_application) do
+          create(:market_application, public_market: multi_type_market, application_mode: :groupement)
+        end
+        let(:co_traitant_presenter) { described_class.new(co_traitant_application) }
+
+        before { allow(SiretValidator).to receive(:valid?).and_return(true) }
+
+        def join_grouping(legal_type)
+          grouping = create(:grouping, public_market: multi_type_market, mandataire_market_application: mandataire_application, legal_type:)
+          create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application)
+        end
+
+        it 'lists only the lots of the co_traitant in a conjoint grouping' do
+          join_grouping(:conjoint)
+          co_traitant_application.lots << lot_services
+
+          expect(co_traitant_presenter.application_lot_labels).to eq([services_label])
+        end
+
+        it 'lists the lots of the mandataire in a solidaire grouping' do
+          join_grouping(:solidaire)
+
+          expect(co_traitant_presenter.application_lot_labels).to eq([works_label, services_label])
+        end
       end
     end
 
