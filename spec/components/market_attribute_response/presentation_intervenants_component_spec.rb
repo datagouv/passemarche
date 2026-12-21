@@ -192,6 +192,23 @@ RSpec.describe MarketAttributeResponse::PresentationIntervenantsComponent, type:
       end
     end
 
+    context 'with a file and no person on the summary to complete' do
+      it 'shows the file without asking for what was already provided' do
+        response = create(:market_attribute_response_presentation_intervenants,
+          market_attribute:,
+          source: :manual,
+          value: nil)
+        response.documents.attach(io: StringIO.new('cv'), filename: 'equipe.pdf', content_type: 'application/pdf')
+        component = described_class.new(market_attribute_response: response, context: :web, to_complete: true)
+
+        render_inline(component)
+
+        expect(page).to have_text('equipe.pdf')
+        expect(page).to have_no_text(I18n.t('shared.to_complete'))
+        expect(page).to have_no_text('Aucune personne renseignée')
+      end
+    end
+
     context 'with auto source and web context' do
       it 'does not show values' do
         response = create(:market_attribute_response_presentation_intervenants,

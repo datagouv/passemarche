@@ -17,7 +17,7 @@
               <% if year_data['year'].present? %>
                 <%= year_data['year'] %>
               <% else %>
-                <span class="fr-text--mention-grey"><%= component.not_provided_message %></span>
+                <span class="fr-text--mention-grey"><%= component.not_provided_label %></span>
               <% end %>
             </span>
             <span class="fr-text--md fr-ml-2w"><strong>Effectif moyen :</strong></span>
@@ -25,7 +25,7 @@
               <% if year_data['average_staff'].present? %>
                 <%= year_data['average_staff'] %>
               <% else %>
-                <span class="fr-text--mention-grey"><%= component.not_provided_message %></span>
+                <span class="fr-text--mention-grey"><%= component.not_provided_label %></span>
               <% end %>
             </span>
             <span class="fr-text--md fr-ml-2w"><strong>Personnel d'encadrement :</strong></span>
@@ -33,7 +33,7 @@
               <% if year_data['management_staff'].present? %>
                 <%= year_data['management_staff'] %>
               <% else %>
-                <span class="fr-text--mention-grey"><%= component.not_provided_message %></span>
+                <span class="fr-text--mention-grey"><%= component.not_provided_label %></span>
               <% end %>
             </span>
           </div>
@@ -42,7 +42,7 @@
       <% end %>
       <% unless displayed %>
         <span class="fr-text--sm fr-text--mention-grey fr-mt-2w">
-          <%= component.not_provided_message %>
+          <%= component.not_provided_label %>
         </span>
       <% end %>
     <% end %>

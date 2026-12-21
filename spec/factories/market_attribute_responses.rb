@@ -43,6 +43,10 @@ FactoryBot.define do
       association :market_attribute, :inline_url_input
     end
 
+    factory :market_attribute_response_url_input, class: 'MarketAttributeResponse::UrlInput' do
+      association :market_attribute, :url_input
+    end
+
     factory :market_attribute_response_radio_with_file_and_text, class: 'MarketAttributeResponse::RadioWithFileAndText' do
       association :market_attribute, :radio_with_file_and_text
     end

@@ -70,7 +70,7 @@ Feature: Capacités techniques et professionnelles - Illustration des réalisati
     When I visit the echantillons step
     And I click "Suivant" without adding any échantillons
     And I visit the summary step
-    Then I should see "Aucun échantillon renseigné" in the echantillons summary
+    Then I should see "À renseigner" in the echantillons summary
 
   Scenario: File upload for échantillon
     Given I have an échantillon with fichiers:

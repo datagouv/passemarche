@@ -36,7 +36,7 @@ class MarketAttributeResponse::PresentationIntervenantsComponent < MarketAttribu
   end
 
   def no_data_message
-    'Aucune personne renseignée'
+    empty_field_message('Aucune personne renseignée')
   end
 
   def documents_attached?

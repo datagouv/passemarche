@@ -210,4 +210,135 @@ RSpec.describe MarketAttributeResponse::BaseComponent, type: :component do
       expect(component.auto_filled_message).to eq('Automatically filled')
     end
   end
+
+  describe '#empty_field_message, libellé « À renseigner » de la synthèse' do
+    empty_responses = {
+      MarketAttributeResponse::TextInputComponent => :market_attribute_response_text_input,
+      MarketAttributeResponse::EmailInputComponent => :market_attribute_response_email_input,
+      MarketAttributeResponse::PhoneInputComponent => :market_attribute_response_phone_input,
+      MarketAttributeResponse::UrlInputComponent => :market_attribute_response_url_input,
+      MarketAttributeResponse::InlineUrlInputComponent => :market_attribute_response_inline_url_input,
+      MarketAttributeResponse::TextareaComponent => :market_attribute_response_textarea,
+      MarketAttributeResponse::RadioWithFileAndTextComponent => :market_attribute_response_radio_with_file_and_text,
+      MarketAttributeResponse::FileOrTextareaComponent => :market_attribute_response_file_or_textarea,
+      MarketAttributeResponse::FileUploadComponent => :market_attribute_response_file_upload,
+      MarketAttributeResponse::InlineFileUploadComponent => :market_attribute_response_inline_file_upload,
+      MarketAttributeResponse::CapaciteEconomiqueFinanciereChiffreAffairesGlobalAnnuelComponent =>
+        :market_attribute_response_chiffre_affaires,
+      MarketAttributeResponse::CapaciteEconomiqueFinanciereEffectifsMoyensAnnuelsComponent =>
+        :market_attribute_response_effectifs_moyens_annuels,
+      MarketAttributeResponse::CapacitesTechniquesProfessionnellesOutillageEchantillonsComponent =>
+        :market_attribute_response_outillage_echantillons,
+      MarketAttributeResponse::PresentationIntervenantsComponent =>
+        :market_attribute_response_presentation_intervenants,
+      MarketAttributeResponse::RealisationsLivraisonsComponent =>
+        :market_attribute_response_realisations_livraisons
+    }
+
+    replaced_messages = [
+      'Non renseigné',
+      'Certificat non renseigné',
+      'Aucune description ni fichier fourni',
+      'Aucun fichier téléchargé',
+      'Aucun échantillon renseigné',
+      'Aucune réalisation renseignée',
+      'Aucune personne renseignée'
+    ]
+
+    empty_responses.each do |component_class, factory|
+      describe component_class do
+        let(:response) { create(factory, source: :manual, value: {}) }
+
+        it 'affiche « À renseigner » sur la synthèse avant transmission' do
+          render_inline(component_class.new(market_attribute_response: response, to_complete: true))
+
+          expect(page).to have_text('À renseigner')
+          replaced_messages.each { |message| expect(page).to have_no_text(message) }
+        end
+
+        without_cross = [MarketAttributeResponse::RadioWithFileAndTextComponent, MarketAttributeResponse::PhoneInputComponent]
+        unless without_cross.include?(component_class)
+          it 'précède « À renseigner » de la croix rouge' do
+            render_inline(component_class.new(market_attribute_response: response, to_complete: true))
+
+            expect(page).to have_css('svg.fr-alert__icon')
+          end
+        end
+
+        it 'garde le libellé historique ailleurs' do
+          render_inline(component_class.new(market_attribute_response: response, context: :pdf))
+
+          expect(page).to have_no_text('À renseigner')
+        end
+      end
+    end
+
+    describe MarketAttributeResponse::FileOrTextareaComponent do
+      it 'garde « Aucun fichier téléchargé » quand une description est fournie' do
+        response = create(:market_attribute_response_file_or_textarea, source: :manual, value: { 'text' => 'Ma description' })
+
+        render_inline(described_class.new(market_attribute_response: response, to_complete: true))
+
+        expect(page).to have_text('Aucun fichier téléchargé')
+        expect(page).to have_no_text('À renseigner')
+      end
+    end
+
+    describe MarketAttributeResponse::CheckboxWithDocumentComponent do
+      let(:response) { create(:market_attribute_response_checkbox_with_document, source: :manual, value: { 'checked' => false }) }
+
+      it 'affiche « À renseigner » pour une case non cochée sur la synthèse avant transmission' do
+        render_inline(described_class.new(market_attribute_response: response, to_complete: true))
+
+        expect(page).to have_text('À renseigner')
+        expect(page).to have_no_text('Non certifié')
+      end
+
+      it 'garde « Non certifié » ailleurs' do
+        render_inline(described_class.new(market_attribute_response: response, context: :pdf))
+
+        expect(page).to have_text('Non certifié')
+      end
+    end
+
+    describe MarketAttributeResponse::InlineFileUploadComponent do
+      it 'garde « Non renseigné » pour un champ récupéré automatiquement sans document' do
+        response = create(:market_attribute_response_inline_file_upload, source: :auto, value: {})
+
+        render_inline(described_class.new(market_attribute_response: response, to_complete: true))
+
+        expect(page).to have_text('Non renseigné')
+      end
+    end
+
+    describe MarketAttributeResponse::PhoneInputComponent do
+      it 'affiche « À renseigner » sans croix rouge pour le téléphone' do
+        response = create(:market_attribute_response_phone_input, source: :manual, value: {})
+
+        render_inline(described_class.new(market_attribute_response: response, to_complete: true))
+
+        expect(page).to have_text('À renseigner')
+        expect(page).to have_no_css('svg.fr-alert__icon')
+      end
+    end
+
+    describe MarketAttributeResponse::RadioWithFileAndTextComponent do
+      it 'garde le badge « À renseigner » sans croix rouge, le badge signalant déjà le manque' do
+        response = create(:market_attribute_response_radio_with_file_and_text, source: :manual, value: {})
+
+        render_inline(described_class.new(market_attribute_response: response, to_complete: true))
+
+        expect(page).to have_css('.fr-badge', text: 'À renseigner')
+        expect(page).to have_no_css('.fr-badge svg')
+      end
+
+      it 'garde « Aucune information complémentaire fournie » quand la question a une réponse' do
+        response = create(:market_attribute_response_radio_with_file_and_text, source: :manual, value: { 'radio_choice' => 'yes' })
+
+        render_inline(described_class.new(market_attribute_response: response, to_complete: true))
+
+        expect(page).to have_no_text('À renseigner')
+      end
+    end
+  end
 end

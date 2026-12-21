@@ -155,3 +155,48 @@ Then('I should see the submission disclaimer') do
     I18n.t('candidate.market_applications.summary.submission_disclaimer')
   )
 end
+
+Given('every field of the market application is filled') do
+  @public_market.market_attributes.each do |market_attribute|
+    MarketAttributeResponse::TextInput.create!(market_application: @market_application, market_attribute:,
+      value: { text: 'Renseigné' })
+  end
+end
+
+Given('the market also asks for the workforce, left empty by the candidate') do
+  market_attribute = create(:market_attribute, :effectifs_moyens_annuels, mandatory: true,
+    category_key: 'identite_entreprise', subcategory_key: 'identification', public_markets: [@public_market])
+  empty_year = { 'year' => nil, 'average_staff' => nil, 'management_staff' => nil }
+  MarketAttributeResponse::CapaciteEconomiqueFinanciereEffectifsMoyensAnnuels.create!(
+    market_application: @market_application, market_attribute:,
+    value: { 'year_1' => empty_year, 'year_2' => empty_year, 'year_3' => empty_year }
+  )
+end
+
+Given('the market also asks for the people involved, presented with the file {string} only') do |filename|
+  market_attribute = create(:market_attribute, :presentation_intervenants, mandatory: true,
+    category_key: 'identite_entreprise', subcategory_key: 'identification', public_markets: [@public_market])
+  response = MarketAttributeResponse::PresentationIntervenants.new(
+    market_application: @market_application, market_attribute:, value: {}
+  )
+  response.documents.attach(io: StringIO.new('cv'), filename:, content_type: 'application/pdf')
+  response.save!
+end
+
+Given('the market also asks for the turnover, for which the API found no fiscal year') do
+  market_attribute = create(:market_attribute, :chiffre_affaires, mandatory: true,
+    category_key: 'identite_entreprise', subcategory_key: 'identification', public_markets: [@public_market])
+  empty_year = { 'turnover' => nil, 'market_percentage' => nil, 'fiscal_year_end' => nil }
+  MarketAttributeResponse::CapaciteEconomiqueFinanciereChiffreAffairesGlobalAnnuel.create!(
+    market_application: @market_application, market_attribute:, source: :auto,
+    value: { 'year_1' => empty_year, 'year_2' => empty_year, 'year_3' => empty_year, '_api_fields' => {} }
+  )
+end
+
+Then('I should see the fields to complete banner') do
+  expect(page).to have_content(I18n.t('candidate.market_applications.summary.fields_to_complete_banner'))
+end
+
+Then('I should not see the fields to complete banner') do
+  expect(page).to have_no_content(I18n.t('candidate.market_applications.summary.fields_to_complete_banner'))
+end

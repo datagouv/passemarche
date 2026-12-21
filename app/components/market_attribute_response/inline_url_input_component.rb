@@ -9,7 +9,7 @@ class MarketAttributeResponse::InlineUrlInputComponent < MarketAttributeResponse
   end
 
   def display_value
-    return 'Certificat non renseigné' if text_value.blank?
+    return empty_field_message('Certificat non renseigné') if text_value.blank?
 
     text_value
   end

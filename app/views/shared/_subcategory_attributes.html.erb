@@ -1,4 +1,5 @@
 <% show_field_scopes = local_assigns.fetch(:show_field_scopes, true) %>
+<% to_complete = local_assigns.fetch(:to_complete, false) %>
 <div class="fr-card fr-mb-1w fr-card--no-border fr-mt-2w">
   <%= render 'shared/card_sub_header', title: subcategory_label(subcategory, role: :candidate), background: "fr-background-alt--blue-ecume", color: "fr-text-title--blue-france", additional_classes: "fr-text--md" do %>
     <% market_attributes.each do |attribute| %>
@@ -6,7 +7,7 @@
       <% component_class = presenter.response_component_class(response) %>
       <% scopes = (show_field_scopes && presenter.respond_to?(:scopes_for_attribute)) ? presenter.scopes_for_attribute(attribute) : [] %>
       <% if component_class %>
-        <%= render component_class.new(market_attribute_response: response, context: context, scopes: scopes) %>
+        <%= render component_class.new(market_attribute_response: response, context: context, scopes: scopes, to_complete: to_complete) %>
       <% elsif response&.type.present? %>
         <%= render "candidate/market_applications/market_attribute_responses/#{response.type.underscore}_display",
                    market_attribute_response: response, context: context %>

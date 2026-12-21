@@ -19,7 +19,7 @@ class MarketAttributeResponse::FileOrTextareaComponent < MarketAttributeResponse
   end
 
   def no_content_message
-    'Aucune description ni fichier fourni'
+    empty_field_message('Aucune description ni fichier fourni')
   end
 
   def no_files_message

@@ -36,6 +36,6 @@ class MarketAttributeResponse::CapacitesTechniquesProfessionnellesOutillageEchan
   end
 
   def no_data_message
-    'Aucun échantillon renseigné'
+    empty_field_message('Aucun échantillon renseigné')
   end
 end

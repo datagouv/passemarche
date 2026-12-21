@@ -5,7 +5,7 @@ class MarketAttributeResponse::FileUploadComponent < MarketAttributeResponse::Ba
   delegate :attached?, to: :documents, prefix: :documents
 
   def no_documents_message
-    'Aucun fichier téléchargé'
+    empty_field_message('Aucun fichier téléchargé')
   end
 
   def naming_service
