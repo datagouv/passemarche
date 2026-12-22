@@ -43,8 +43,8 @@
               <% if (reason = presenter.member_status_reason(member)) %>
                 <p class="fr-text--xs fr-text--mention-grey fr-mb-0 fr-mt-1v"><%= reason %></p>
               <% end %>
-              <% if (progress = presenter.member_fields_progress(member)) %>
-                <p class="fr-text--sm fr-text-title--blue-france fr-mb-0 fr-mt-1v"><%= progress %></p>
+              <% if presenter.member_fields_progress?(member) %>
+                <%= render Grouping::FieldsProgressComponent.new(market_application: member.market_application) %>
               <% end %>
             </td>
             <td>
