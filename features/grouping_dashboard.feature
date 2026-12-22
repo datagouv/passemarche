@@ -51,9 +51,11 @@ Feature: Mandataire follows up and submits the grouping candidacies
   @javascript
   Scenario: A mandataire with a mixed candidacy sees two distinct blocks
     Given the candidate application also has a solo counterpart on the same market
+    And the grouping application has its company name filled
     When I visit the grouping dashboard
     Then I should see "Candidature individuelle"
     And I should see "Candidature en groupement"
+    And the solo application block should show "0/4 champs complétés"
 
   @javascript
   Scenario: Lots declared by a co-traitant only appear in their own row

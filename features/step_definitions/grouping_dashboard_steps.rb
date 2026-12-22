@@ -66,6 +66,16 @@ Given('the candidate application also has a solo counterpart on the same market'
   solo_application.update!(user: @market_application.user)
 end
 
+Given('the grouping application has its company name filled') do
+  company_name = MarketAttribute.find_by!(key: 'company_name')
+  MarketAttributeResponse::TextInput.create!(market_application: @market_application, market_attribute: company_name,
+    value: { text: 'ACME Corp' })
+end
+
+Then('the solo application block should show {string}') do |text|
+  within('#grouping-solo-application') { expect(page).to have_content(/#{Regexp.escape(text)}/i) }
+end
+
 Given('a co-traitant of the grouping declared the lot {string}') do |lot_name|
   lot = create(:lot, public_market: @public_market, name: lot_name)
   member_application = create(:market_application, public_market: @public_market, application_mode: :groupement,
