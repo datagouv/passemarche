@@ -7,5 +7,5 @@ module MarketInformationLotsConcern
 
   def consultation_lot_labels = public_market_lots.map { |lot| lot_display_label(lot) }
 
-  def application_lot_labels = selected_lots.map { |lot| lot_display_label(lot) }
+  def application_lot_items = selected_lots.map { |lot| { label: lot_display_label(lot), name: lot.name } }
 end

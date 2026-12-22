@@ -42,7 +42,7 @@
                   <div class="field-layout-content">
                     <%= render Candidate::MarketInformationLotsComponent.new(
                       consultation_lot_labels: @presenter.consultation_lot_labels,
-                      application_lot_labels: @presenter.application_lot_labels,
+                      application_lot_items: @presenter.application_lot_items,
                       lots_locked: @presenter.lots_locked?
                     ) %>
                   </div>
