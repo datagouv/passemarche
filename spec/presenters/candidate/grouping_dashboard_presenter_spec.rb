@@ -393,6 +393,41 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
     end
   end
 
+  describe 'solo application status' do
+    let(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo) }
+
+    it 'is to prepare while nothing has been filled' do
+      expect(presenter.solo_status_label(solo_application)).to eq('À préparer')
+      expect(presenter.solo_status_badge_class(solo_application)).to be_nil
+    end
+
+    it 'stays to prepare when a step was saved without any value' do
+      market_attribute = create(:market_attribute, key: 'company_name', category_key: 'identite_entreprise',
+        subcategory_key: 'identification', public_markets: [public_market])
+      MarketAttributeResponse::TextInput.create!(market_application: solo_application, market_attribute:,
+        value: { text: '' })
+
+      expect(presenter.solo_status_label(solo_application.reload)).to eq('À préparer')
+    end
+
+    it 'is in progress once a field has been filled' do
+      market_attribute = create(:market_attribute, key: 'company_name', category_key: 'identite_entreprise',
+        subcategory_key: 'identification', public_markets: [public_market])
+      MarketAttributeResponse::TextInput.create!(market_application: solo_application, market_attribute:,
+        value: { text: 'ACME Corp' })
+
+      expect(presenter.solo_status_label(solo_application.reload)).to eq('En cours')
+      expect(presenter.solo_status_badge_class(solo_application)).to eq('fr-badge--info fr-badge--no-icon')
+    end
+
+    it 'is completed once the solo application has been transmitted' do
+      solo_application.update!(completed_at: Time.current)
+
+      expect(presenter.solo_status_label(solo_application)).to eq('Complété')
+      expect(presenter.solo_status_badge_class(solo_application)).to eq('fr-badge--success fr-badge--no-icon')
+    end
+  end
+
   describe '#solo_counterpart' do
     it 'delegates to market_application.solo_counterpart' do
       solo_application = create(:market_application, public_market:, siret:, application_mode: :solo)

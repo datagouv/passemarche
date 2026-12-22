@@ -97,6 +97,14 @@ module Candidate
     delegate :solo_counterpart, to: :market_application
     delegate :public_market, :identifier, to: :market_application
 
+    def solo_status_label(solo_application)
+      I18n.t("candidate.grouping_dashboard.status_#{solo_status(solo_application)}")
+    end
+
+    def solo_status_badge_class(solo_application)
+      STATUS_BADGE_CLASSES[solo_status(solo_application)]
+    end
+
     def market_with_lots?
       return @market_with_lots if defined?(@market_with_lots)
 
@@ -236,6 +244,17 @@ module Candidate
 
     def transmitted_once?
       current_member.done? || current_member.market_application&.completed?
+    end
+
+    def solo_status(solo_application)
+      @solo_statuses ||= {}
+      @solo_statuses[solo_application.id] ||= compute_solo_status(solo_application)
+    end
+
+    def compute_solo_status(solo_application)
+      return :completed if solo_application.completed?
+
+      MarketApplicationPresenter.new(solo_application).filled_fields_count.positive? ? :in_progress : :to_prepare
     end
 
     def displayed_status(member)

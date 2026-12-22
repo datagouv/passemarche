@@ -56,6 +56,7 @@ Feature: Mandataire follows up and submits the grouping candidacies
     Then I should see "Candidature individuelle"
     And I should see "Candidature en groupement"
     And the solo application block should show "0/4 champs complétés"
+    And the solo application block should show "À préparer"
 
   @javascript
   Scenario: Lots declared by a co-traitant only appear in their own row
