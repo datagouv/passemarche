@@ -127,7 +127,7 @@ RSpec.describe 'Candidate::CompanyIdentifications', type: :request do
       end
 
       it 'skips the lot selection screen and redirects to api_data_recovery_status' do
-        patch company_identification_candidate_market_application_path(market_application.identifier)
+        patch company_identification_candidate_market_application_path(market_application.identifier), headers: edit_session_headers(market_application)
 
         expect(response).to redirect_to(
           step_candidate_market_application_path(market_application.identifier, :api_data_recovery_status)
@@ -135,8 +135,9 @@ RSpec.describe 'Candidate::CompanyIdentifications', type: :request do
       end
 
       it "does not copy the mandataire's lots on the co_traitant application" do
-        patch company_identification_candidate_market_application_path(market_application.identifier)
+        patch company_identification_candidate_market_application_path(market_application.identifier), headers: edit_session_headers(market_application)
 
+        expect(flash[:alert]).to be_nil
         expect(market_application.reload.lots).to be_empty
       end
     end
@@ -165,7 +166,7 @@ RSpec.describe 'Candidate::CompanyIdentifications', type: :request do
       end
 
       it 'redirects to lot selection like a regular groupement member' do
-        patch company_identification_candidate_market_application_path(market_application.identifier)
+        patch company_identification_candidate_market_application_path(market_application.identifier), headers: edit_session_headers(market_application)
 
         expect(response).to redirect_to(
           lot_selection_candidate_market_application_path(market_application.identifier)
@@ -173,8 +174,9 @@ RSpec.describe 'Candidate::CompanyIdentifications', type: :request do
       end
 
       it 'does not pre-assign any lot' do
-        patch company_identification_candidate_market_application_path(market_application.identifier)
+        patch company_identification_candidate_market_application_path(market_application.identifier), headers: edit_session_headers(market_application)
 
+        expect(flash[:alert]).to be_nil
         expect(market_application.reload.lots).to be_empty
       end
     end

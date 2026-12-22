@@ -46,3 +46,28 @@ end
 When('the co-traitant stays inactive for the whole edit session') do
   travel(MarketApplication::EDIT_SESSION_TIMEOUT + 1.minute)
 end
+
+Given('the public market asks for a contact text field') do
+  create(:market_attribute, :text_input, category_key: 'contact', subcategory_key: 'contact', public_markets: [@public_market])
+end
+
+Given('the edit session on the form of the co-traitant {string} is about to end') do |siret|
+  co_traitant_application_for(siret).update!(edit_locked_until: 1.minute.from_now)
+end
+
+Given('the mandataire takes the form of the co-traitant {string} over') do |siret|
+  application = co_traitant_application_for(siret)
+  application.unlock_edit!(co_traitant_user_for(siret))
+  application.lock_edit!(@market_application.user)
+end
+
+When('I type in the form') do
+  find('form input[type="text"]', match: :first).send_keys('Saisie en cours')
+end
+
+Then('the edit session on the form of the co-traitant {string} should last another 30 minutes') do |siret|
+  page.document.synchronize do
+    locked_until = co_traitant_application_for(siret).reload.edit_locked_until
+    raise Capybara::ExpectationNotMet, 'edit session not extended' unless locked_until > 25.minutes.from_now
+  end
+end
