@@ -82,6 +82,18 @@ RSpec.describe GeneratePublicMarketConfigurationSummaryPdf, type: :interactor do
 
         subject
       end
+
+      it 'explains only the badges shown, at the bottom of the PDF' do
+        allow_any_instance_of(WickedPdf).to receive(:pdf_from_string) do |_instance, html_content, _options|
+          legend_position = html_content.index(I18n.t('shared.scope_legend.title'))
+          expect(legend_position).to be > html_content.index('Common field')
+          expect(html_content).to include(ERB::Util.html_escape(I18n.t('shared.scope_legend.explanations.commun')))
+          expect(html_content).not_to include(ERB::Util.html_escape(I18n.t('shared.scope_legend.explanations.works')))
+          'fake pdf content'
+        end
+
+        subject
+      end
     end
   end
 end

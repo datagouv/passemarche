@@ -1094,3 +1094,29 @@
   align-items: flex-start;
   gap: 1rem;
 }
+
+.scope-legend__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scope-legend__title .fr-icon-information-line {
+  color: var(--text-title-blue-france);
+}
+
+.scope-legend .market-scope-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--background-contrast-grey-hover);
+}
+
+.scope-legend__table {
+  border-collapse: collapse;
+}
+
+.scope-legend__table td {
+  padding: 0.25rem 1.5rem 0.25rem 0;
+  vertical-align: middle;
+}

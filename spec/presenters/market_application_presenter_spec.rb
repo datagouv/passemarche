@@ -773,5 +773,24 @@ RSpec.describe MarketApplicationPresenter, type: :presenter do
         expect(single_presenter.scopes_for_attribute(common_attr)).to eq([])
       end
     end
+
+    describe '#legend_scopes' do
+      it 'lists every scope shown on the attributes of the application' do
+        expect(multi_presenter.legend_scopes).to contain_exactly(:commun, :works, :services)
+      end
+
+      it 'omits a scope no attribute shows' do
+        services_attr.destroy!
+
+        expect(multi_presenter.legend_scopes).to contain_exactly(:commun, :works)
+      end
+
+      it 'is empty when the application is not multi-type' do
+        single_app = create(:market_application, public_market: multi_type_market)
+        single_app.lots = [lot_works]
+
+        expect(described_class.new(single_app).legend_scopes).to be_empty
+      end
+    end
   end
 end

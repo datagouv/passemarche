@@ -248,6 +248,13 @@ fr:
       not_scanned: "info"
 
   shared:
+    scope_legend:
+      title: "Lots concernés par chaque justificatif"
+      explanations:
+        commun: "Justificatif exigé pour tout type de lot du marché"
+        services: "Justificatif spécifique exigé pour les lots de type « services »"
+        works: "Justificatif spécifique exigé pour les lots de type « travaux »"
+        supplies: "Justificatif spécifique exigé pour les lots de type « fournitures »"
     or_separator: "OU"
     not_provided: "Non renseigné"
     collapsible_lots:

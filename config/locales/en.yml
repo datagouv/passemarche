@@ -242,6 +242,13 @@ en:
       not_scanned: "info"
 
   shared:
+    scope_legend:
+      title: "Lots covered by each document"
+      explanations:
+        commun: "Document required for every lot type of the tender"
+        services: "Specific document required for “services” lots"
+        works: "Specific document required for “works” lots"
+        supplies: "Specific document required for “supplies” lots"
     or_separator: "OR"
     not_provided: "Not provided"
     collapsible_lots:

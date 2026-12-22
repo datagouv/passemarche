@@ -1,0 +1,14 @@
+<div class="fr-callout scope-legend fr-mt-3w">
+  <p class="fr-callout__title fr-text--md scope-legend__title">
+    <span class="fr-icon-information-line" aria-hidden="true"></span>
+    <%= t('shared.scope_legend.title') %>
+  </p>
+  <table class="scope-legend__table" role="presentation">
+    <% scopes.each do |scope| %>
+      <tr class="scope-legend__row">
+        <td class="scope-legend__badge"><%= render partial: badge_partial, locals: { scopes: [scope] } %></td>
+        <td class="scope-legend__explanation"><%= explanation(scope) %></td>
+      </tr>
+    <% end %>
+  </table>
+</div>

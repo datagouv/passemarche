@@ -8,7 +8,11 @@ module MarketPresenterConcern
   end
 
   def field_by_key(key)
-    MarketAttribute.find_by(key: key.to_s)
+    fields_by_key[key.to_s]
+  end
+
+  def fields_by_key
+    @fields_by_key ||= MarketAttribute.includes(:market_types).index_by(&:key)
   end
 
   def market_types_label

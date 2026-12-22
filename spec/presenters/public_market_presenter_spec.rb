@@ -454,6 +454,68 @@ RSpec.describe PublicMarketPresenter, type: :presenter do
     end
   end
 
+  describe '#legend_scopes' do
+    let!(:works_type)    { create(:market_type, :works) }
+    let!(:services_type) { create(:market_type, :services) }
+
+    let(:multi_market) do
+      market = build(:public_market)
+      market.market_type_codes = %w[works services]
+      market.save!
+      market
+    end
+    let(:multi_presenter) { described_class.new(multi_market) }
+
+    def add_attribute(key, market_types)
+      attr = create(:market_attribute, key:, category_key: 'c', subcategory_key: 's', market_types:)
+      multi_market.market_attributes << attr
+    end
+
+    before do
+      create(:lot, public_market: multi_market, market_type: works_type)
+      create(:lot, public_market: multi_market, market_type: services_type)
+    end
+
+    it 'lists the scopes shown on the selected attributes only' do
+      add_attribute('common_legend', [works_type, services_type])
+      add_attribute('works_legend', [works_type])
+
+      expect(multi_presenter.legend_scopes).to contain_exactly(:commun, :works)
+    end
+
+    it 'ignores attributes the buyer did not select' do
+      add_attribute('works_legend', [works_type])
+      create(:market_attribute, key: 'services_unselected', category_key: 'c', subcategory_key: 's', market_types: [services_type])
+
+      expect(multi_presenter.legend_scopes).to contain_exactly(:works)
+    end
+
+    it 'is empty for a single-type market' do
+      market = create(:public_market, market_type_codes: %w[works])
+      create_list(:lot, 2, public_market: market, market_type: works_type)
+      market.market_attributes << create(:market_attribute, key: 'mono_legend', category_key: 'c', subcategory_key: 's',
+        market_types: [works_type])
+
+      expect(described_class.new(market).legend_scopes).to be_empty
+    end
+
+    describe '#summary_page_legend_scopes' do
+      before do
+        add_attribute('common_legend', [works_type, services_type])
+        multi_market.market_attributes << create(:market_attribute, key: 'mandatory_works_motif', mandatory: true,
+          category_key: 'motifs_exclusion', subcategory_key: 's', market_types: [works_type])
+      end
+
+      it 'ignores the mandatory motifs d exclusion the summary page does not list' do
+        expect(multi_presenter.summary_page_legend_scopes).to contain_exactly(:commun)
+      end
+
+      it 'keeps them in the configuration summary PDF which lists them' do
+        expect(multi_presenter.legend_scopes).to contain_exactly(:commun, :works)
+      end
+    end
+  end
+
   describe '#lot_count_for_scope' do
     let!(:works_type)    { create(:market_type, :works) }
     let!(:services_type) { create(:market_type, :services) }
