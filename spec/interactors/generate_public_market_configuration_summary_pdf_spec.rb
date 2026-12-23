@@ -94,6 +94,18 @@ RSpec.describe GeneratePublicMarketConfigurationSummaryPdf, type: :interactor do
 
         subject
       end
+
+      it 'renders the legend badges in the same plain style as the PDF badges' do
+        allow_any_instance_of(WickedPdf).to receive(:pdf_from_string) do |_instance, html_content, _options|
+          legend = Nokogiri::HTML(html_content).at_css('.scope-legend')
+          expect(legend.css('.fr-badge').map { |badge| badge.text.strip })
+            .to eq([I18n.t('buyer.public_markets.form_config.scope_commun_badge')])
+          expect(legend.css('.market-scope-tag')).to be_empty
+          'fake pdf content'
+        end
+
+        subject
+      end
     end
   end
 end
