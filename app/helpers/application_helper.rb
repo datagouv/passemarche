@@ -26,7 +26,7 @@ module ApplicationHelper
   SNOWFALL_LAST_JANUARY_DAY = 10
 
   def snowfall_enabled?
-    return false unless Rails.env.sandbox?
+    return false unless Rails.env.sandbox? || Rails.env.staging?
 
     today = Time.zone.today
     today.month == 12 || (today.month == 1 && today.day <= SNOWFALL_LAST_JANUARY_DAY)
