@@ -1,9 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 const STORAGE_KEY = "passemarche:snowfall-seen"
-const FALL_DURATION_MS = 8000
-
-let seenDuringThisVisit = false
+const FALL_DURATION_MS = 5000
 
 export default class extends Controller {
   connect() {
@@ -46,18 +44,14 @@ export default class extends Controller {
   }
 
   alreadySeen() {
-    if (seenDuringThisVisit) return true
-
     try {
       return sessionStorage.getItem(STORAGE_KEY) === "1"
     } catch {
-      return false
+      return true
     }
   }
 
   markAsSeen() {
-    seenDuringThisVisit = true
-
     try {
       sessionStorage.setItem(STORAGE_KEY, "1")
     } catch {
