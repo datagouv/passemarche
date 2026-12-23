@@ -8,31 +8,33 @@ RSpec.describe ApplicationHelper, type: :helper do
       allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new(name))
     end
 
-    context 'on sandbox' do
-      before { on_environment('sandbox') }
+    %w[sandbox staging].each do |environment|
+      context "on #{environment}" do
+        before { on_environment(environment) }
 
-      it 'is enabled from the first of December' do
-        travel_to(Date.new(2026, 12, 1)) { expect(helper.snowfall_enabled?).to be(true) }
-      end
+        it 'is enabled from the first of December' do
+          travel_to(Date.new(2026, 12, 1)) { expect(helper.snowfall_enabled?).to be(true) }
+        end
 
-      it 'is enabled until the tenth of January' do
-        travel_to(Date.new(2027, 1, 10)) { expect(helper.snowfall_enabled?).to be(true) }
-      end
+        it 'is enabled until the tenth of January' do
+          travel_to(Date.new(2027, 1, 10)) { expect(helper.snowfall_enabled?).to be(true) }
+        end
 
-      it 'is enabled again the following winter' do
-        travel_to(Date.new(2027, 12, 24)) { expect(helper.snowfall_enabled?).to be(true) }
-      end
+        it 'is enabled again the following winter' do
+          travel_to(Date.new(2027, 12, 24)) { expect(helper.snowfall_enabled?).to be(true) }
+        end
 
-      it 'is disabled on the thirtieth of November' do
-        travel_to(Date.new(2026, 11, 30)) { expect(helper.snowfall_enabled?).to be(false) }
-      end
+        it 'is disabled on the thirtieth of November' do
+          travel_to(Date.new(2026, 11, 30)) { expect(helper.snowfall_enabled?).to be(false) }
+        end
 
-      it 'is disabled from the eleventh of January' do
-        travel_to(Date.new(2027, 1, 11)) { expect(helper.snowfall_enabled?).to be(false) }
+        it 'is disabled from the eleventh of January' do
+          travel_to(Date.new(2027, 1, 11)) { expect(helper.snowfall_enabled?).to be(false) }
+        end
       end
     end
 
-    %w[development staging preprod production].each do |environment|
+    %w[development preprod production].each do |environment|
       it "is disabled on #{environment} during the holidays" do
         on_environment(environment)
 
