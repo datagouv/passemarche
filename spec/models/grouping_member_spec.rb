@@ -240,6 +240,21 @@ RSpec.describe GroupingMember, type: :model do
       expect(member.reload).to be_status_completed
     end
 
+    it 'keeps a member who has not started to prepare when the edit does not start its part' do
+      member.update!(status: :to_prepare)
+
+      result = member.with_edit_lock(by_mandataire: false, starts_part: false) { true }
+
+      expect(result).to be true
+      expect(member.reload).to be_status_to_prepare
+    end
+
+    it 'moves a started member back to in_progress even when the edit does not start its part' do
+      member.with_edit_lock(by_mandataire: false, starts_part: false) { true }
+
+      expect(member.reload).to be_status_in_progress
+    end
+
     it 'rolls back the status change when the edit fails' do
       member.with_edit_lock(by_mandataire: false) { raise ActiveRecord::Rollback }
 

@@ -3,9 +3,9 @@
 module MandataireEditable
   extend ActiveSupport::Concern
 
-  def with_edit_lock(by_mandataire:)
+  def with_edit_lock(by_mandataire:, starts_part: true)
     with_grouping_lock do
-      register_edit(by_mandataire:)
+      register_edit(by_mandataire:) if starts_part || reload.started?
       yield
     end
   end
