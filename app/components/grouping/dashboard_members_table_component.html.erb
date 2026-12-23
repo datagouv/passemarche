@@ -30,13 +30,15 @@
               <span class="fr-text--sm grouping-dashboard-members-table__siret">SIRET <%= member.siret %></span>
             </td>
             <td>
-              <span class="fr-badge fr-badge--sm <%= presenter.member_role_badge_class(member) %>">
-                <%= presenter.member_role_label(member) %>
+              <% role_label = presenter.member_role_label(member) %>
+              <span class="fr-badge fr-badge--sm <%= wrapping_badge_class(role_label) %> <%= presenter.member_role_badge_class(member) %>">
+                <%= badge_content(role_label) %>
               </span>
             </td>
             <td>
-              <span class="fr-badge fr-badge--sm <%= presenter.member_status_badge_class(member) %>">
-                <%= presenter.member_status_label(member) %>
+              <% status_label = presenter.member_status_label(member) %>
+              <span class="fr-badge fr-badge--sm <%= wrapping_badge_class(status_label) %> <%= presenter.member_status_badge_class(member) %>">
+                <%= badge_content(status_label) %>
               </span>
               <% if (reason = presenter.member_status_reason(member)) %>
                 <p class="fr-text--xs fr-text--mention-grey fr-mb-0 fr-mt-1v"><%= reason %></p>

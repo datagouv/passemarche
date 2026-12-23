@@ -276,6 +276,20 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
     end
   end
 
+  describe '#member_status_label' do
+    it 'labels a completed co_traitant as transmitted to the mandataire' do
+      member = create(:grouping_member, :co_traitant, grouping:, status: :completed)
+
+      expect(presenter.member_status_label(member)).to eq('Transmis au mandataire')
+    end
+
+    it 'keeps the completed label for a completed mandataire' do
+      grouping.mandataire_grouping_member.update!(status: :completed)
+
+      expect(presenter.member_status_label(grouping.mandataire_grouping_member)).to eq('Complété')
+    end
+  end
+
   describe 'member status once the grouping is submitted' do
     let(:member) { create(:grouping_member, :co_traitant, grouping:, status: :in_progress) }
 

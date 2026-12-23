@@ -22,7 +22,7 @@ end
 
 Then('the co-traitant {string} should have status {string}') do |siret, status|
   member = GroupingMember.find_by!(siret:)
-  within("#grouping_member_row_#{member.id}") { expect(page).to have_content(/#{Regexp.escape(status)}/i) }
+  within("#grouping_member_row_#{member.id}") { expect(page).to have_content(/#{Regexp.escape(status)}/i, normalize_ws: true) }
 end
 
 Then('the co-traitant {string} should have the action {string}') do |siret, action_label|

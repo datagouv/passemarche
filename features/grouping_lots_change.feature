@@ -15,7 +15,7 @@ Feature: The mandataire changes the lots after inviting the co-traitants
     Given the co-traitant transmitted its part on the lots "Lot 1 - Gros œuvre, Lot 2 - Charpente"
     When I remove the lot "Lot 2 - Charpente" from the groupement and confirm
     Then I should be on the grouping dashboard
-    And the co-traitant "80245139601003" should have status "Complété"
+    And the co-traitant "80245139601003" should have status "Transmis au mandataire"
     And the co-traitant should receive the email "Les lots de votre groupement ont été modifiés"
     When the co-traitant visits its grouping dashboard
     Then my declared lots should show the badge "lots modifiés"
@@ -51,7 +51,7 @@ Feature: The mandataire changes the lots after inviting the co-traitants
     And I set lot "Lot 3 - Prestations SI" to "groupement"
     And I click on "Continuer"
     Then I should be on the grouping dashboard
-    And the co-traitant "80245139601003" should have status "Complété"
+    And the co-traitant "80245139601003" should have status "Transmis au mandataire"
     And the co-traitant should receive the email "Un lot a été ajouté à votre groupement"
     When the co-traitant follows the button "Voir les lots" of the email "Un lot a été ajouté à votre groupement"
     Then the lot "Lot 3 - Prestations SI" should carry the new badge

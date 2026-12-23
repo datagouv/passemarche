@@ -805,6 +805,33 @@ RSpec.describe 'Candidate::MarketApplications', type: :request do
     end
   end
 
+  describe 'summary submission label' do
+    it 'asks the mandataire to confirm its application information' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      allow(SiretValidator).to receive(:valid?).and_return(true)
+      mandataire_application = create(:market_application, public_market:, siret: '80245139600099', application_mode: :groupement)
+      grouping = create(:grouping, public_market:, mandataire_market_application: mandataire_application)
+      create(:grouping_member, :co_traitant, grouping:, siret: '80245139600021',
+        invitation_token: 'co-traitant-token', invitation_token_created_at: Time.current)
+
+      get step_candidate_market_application_path(mandataire_application.identifier, :summary)
+
+      expect(response).to have_http_status(:ok)
+      body = CGI.unescapeHTML(response.body)
+      expect(body).to include(I18n.t('button.submit_summary_mandataire'))
+      expect(body).not_to include(I18n.t('button.submit_summary'))
+    end
+
+    it 'keeps the transmission label for a solo application' do
+      get step_candidate_market_application_path(market_application.identifier, :summary)
+
+      expect(response).to have_http_status(:ok)
+      body = CGI.unescapeHTML(response.body)
+      expect(body).to include(I18n.t('button.submit_summary'))
+      expect(body).not_to include(I18n.t('button.submit_summary_mandataire'))
+    end
+  end
+
   describe 'draft for a solo application' do
     it 'ignores a draft request and follows the normal wizard' do
       patch step_candidate_market_application_path(market_application.identifier, :exclusion_criteria),

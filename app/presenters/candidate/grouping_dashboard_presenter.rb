@@ -186,7 +186,10 @@ module Candidate
     end
 
     def member_status_label(member)
-      I18n.t("candidate.grouping_dashboard.status_#{displayed_status(member)}")
+      status = displayed_status(member)
+      return I18n.t('candidate.grouping_dashboard.status_transmitted_to_mandataire') if status == :completed && member.co_traitant?
+
+      I18n.t("candidate.grouping_dashboard.status_#{status}")
     end
 
     def member_status_badge_class(member)

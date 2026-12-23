@@ -35,7 +35,7 @@ Feature: Co-traitant fills in and transmits their part
     And "mandataire@example.com" should receive the email "Un co-traitant a complété son formulaire"
     When I click on "Revenir sur le suivi du groupement"
     Then I should be on the co-traitant grouping dashboard
-    And the co-traitant "80245139601003" should have status "Complété"
+    And the co-traitant "80245139601003" should have status "Transmis au mandataire"
 
   Scenario: The co-traitant only sees the documents of the lot types they declared
     Given the market has a works lot and a services lot

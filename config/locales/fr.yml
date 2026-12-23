@@ -234,6 +234,7 @@ fr:
     continue: "Continuer"
     submit_to_mandataire: "Candidature terminée - Transmettre au mandataire"
     submit_summary: "Transmettre l'ensemble de mes candidatures"
+    submit_summary_mandataire: "Confirmer mes informations de candidature"
 
   malware_scan:
     label:
@@ -808,7 +809,7 @@ fr:
       siret_hint_link: "l'annuaire des entreprises"
       email_label: "Email du contact"
       email_hint: "Destinataire de l'invitation"
-      add_button: "Ajouter au groupement"
+      add_button: "Ajouter ce co-traitant"
       remove_button: "Retirer"
       removal_error_title: "Impossible de retirer ce co-traitant"
       removal_modal:
@@ -991,6 +992,7 @@ fr:
       status_to_prepare: "À préparer"
       status_in_progress: "En cours"
       status_completed: "Complété"
+      status_transmitted_to_mandataire: "Transmis au mandataire"
       status_to_complete: "À compléter"
       status_reason:
         lots_removed: "Lots retirés le %{date}."

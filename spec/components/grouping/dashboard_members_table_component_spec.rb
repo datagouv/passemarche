@@ -81,6 +81,44 @@ RSpec.describe Grouping::DashboardMembersTableComponent, type: :component do
     end
   end
 
+  describe 'badges that may wrap' do
+    let(:co_traitant_application) do
+      create(:market_application, public_market: grouping.public_market, siret: '80245139600027', application_mode: :groupement)
+    end
+    let!(:co_traitant) do
+      create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application,
+        siret: co_traitant_application.siret, status: :completed)
+    end
+    let(:co_traitant_presenter) do
+      Candidate::GroupingDashboardPresenter.new(co_traitant_application, grouping:, current_member: co_traitant)
+    end
+
+    def unbreakable_parts(row_id, column)
+      page.all("##{row_id} td:nth-child(#{column}) .fr-badge .grouping-dashboard-members-table__unbreakable").map(&:text)
+    end
+
+    it 'breaks a long status before its last word' do
+      render_inline(described_class.new(presenter:, market_application: grouping.mandataire_market_application))
+
+      expect(unbreakable_parts("grouping_member_row_#{co_traitant.id}", 3)).to eq(['Transmis au', 'mandataire'])
+    end
+
+    it 'breaks the own role badge between the marker and the role' do
+      render_inline(described_class.new(presenter: co_traitant_presenter, market_application: co_traitant_application))
+
+      expect(unbreakable_parts("grouping_member_row_#{co_traitant.id}", 2)).to eq(['VOUS :', 'CO-TRAITANT'])
+    end
+
+    it 'keeps a short badge in one piece' do
+      co_traitant.update!(status: :in_progress)
+
+      render_inline(described_class.new(presenter:, market_application: grouping.mandataire_market_application))
+
+      expect(page.find("#grouping_member_row_#{co_traitant.id} td:nth-child(3) .fr-badge").text.strip).to eq('En cours')
+      expect(unbreakable_parts("grouping_member_row_#{co_traitant.id}", 3)).to be_empty
+    end
+  end
+
   it 'gives each member row a stable id for targeted updates' do
     member = create(:grouping_member, :co_traitant, grouping:)
 
