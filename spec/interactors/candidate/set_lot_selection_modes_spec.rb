@@ -291,6 +291,19 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         expect(grouping.mandataire_grouping_member.reload).to be_status_to_complete
         expect(invited_member.reload).to be_status_invited
       end
+
+      it 'leaves a mandataire who has not started yet to prepare' do
+        grouping.mandataire_grouping_member.update!(status: :to_prepare)
+
+        described_class.call(
+          access:,
+          market_application: groupement_application, confirmed: true,
+          lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'groupement' }
+        )
+
+        expect(grouping.mandataire_grouping_member.reload).to be_status_to_prepare
+        expect(completed_member.reload).to be_status_to_complete
+      end
     end
 
     context 'when the lots were sent by the platform' do
@@ -391,6 +404,37 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
         expect(result).to be_failure
         expect(result.errors[:lot_ids]).to be_present
+      end
+    end
+
+    context 'when the mandataire has not started its part yet' do
+      let!(:groupement_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+      let(:grouping) { create(:grouping, public_market:, mandataire_market_application: groupement_application) }
+
+      before { grouping.mandataire_grouping_member.update!(status: :to_prepare) }
+
+      it 'keeps the mandataire to prepare when the lots are chosen' do
+        result = described_class.call(
+          access:,
+          market_application: groupement_application,
+          lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'groupement' }
+        )
+
+        expect(result).to be_success
+        expect(grouping.mandataire_grouping_member.reload).to be_status_to_prepare
+      end
+
+      it 'keeps the mandataire to prepare when the lots are chosen from its solo application' do
+        solo_application = create(:market_application, public_market:, siret:, application_mode: :solo)
+
+        result = described_class.call(
+          access:,
+          market_application: solo_application,
+          lot_modes: { lot1.id.to_s => 'solo', lot2.id.to_s => 'groupement' }
+        )
+
+        expect(result).to be_success
+        expect(grouping.mandataire_grouping_member.reload).to be_status_to_prepare
       end
     end
 

@@ -8,7 +8,7 @@ module Candidate
       assign_applications
       validate_selection
 
-      applied = groupement_application.with_grouping_edit_lock(by_mandataire:) { update_locked_applications }
+      applied = groupement_application.with_grouping_edit_lock(by_mandataire:, starts_part: false) { update_locked_applications }
       fail_confirmation_required if context.confirmation_required
       fail_grouping_locked unless applied
     end

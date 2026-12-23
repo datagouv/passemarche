@@ -95,10 +95,10 @@ class MarketApplication < ApplicationRecord
     !completed? && !groupement? && !part_of_grouping?
   end
 
-  def with_grouping_edit_lock(by_mandataire:, &)
+  def with_grouping_edit_lock(by_mandataire:, starts_part: true, &)
     return transaction(&) unless grouping_member
 
-    grouping_member.with_edit_lock(by_mandataire:, &)
+    grouping_member.with_edit_lock(by_mandataire:, starts_part:, &)
   end
 
   def declared_company_name
