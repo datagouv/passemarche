@@ -1094,3 +1094,56 @@
   align-items: flex-start;
   gap: 1rem;
 }
+
+.snowfall {
+  display: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.snowfall--falling {
+  display: block;
+}
+
+.snowfall__flake {
+  position: absolute;
+  top: -2rem;
+  color: #9ab7e6;
+  opacity: 0.85;
+  animation-name: snowfall-drop;
+  animation-timing-function: linear;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+.snowfall__flake:nth-child(1) { left: 2.3%; font-size: 0.91rem; animation-duration: 3.6s; animation-delay: 0.2s; }
+.snowfall__flake:nth-child(2) { left: 9.1%; font-size: 1.06rem; animation-duration: 4.0s; animation-delay: 0.1s; }
+.snowfall__flake:nth-child(3) { left: 13.1%; font-size: 1.1rem; animation-duration: 3.8s; animation-delay: 0.5s; }
+.snowfall__flake:nth-child(4) { left: 20.7%; font-size: 1.38rem; animation-duration: 3.3s; animation-delay: 0.7s; }
+.snowfall__flake:nth-child(5) { left: 27.5%; font-size: 1.46rem; animation-duration: 3.4s; animation-delay: 0.6s; }
+.snowfall__flake:nth-child(6) { left: 34.9%; font-size: 0.83rem; animation-duration: 3.5s; animation-delay: 0.1s; }
+.snowfall__flake:nth-child(7) { left: 37.6%; font-size: 0.88rem; animation-duration: 3.6s; animation-delay: 0.8s; }
+.snowfall__flake:nth-child(8) { left: 43.7%; font-size: 1.21rem; animation-duration: 3.4s; animation-delay: 0.3s; }
+.snowfall__flake:nth-child(9) { left: 51.2%; font-size: 0.84rem; animation-duration: 4.0s; animation-delay: 0.8s; }
+.snowfall__flake:nth-child(10) { left: 57.7%; font-size: 1.1rem; animation-duration: 3.9s; animation-delay: 0.5s; }
+.snowfall__flake:nth-child(11) { left: 62.8%; font-size: 1.01rem; animation-duration: 4.2s; animation-delay: 0.1s; }
+.snowfall__flake:nth-child(12) { left: 68.0%; font-size: 1.2rem; animation-duration: 4.1s; animation-delay: 0.4s; }
+.snowfall__flake:nth-child(13) { left: 75.9%; font-size: 1.0rem; animation-duration: 3.5s; animation-delay: 0.2s; }
+.snowfall__flake:nth-child(14) { left: 80.7%; font-size: 1.33rem; animation-duration: 3.5s; animation-delay: 0.8s; }
+.snowfall__flake:nth-child(15) { left: 85.2%; font-size: 1.27rem; animation-duration: 3.4s; animation-delay: 0.7s; }
+.snowfall__flake:nth-child(16) { left: 94.5%; font-size: 1.02rem; animation-duration: 3.9s; animation-delay: 0.5s; }
+
+@keyframes snowfall-drop {
+  to {
+    transform: translateY(calc(100vh + 4rem)) rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall--falling {
+    display: none;
+  }
+}

@@ -23,6 +23,15 @@ module ApplicationHelper
     !Rails.env.production?
   end
 
+  SNOWFALL_LAST_JANUARY_DAY = 10
+
+  def snowfall_enabled?
+    return false unless Rails.env.sandbox?
+
+    today = Time.zone.today
+    today.month == 12 || (today.month == 1 && today.day <= SNOWFALL_LAST_JANUARY_DAY)
+  end
+
   MARKET_TYPE_CONFIGS = {
     'works' => { icon: 'icon-travaux.svg', icon_only: 'icon-travaux-only.svg', bg: '#FEEBD0' },
     'services' => { icon: 'icon-services.svg', icon_only: 'icon-services-only.svg', bg: '#FEE7FC' },

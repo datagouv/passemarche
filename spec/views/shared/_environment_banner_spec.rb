@@ -9,6 +9,23 @@ RSpec.describe 'shared/_environment_banner', type: :view do
 
       expect(rendered).to have_css('.environment-banner', text: /#{Rails.env}/)
     end
+
+    it 'adds snowflakes around the message when snowfall is enabled' do
+      allow(view).to receive(:snowfall_enabled?).and_return(true)
+
+      render partial: 'shared/environment_banner'
+
+      expect(rendered).to have_css('.environment-banner__text', text: /\A\s*❄ .+ ❄\s*\z/)
+      expect(rendered).to have_css('.environment-banner__text span[aria-hidden="true"]', text: '❄', count: 2)
+    end
+
+    it 'shows no snowflake when snowfall is disabled' do
+      allow(view).to receive(:snowfall_enabled?).and_return(false)
+
+      render partial: 'shared/environment_banner'
+
+      expect(rendered).to have_no_text('❄')
+    end
   end
 
   context 'in production environment' do

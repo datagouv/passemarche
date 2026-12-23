@@ -3,7 +3,7 @@
     <div class="fr-container">
       <div class="fr-notice__body">
         <p class="environment-banner__text">
-          <%= t('shared.environment_banner.message', env: Rails.env) %>
+          <% if snowfall_enabled? %><span aria-hidden="true">❄ </span><% end %><%= t('shared.environment_banner.message', env: Rails.env) %><% if snowfall_enabled? %><span aria-hidden="true"> ❄</span><% end %>
         </p>
       </div>
     </div>

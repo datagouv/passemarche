@@ -1,0 +1,7 @@
+<% if snowfall_enabled? %>
+  <div class="snowfall" aria-hidden="true" data-controller="snowfall">
+    <% 16.times do %>
+      <span class="snowfall__flake">❄</span>
+    <% end %>
+  </div>
+<% end %>
