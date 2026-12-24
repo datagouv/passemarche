@@ -52,16 +52,19 @@
                   <td>
                     <%= render 'shared/value_with_badge',
                           value: component.formatted_turnover_for_display(year_key),
-                          badge: component.turnover_badge_component(year_key) %>
+                          badge: component.turnover_badge_component(year_key),
+                          missing_label: component.not_provided_label %>
                   </td>
                   <td>
                     <%= render 'shared/value_with_badge',
-                          value: component.formatted_market_percentage(year_key) %>
+                          value: component.formatted_market_percentage(year_key),
+                          missing_label: component.not_provided_label %>
                   </td>
                   <td>
                     <%= render 'shared/value_with_badge',
                           value: component.formatted_fiscal_year_end(year_key),
-                          badge: component.fiscal_year_end_badge_component(year_key) %>
+                          badge: component.fiscal_year_end_badge_component(year_key),
+                          missing_label: component.not_provided_label %>
                   </td>
                 </tr>
               <% end %>
@@ -70,7 +73,7 @@
         </div>
       </div>
     <% else %>
-      <span class="fr-text--sm fr-text--mention-grey"><%= component.not_provided_message %></span>
+      <span class="fr-text--sm fr-text--mention-grey"><%= component.not_provided_label %></span>
     <% end %>
   </div>
   <div class="field-layout-badge">

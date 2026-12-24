@@ -7,6 +7,7 @@ class MarketApplicationPresenter
   include MultiTypeLotConcern
   include MarketInformationLotsConcern
   include CoTraitantLotsChangeConcern
+  include FieldsProgressConcern
 
   delegate :name, :siret, to: :public_market, prefix: :market
   delegate :attestation, :solidaire_co_traitant?, :part_of_grouping?, :co_traitant_of_grouping?,
@@ -176,23 +177,6 @@ class MarketApplicationPresenter
     form_started? && !completion_requested? ? 'candidate.lot_selection.modify' : 'candidate.lot_selection.start'
   end
 
-  # === PROGRESS METHODS ===
-
-  def total_fields_count
-    visible_market_attributes.size
-  end
-
-  def filled_fields_count
-    visible_market_attributes.count do |attr|
-      response = responses_by_attribute_id[attr.id]
-      response_has_data?(response)
-    end
-  end
-
-  def fields_complete?
-    total_fields_count.positive? && filled_fields_count == total_fields_count
-  end
-
   # === VALIDATION METHODS ===
 
   def optional_market_attributes?
@@ -226,15 +210,6 @@ class MarketApplicationPresenter
 
   def mandatory_motifs_exclusion_attributes
     all_market_attributes.select { |attr| attr.mandatory? && attr.category_key.to_s.start_with?('motifs_exclusion') }
-  end
-
-  def response_has_data?(response)
-    return false if response.nil? || response.new_record?
-
-    has_documents = response.respond_to?(:documents) && response.documents.attached?
-    has_value = response.value.any? { |_, v| v.present? }
-
-    has_documents || has_value
   end
 
   def responses_by_attribute_id

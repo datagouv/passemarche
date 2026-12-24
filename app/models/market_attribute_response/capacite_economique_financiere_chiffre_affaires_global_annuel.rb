@@ -47,6 +47,10 @@ class MarketAttributeResponse::CapaciteEconomiqueFinanciereChiffreAffairesGlobal
     end
   end
 
+  def candidate_completes_api_gaps?
+    true
+  end
+
   def reset_api_data!
     stripped = strip_api_fields
     if YEAR_KEYS.all? { |k| stripped[k].blank? }

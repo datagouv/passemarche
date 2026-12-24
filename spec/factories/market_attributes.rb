@@ -41,6 +41,10 @@ FactoryBot.define do
       input_type { :inline_url_input }
     end
 
+    trait :url_input do
+      input_type { :url_input }
+    end
+
     trait :file_or_textarea do
       input_type { :file_or_textarea }
     end

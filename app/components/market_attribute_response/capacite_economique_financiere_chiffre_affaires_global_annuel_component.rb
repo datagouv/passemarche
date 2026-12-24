@@ -102,10 +102,6 @@ class MarketAttributeResponse::CapaciteEconomiqueFinanciereChiffreAffairesGlobal
     badge_component_for(year_key, 'fiscal_year_end', value: fiscal_year_end_value(year_key))
   end
 
-  def not_provided_message
-    'Non renseigné'
-  end
-
   def errors?
     market_attribute_response.errors[:value].any? ||
       YEAR_KEYS.any? { |year_key| market_attribute_response.errors[year_key.to_sym].any? }

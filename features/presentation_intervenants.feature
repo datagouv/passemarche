@@ -81,4 +81,4 @@ Feature: Capacités techniques et professionnelles - Présentation Intervenants
     When I visit the technical capacities step
     And I click "Suivant" without adding any persons
     And I visit the summary step
-    Then I should see "Aucune personne renseignée" in the summary
+    Then I should see "À renseigner" in the summary

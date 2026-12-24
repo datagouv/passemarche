@@ -8,7 +8,7 @@ class MarketAttributeResponse::PhoneInputComponent < MarketAttributeResponse::Ba
   end
 
   def display_value
-    return 'Non renseigné' if text_value.blank?
+    return empty_field_text(I18n.t('shared.not_provided')) if text_value.blank?
 
     text_value
   end

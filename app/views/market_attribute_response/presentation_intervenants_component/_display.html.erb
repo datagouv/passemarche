@@ -56,7 +56,7 @@
             </div>
           <% end %>
         </div>
-      <% else %>
+      <% elsif !component.documents_attached? %>
         <span class="fr-text--md fr-text--mention-grey"><%= component.no_data_message %></span>
       <% end %>
 

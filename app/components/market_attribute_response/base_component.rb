@@ -1,16 +1,17 @@
 # frozen_string_literal: true
 
 class MarketAttributeResponse::BaseComponent < ViewComponent::Base
-  attr_reader :market_attribute_response, :form, :context, :scopes
+  attr_reader :market_attribute_response, :form, :context, :scopes, :to_complete
 
   delegate :market_attribute, to: :market_attribute_response
   delegate :auto?, :manual_after_api_failure?, to: :market_attribute_response
 
-  def initialize(market_attribute_response:, form: nil, context: :web, scopes: [])
+  def initialize(market_attribute_response:, form: nil, context: :web, scopes: [], to_complete: false)
     @market_attribute_response = market_attribute_response
     @form = form
     @context = context
     @scopes = scopes || []
+    @to_complete = to_complete
   end
 
   def scope_tags_html
@@ -64,6 +65,20 @@ class MarketAttributeResponse::BaseComponent < ViewComponent::Base
 
   def auto_filled_message
     I18n.t('candidate.market_applications.auto_filled_message')
+  end
+
+  def not_provided_label
+    empty_field_message(I18n.t('shared.not_provided'))
+  end
+
+  def empty_field_message(default_message)
+    return default_message unless to_complete
+
+    helpers.safe_join([render(AlertIconComponent.new(context:)), I18n.t('shared.to_complete')], ' ')
+  end
+
+  def empty_field_text(default_message)
+    to_complete ? I18n.t('shared.to_complete') : default_message
   end
 
   def source_badge_component

@@ -496,6 +496,164 @@ RSpec.describe MarketApplicationPresenter, type: :presenter do
     end
   end
 
+  describe '#fields_to_complete?' do
+    def fill(attributes)
+      attributes.each do |attr|
+        MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: attr, value: { text: 'filled' })
+      end
+      market_application.reload
+    end
+
+    it 'is true when a field has no response yet' do
+      fill([identity_attr, exclusion_attr])
+
+      expect(presenter.fields_to_complete?).to be true
+    end
+
+    it 'is true when a field was saved blank' do
+      fill([identity_attr, exclusion_attr])
+      MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: economic_attr, value: { text: '' })
+      market_application.reload
+
+      expect(presenter.fields_to_complete?).to be true
+    end
+
+    it 'is false when every field is filled' do
+      fill([identity_attr, exclusion_attr, economic_attr])
+
+      expect(presenter.fields_to_complete?).to be false
+    end
+
+    it 'ignores fields retrieved automatically, which the candidate cannot fill' do
+      fill([identity_attr, exclusion_attr])
+      MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: economic_attr, source: :auto, value: {})
+      market_application.reload
+
+      expect(presenter.fields_to_complete?).to be false
+    end
+
+    it 'ignores hidden fields' do
+      fill([identity_attr, exclusion_attr])
+      MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: economic_attr, hidden: true, value: {})
+      market_application.reload
+
+      expect(presenter.fields_to_complete?).to be false
+    end
+
+    context 'with yearly figures' do
+      before { fill([identity_attr, exclusion_attr]) }
+
+      def save_effectifs(value, source: :manual)
+        MarketAttributeResponse::CapaciteEconomiqueFinanciereEffectifsMoyensAnnuels.create!(
+          market_application:, market_attribute: economic_attr, source:, value:
+        )
+        market_application.reload
+      end
+
+      def save_chiffre_affaires(value, source: :manual)
+        MarketAttributeResponse::CapaciteEconomiqueFinanciereChiffreAffairesGlobalAnnuel.create!(
+          market_application:, market_attribute: economic_attr, source:, value:
+        )
+        market_application.reload
+      end
+
+      def empty_year
+        { 'year' => nil, 'average_staff' => nil, 'management_staff' => nil }
+      end
+
+      def full_year(year)
+        { 'year' => year, 'average_staff' => 10, 'management_staff' => 2 }
+      end
+
+      it 'is true when the workforce form was saved with every box empty' do
+        save_effectifs({ 'year_1' => empty_year, 'year_2' => empty_year, 'year_3' => empty_year })
+
+        expect(presenter.fields_to_complete?).to be true
+      end
+
+      it 'keeps counting the workforce saved empty as filled in the progress counter' do
+        save_effectifs({ 'year_1' => empty_year, 'year_2' => empty_year, 'year_3' => empty_year })
+
+        expect(presenter.filled_fields_count).to eq(3)
+      end
+
+      it 'is true when a year of workforce is only partly filled' do
+        save_effectifs({ 'year_1' => full_year(2025), 'year_2' => { 'year' => 2024, 'average_staff' => 8, 'management_staff' => nil } })
+
+        expect(presenter.fields_to_complete?).to be true
+      end
+
+      it 'is false when every year started is fully filled, even if other years are left empty' do
+        save_effectifs({ 'year_1' => full_year(2025), 'year_2' => empty_year, 'year_3' => empty_year })
+
+        expect(presenter.fields_to_complete?).to be false
+      end
+
+      it 'is true when the turnover form was saved with every box empty' do
+        empty = { 'turnover' => nil, 'market_percentage' => nil, 'fiscal_year_end' => nil }
+        save_chiffre_affaires({ 'year_1' => empty, 'year_2' => empty, 'year_3' => empty })
+
+        expect(presenter.fields_to_complete?).to be true
+      end
+
+      it 'is true when the turnover came from the API but the candidate still has to give the market share' do
+        save_chiffre_affaires(
+          {
+            'year_1' => { 'turnover' => 500_000, 'market_percentage' => nil, 'fiscal_year_end' => '2024-12-31' },
+            '_api_fields' => { 'year_1' => %w[turnover fiscal_year_end] }
+          },
+          source: :auto
+        )
+
+        expect(presenter.fields_to_complete?).to be true
+      end
+
+      it 'is true when the API found no fiscal year, leaving the turnover to the candidate' do
+        empty = { 'turnover' => nil, 'market_percentage' => nil, 'fiscal_year_end' => nil }
+        save_chiffre_affaires(
+          { 'year_1' => empty, 'year_2' => empty, 'year_3' => empty, '_api_fields' => {} },
+          source: :auto
+        )
+
+        expect(presenter.fields_to_complete?).to be true
+      end
+
+      it 'is false when the candidate completed the turnover the API provided' do
+        save_chiffre_affaires(
+          {
+            'year_1' => { 'turnover' => 500_000, 'market_percentage' => 40, 'fiscal_year_end' => '2024-12-31' },
+            '_api_fields' => { 'year_1' => %w[turnover fiscal_year_end] }
+          },
+          source: :auto
+        )
+
+        expect(presenter.fields_to_complete?).to be false
+      end
+    end
+
+    it 'is false when the candidate presented the people involved with a file only' do
+      fill([identity_attr, exclusion_attr])
+      response = MarketAttributeResponse::PresentationIntervenants.new(
+        market_application:, market_attribute: economic_attr, source: :manual, value: {}
+      )
+      response.documents.attach(io: StringIO.new('cv'), filename: 'equipe.pdf', content_type: 'application/pdf')
+      response.save!
+      market_application.reload
+
+      expect(presenter.fields_to_complete?).to be false
+    end
+
+    context 'when the market has no field' do
+      let(:empty_market) { create(:public_market, :completed, editor:) }
+
+      it 'is false' do
+        empty_application = create(:market_application, public_market: empty_market)
+
+        expect(described_class.new(empty_application).fields_to_complete?).to be false
+      end
+    end
+  end
+
   describe '#response_component_class' do
     it 'returns the component class when it exists' do
       response = presenter.market_attribute_response_for(identity_attr)
