@@ -11,6 +11,26 @@
   color: var(--text-title-blue-france);
 }
 
+.market-information-lots__application-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.market-information-lots__application-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.market-information-lots__lot-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .fr-badge.market-information-lots__application-badge {
   color: var(--text-action-high-blue-france);
   background-color: var(--background-contrast-blue-france);

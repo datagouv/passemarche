@@ -703,23 +703,25 @@ RSpec.describe MarketApplicationPresenter, type: :presenter do
       let(:single_presenter) { described_class.new(single_application) }
       let(:works_label) { single_presenter.lot_display_label(lot_works) }
       let(:services_label) { single_presenter.lot_display_label(lot_services) }
+      let(:works_item) { { label: works_label, name: lot_works.name } }
+      let(:services_item) { { label: services_label, name: lot_services.name } }
 
       it 'lists every lot of the consultation and only the lots the candidate applies to' do
         expect(single_presenter.consultation_lot_labels).to eq([works_label, services_label])
-        expect(single_presenter.application_lot_labels).to eq([works_label])
+        expect(single_presenter.application_lot_items).to eq([works_item])
       end
 
       it 'keeps both lists when the platform transmitted the lots' do
         single_application.update!(lots_locked: true)
 
         expect(single_presenter.consultation_lot_labels).to eq([works_label, services_label])
-        expect(single_presenter.application_lot_labels).to eq([works_label])
+        expect(single_presenter.application_lot_items).to eq([works_item])
       end
 
       it 'keeps both lists when the candidate applies to every lot' do
         single_application.lots << lot_services
 
-        expect(single_presenter.application_lot_labels).to eq(single_presenter.consultation_lot_labels)
+        expect(single_presenter.application_lot_items).to eq([works_item, services_item])
       end
 
       context 'when the candidate is a co_traitant of a grouping' do
@@ -742,13 +744,13 @@ RSpec.describe MarketApplicationPresenter, type: :presenter do
           join_grouping(:conjoint)
           co_traitant_application.lots << lot_services
 
-          expect(co_traitant_presenter.application_lot_labels).to eq([services_label])
+          expect(co_traitant_presenter.application_lot_items).to eq([services_item])
         end
 
         it 'lists the lots of the mandataire in a solidaire grouping' do
           join_grouping(:solidaire)
 
-          expect(co_traitant_presenter.application_lot_labels).to eq([works_label, services_label])
+          expect(co_traitant_presenter.application_lot_items).to eq([works_item, services_item])
         end
       end
     end

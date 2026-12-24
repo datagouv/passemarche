@@ -4,11 +4,16 @@ require 'rails_helper'
 
 RSpec.describe Candidate::MarketInformationLotsComponent, type: :component do
   let(:consultation_lot_labels) { ['Lot 1 - Travaux', 'Lot 2 - Services', 'Lot 3 - Fournitures'] }
-  let(:application_lot_labels) { ['Lot 1 - Travaux', 'Lot 3 - Fournitures'] }
+  let(:application_lot_items) do
+    [
+      { label: 'Lot 1 - Travaux', name: 'Gros œuvre' },
+      { label: 'Lot 3 - Fournitures', name: 'Mobilier de bureau' }
+    ]
+  end
   let(:lots_locked) { false }
 
   before do
-    render_inline(described_class.new(consultation_lot_labels:, application_lot_labels:, lots_locked:))
+    render_inline(described_class.new(consultation_lot_labels:, application_lot_items:, lots_locked:))
   end
 
   it 'lists every lot of the consultation with its count' do
@@ -24,6 +29,19 @@ RSpec.describe Candidate::MarketInformationLotsComponent, type: :component do
       expect(page).to have_css('.fr-badge', text: 'Lot 1 - Travaux')
       expect(page).to have_css('.fr-badge', text: 'Lot 3 - Fournitures')
       expect(page).to have_no_css('.fr-badge', text: 'Lot 2 - Services')
+    end
+  end
+
+  it 'names each lot the candidate applies to next to its badge' do
+    within('.market-information-lots__application') do
+      expect(page.all('li').map { |item| item.text.squish })
+        .to eq(['Lot 1 - Travaux Gros œuvre', 'Lot 3 - Fournitures Mobilier de bureau'])
+    end
+  end
+
+  it 'keeps the consultation list to badges only' do
+    within('.market-information-lots__consultation') do
+      expect(page).to have_no_css('.market-information-lots__lot-name')
     end
   end
 
