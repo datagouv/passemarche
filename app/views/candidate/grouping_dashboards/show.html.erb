@@ -13,7 +13,7 @@
   <%= render 'market_info', presenter: @presenter %>
 
   <% if @presenter.mixed_scope? %>
-    <%= render 'solo_application_section', solo_application: @presenter.solo_counterpart %>
+    <%= render 'solo_application_section', presenter: @presenter, solo_application: @presenter.solo_counterpart %>
   <% end %>
 
   <%= render Grouping::BorderedBlockComponent.new(icon_class: 'fr-icon-team-fill', title: t('candidate.grouping_dashboard.groupement_application_title')) do %>

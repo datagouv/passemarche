@@ -97,6 +97,14 @@ module Candidate
     delegate :solo_counterpart, to: :market_application
     delegate :public_market, :identifier, to: :market_application
 
+    def solo_status_label(solo_application)
+      I18n.t("candidate.grouping_dashboard.status_#{solo_status(solo_application)}")
+    end
+
+    def solo_status_badge_class(solo_application)
+      STATUS_BADGE_CLASSES[solo_status(solo_application)]
+    end
+
     def market_with_lots?
       return @market_with_lots if defined?(@market_with_lots)
 
@@ -141,13 +149,11 @@ module Candidate
       lots_notices.status_reason(member)
     end
 
-    def member_fields_progress(member)
-      return if member.status_invited? || member.market_application.nil?
-      return if viewing_as_co_traitant? && member != current_member
-      return if left_without_lot?(member)
+    def member_fields_progress?(member)
+      return false if member.status_invited? || member.market_application.nil?
+      return false if viewing_as_co_traitant? && member != current_member
 
-      application = MarketApplicationPresenter.new(member.market_application)
-      I18n.t('candidate.lot_selection.fields_count', filled: application.filled_fields_count, total: application.total_fields_count)
+      !left_without_lot?(member)
     end
 
     def declared_lots_badge(member)
@@ -238,6 +244,17 @@ module Candidate
 
     def transmitted_once?
       current_member.done? || current_member.market_application&.completed?
+    end
+
+    def solo_status(solo_application)
+      @solo_statuses ||= {}
+      @solo_statuses[solo_application.id] ||= compute_solo_status(solo_application)
+    end
+
+    def compute_solo_status(solo_application)
+      return :completed if solo_application.completed?
+
+      MarketApplicationPresenter.new(solo_application).filled_fields_count.positive? ? :in_progress : :to_prepare
     end
 
     def displayed_status(member)
