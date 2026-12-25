@@ -18,6 +18,7 @@ default: &default
   username: <%= ENV['DATABASE_USER'] || 'voie_rapide' %>
   password: <%= ENV['DATABASE_PASSWORD'] || 'wow*veryrapide'%>
   host: localhost
+  gssencmode: disable
   database: <%= ENV['DATABASE_DB'] || 'voie_rapide' %>
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
 
