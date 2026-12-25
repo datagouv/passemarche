@@ -20,7 +20,8 @@ Fournir un exemple concret d'intégration OAuth2 avec Passe Marché, incluant :
 
 ## 📋 Prérequis
 
-- Ruby 4.0.10
+- Ruby 4.1.0
+- Outils de compilation C et `pkg-config` (`build-essential` et `pkg-config` sous Debian), pour les gems sans binaire précompilé
 - Passe Marché en cours d'exécution sur http://localhost:3000
 - Éditeur demo configuré dans Passe Marché
 
