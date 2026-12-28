@@ -158,6 +158,31 @@ RSpec.describe Candidate::CreateApplicationsForMode, type: :interactor do
       end
     end
 
+    context 'when the SIRET is co-traitant of another grouping on this market' do
+      subject(:result) { described_class.call(market_application:, application_mode: 'mixte') }
+
+      let!(:co_traitant_application) do
+        create(:market_application, public_market:, siret:, application_mode: :groupement)
+      end
+
+      before do
+        other_mandataire = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
+        other_grouping = create(:grouping, public_market:, mandataire_market_application: other_mandataire)
+        create(:grouping_member, :co_traitant, grouping: other_grouping, market_application: co_traitant_application, siret:)
+      end
+
+      it 'creates a new groupement application instead of reusing the co-traitant one' do
+        expect(result).to be_success
+        expect(result.market_application).not_to eq(co_traitant_application)
+      end
+
+      it 'leaves the co-traitant application in its own grouping only' do
+        result
+
+        expect(GroupingMember.where(market_application: co_traitant_application).sole).to be_co_traitant
+      end
+    end
+
     context 'when the SIRET is already mandataire of a grouping on this market' do
       before do
         other_application = create(:market_application, public_market:, siret:, application_mode: :groupement)

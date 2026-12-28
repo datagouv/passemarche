@@ -156,6 +156,14 @@ RSpec.describe 'Candidate::ApplicationModes', type: :request do
         expect(rendered.at_css('#application_mode_mixte')['disabled']).to eq('disabled')
       end
 
+      it 'does not preselect solo when mixte is rejected, since nothing was saved' do
+        patch wizard_step_path(market_application, :application_mode), params: { application_mode: 'mixte' }
+
+        rendered = Nokogiri::HTML(response.body)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(rendered.at_css('#application_mode_solo')['checked']).to be_nil
+      end
+
       it 'still allows solo mode' do
         patch wizard_step_path(market_application, :application_mode), params: { application_mode: 'solo' }
 

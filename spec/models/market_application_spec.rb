@@ -565,6 +565,16 @@ RSpec.describe MarketApplication, type: :model do
       expect(solo.groupement_counterpart).to be_nil
     end
 
+    it 'ignores the application of the company as co-traitant of another grouping' do
+      solo = create(:market_application, public_market:, siret:, application_mode: :solo)
+      co_traitant_application = create(:market_application, public_market:, siret:, application_mode: :groupement)
+      other_mandataire = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
+      other_grouping = create(:grouping, public_market:, mandataire_market_application: other_mandataire)
+      create(:grouping_member, :co_traitant, grouping: other_grouping, market_application: co_traitant_application, siret:)
+
+      expect(solo.groupement_counterpart).to be_nil
+    end
+
     it 'returns nil when the application itself is the groupement one' do
       groupement = create(:market_application, public_market:, siret:, application_mode: :groupement)
 
