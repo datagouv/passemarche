@@ -1084,6 +1084,7 @@ en:
       groupement_application_not_found: "No group application found"
       lot_ids_invalid: "One or more selected lots do not belong to this tender"
       lot_selection_mode_incomplete: "You must select at least one \"Alone\" lot and one \"As a group\" lot to continue."
+      lot_mode_solo_unavailable: "No individual application is linked to this grouping: a lot cannot be assigned as \"Alone\"."
       platform_lots_locked: "The lots were sent by the procurement platform: you can only choose to answer alone or as a group on each of them."
     request_magic_link:
       no_application_found: "No application found for this SIRET number"

@@ -6,8 +6,8 @@ module Candidate
       @market_application = market_application
       @submitted_lot_modes = submitted_lot_modes
       @pending_lots_change = pending_lots_change
-      @solo_application = market_application.solo? ? market_application : market_application.solo_counterpart
-      @groupement_application = market_application.groupement? ? market_application : market_application.groupement_counterpart
+      @solo_application = market_application.solo? ? market_application : market_application.mixte_solo_counterpart
+      @groupement_application = market_application.groupement? ? market_application : market_application.mixte_groupement_counterpart
     end
 
     def requires_solo_and_groupement?

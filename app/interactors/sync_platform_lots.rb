@@ -7,7 +7,7 @@ class SyncPlatformLots < ApplicationInteractor
     return unlock_lots unless context.to_h.key?(:lot_ids)
     return unless context.application_mode.to_s == 'solo'
     return refuse_lot_change_after_deadline unless market_application.in_progress?
-    return if market_application.groupement_counterpart
+    return if market_application.mixte_groupement_counterpart
 
     replace_lots
   end

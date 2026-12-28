@@ -275,7 +275,7 @@ RSpec.describe 'Candidate::ApplicationModes', type: :request do
 
       before do
         market_application.update!(application_mode: :solo)
-        create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: nil)
+        create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: nil, mixte: true)
       end
 
       it 'points the continue link to the groupement counterpart grouping_legal_type step' do
@@ -294,7 +294,8 @@ RSpec.describe 'Candidate::ApplicationModes', type: :request do
 
       before do
         market_application.update!(application_mode: :solo)
-        grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :conjoint)
+        grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :conjoint,
+          mixte: true)
         create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: Time.current)
         create(:lot, public_market:)
       end

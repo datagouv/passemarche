@@ -420,6 +420,7 @@ RSpec.describe MarketApplication, type: :model do
         allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
         create(:market_application, public_market:, siret:, application_mode: :solo)
         application = create(:market_application, public_market:, siret:, application_mode: :groupement)
+        create(:grouping, public_market:, mandataire_market_application: application, mixte: true)
         lot = create(:lot, public_market:)
         application.lots << lot
 
@@ -579,12 +580,80 @@ RSpec.describe MarketApplication, type: :model do
     end
   end
 
+  describe 'mixte pairing' do
+    let(:siret) { '73282932000074' }
+    let!(:solo) { create(:market_application, public_market:, siret:, application_mode: :solo) }
+    let(:groupement) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+
+    before { allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true) }
+
+    context 'when the grouping was chosen together with the solo application' do
+      before { create(:grouping, public_market:, mandataire_market_application: groupement, mixte: true) }
+
+      it 'pairs the solo application with the groupement one' do
+        expect(solo.mixte_groupement_counterpart).to eq(groupement)
+        expect(groupement.mixte_solo_counterpart).to eq(solo)
+      end
+    end
+
+    context 'when the company is also co-traitant of another grouping on the market' do
+      before do
+        co_traitant_application = create(:market_application, public_market:, siret:, application_mode: :groupement)
+        other_mandataire = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
+        other_grouping = create(:grouping, public_market:, mandataire_market_application: other_mandataire)
+        create(:grouping_member, :co_traitant, grouping: other_grouping, market_application: co_traitant_application, siret:)
+        create(:grouping, public_market:, mandataire_market_application: groupement, mixte: true)
+      end
+
+      it 'pairs the solo application with its mixte mandataire application' do
+        expect(solo.mixte_groupement_counterpart).to eq(groupement)
+      end
+    end
+
+    context 'when the grouping was added independently of the solo application' do
+      let!(:grouping) { create(:grouping, public_market:, mandataire_market_application: groupement, legal_type: nil) }
+
+      before { create(:lot, public_market:) }
+
+      it 'does not pair the two applications' do
+        expect(solo.mixte_groupement_counterpart).to be_nil
+        expect(groupement.mixte_solo_counterpart).to be_nil
+      end
+
+      it 'still exposes the solo application of the mandataire' do
+        expect(groupement.solo_counterpart).to eq(solo)
+      end
+
+      it 'does not send the solo application through the groupement wizard steps' do
+        expect(solo.next_required_wizard_step).to be_nil
+        expect(solo.step_after_application_mode).to eq([solo, :lot_selection])
+      end
+
+      it 'keeps the lots of the solo application editable' do
+        expect(solo.lot_selection_editable?).to be true
+      end
+
+      it 'does not ask lots again once the groupement application has its own, even if the solo one has none' do
+        groupement.lots << public_market.lots.first
+
+        expect(groupement.lot_selection_mode_choice_required?).to be false
+      end
+
+      it 'does not resolve the solo application to the grouping follow-up' do
+        create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: Time.current)
+        grouping.update!(legal_type: :conjoint)
+
+        expect(solo.confirmed_mandataire_grouping_application).to be_nil
+      end
+    end
+  end
+
   describe '#next_required_wizard_step' do
-    it 'does not query for a groupement_counterpart when the feature flag is disabled' do
+    it 'does not query for a mixte groupement counterpart when the feature flag is disabled' do
       allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(false)
       application = create(:market_application, public_market:, application_mode: :solo)
 
-      expect(application).not_to receive(:groupement_counterpart)
+      expect(application).not_to receive(:mixte_groupement_counterpart)
       expect(application.next_required_wizard_step).to be_nil
     end
 
@@ -600,6 +669,7 @@ RSpec.describe MarketApplication, type: :model do
       siret = '73282932000074'
       solo = create(:market_application, public_market:, siret:, application_mode: :solo)
       groupement = create(:market_application, public_market:, siret:, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: groupement, mixte: true)
       create(:lot, public_market:)
 
       expect(solo.next_required_wizard_step).to eq([groupement, :lot_selection_mode])
@@ -610,7 +680,7 @@ RSpec.describe MarketApplication, type: :model do
       siret = '73282932000074'
       solo = create(:market_application, public_market:, siret:, application_mode: :solo)
       groupement = create(:market_application, public_market:, siret:, application_mode: :groupement)
-      create(:grouping, public_market:, mandataire_market_application: groupement, legal_type: nil)
+      create(:grouping, public_market:, mandataire_market_application: groupement, legal_type: nil, mixte: true)
 
       expect(solo.next_required_wizard_step).to eq([groupement, :grouping_legal_type])
     end
@@ -668,7 +738,7 @@ RSpec.describe MarketApplication, type: :model do
       siret = '73282932000074'
       solo = create(:market_application, public_market:, siret:, application_mode: :solo)
       groupement = create(:market_application, public_market:, siret:, application_mode: :groupement)
-      grouping = create(:grouping, public_market:, mandataire_market_application: groupement)
+      grouping = create(:grouping, public_market:, mandataire_market_application: groupement, mixte: true)
       create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: Time.current)
 
       expect(solo.confirmed_mandataire_grouping_application).to eq(groupement)
@@ -693,6 +763,7 @@ RSpec.describe MarketApplication, type: :model do
       siret = '73282932000074'
       solo = create(:market_application, public_market:, siret:, application_mode: :solo)
       groupement = create(:market_application, public_market:, siret:, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: groupement, mixte: true)
       create(:lot, public_market:)
 
       expect(solo.step_after_application_mode).to eq([groupement, :lot_selection_mode])
@@ -702,6 +773,7 @@ RSpec.describe MarketApplication, type: :model do
       siret = '73282932000074'
       solo = create(:market_application, public_market:, siret:, application_mode: :solo)
       groupement = create(:market_application, public_market:, siret:, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: groupement, mixte: true)
 
       expect(solo.step_after_application_mode).to eq([groupement, :grouping_legal_type])
     end
@@ -829,7 +901,7 @@ RSpec.describe MarketApplication, type: :model do
 
     it 'returns false for the solo application of a mandataire answering in mixte mode' do
       mandataire_application = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
-      create(:grouping, public_market:, mandataire_market_application: mandataire_application)
+      create(:grouping, public_market:, mandataire_market_application: mandataire_application, mixte: true)
       solo_application = create(:market_application, public_market:, siret: '80245139601003', application_mode: :solo)
 
       expect(solo_application.lot_selection_editable?).to be false

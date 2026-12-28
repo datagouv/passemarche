@@ -57,11 +57,22 @@ RSpec.describe Candidate::ApplicationModePresenter, type: :presenter do
     it 'detects mixte when both a solo and a groupement counterpart exist' do
       create(:market_application, public_market:, siret:, application_mode: :solo)
       groupement = create(:market_application, public_market:, siret:, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: groupement, mixte: true)
       presenter = described_class.new(groupement)
 
       expect(presenter.mixte?).to be true
       expect(presenter.solo_selected?).to be false
       expect(presenter.groupement_selected?).to be false
+    end
+
+    it 'selects groupement when the grouping was added independently of the solo application' do
+      create(:market_application, public_market:, siret:, application_mode: :solo)
+      groupement = create(:market_application, public_market:, siret:, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: groupement)
+      presenter = described_class.new(groupement)
+
+      expect(presenter.mixte?).to be false
+      expect(presenter.groupement_selected?).to be true
     end
 
     it 'selects nothing when no mode has been chosen yet' do

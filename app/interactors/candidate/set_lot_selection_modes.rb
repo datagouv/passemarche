@@ -20,6 +20,7 @@ module Candidate
     def validate_selection
       fail_groupement_application_not_found if groupement_application.blank?
       fail_invalid_lot_ids unless valid_lot_ids?
+      fail_solo_mode_unavailable if solo_lot_ids.any? && solo_application.blank?
       fail_incomplete_selection unless selection_complete?
       fail_platform_lots_locked unless platform_lots_kept?
     end
@@ -101,8 +102,8 @@ module Candidate
     end
 
     def assign_applications
-      context.solo_application = market_application.solo? ? market_application : market_application.solo_counterpart
-      context.groupement_application = market_application.groupement? ? market_application : market_application.groupement_counterpart
+      context.solo_application = market_application.solo? ? market_application : market_application.mixte_solo_counterpart
+      context.groupement_application = market_application.groupement? ? market_application : market_application.mixte_groupement_counterpart
     end
 
     def solo_lot_ids
@@ -137,6 +138,10 @@ module Candidate
 
     def fail_invalid_lot_ids
       context.fail!(errors: { lot_ids: [I18n.t('candidate.validations.lot_ids_invalid')] })
+    end
+
+    def fail_solo_mode_unavailable
+      context.fail!(errors: { lot_ids: [I18n.t('candidate.validations.lot_mode_solo_unavailable')] })
     end
 
     def fail_incomplete_selection

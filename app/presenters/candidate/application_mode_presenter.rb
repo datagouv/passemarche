@@ -35,11 +35,15 @@ module Candidate
     attr_reader :market_application
 
     def solo_application
-      market_application.solo? ? market_application : market_application.solo_counterpart
+      return @solo_application if defined?(@solo_application)
+
+      @solo_application = market_application.solo? ? market_application : market_application.mixte_solo_counterpart
     end
 
     def groupement_application
-      market_application.groupement? ? market_application : market_application.groupement_counterpart
+      return @groupement_application if defined?(@groupement_application)
+
+      @groupement_application = market_application.groupement? ? market_application : market_application.mixte_groupement_counterpart
     end
   end
 end
