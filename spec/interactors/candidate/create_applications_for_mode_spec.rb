@@ -83,6 +83,12 @@ RSpec.describe Candidate::CreateApplicationsForMode, type: :interactor do
 
         expect(Grouping.last.grouping_members.sole).to be_status_to_prepare
       end
+
+      it 'does not record the grouping as mixte' do
+        subject
+
+        expect(Grouping.last).not_to be_mixte
+      end
     end
 
     context 'when application_mode is mixte' do
@@ -108,6 +114,13 @@ RSpec.describe Candidate::CreateApplicationsForMode, type: :interactor do
 
         expect(Grouping.count).to eq(1)
         expect(Grouping.last.mandataire_market_application).to eq(result.market_application)
+      end
+
+      it 'records the grouping as mixte, paired with the solo application' do
+        result = subject
+
+        expect(Grouping.last).to be_mixte
+        expect(result.market_application.mixte_solo_counterpart).to eq(market_application)
       end
 
       context 'when the candidate is already authenticated on the solo application' do
