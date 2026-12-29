@@ -154,6 +154,52 @@ RSpec.describe CreateMarketApplication, type: :interactor do
       end
     end
 
+    context 'when no mode is sent and the company is only mandataire of a grouping' do
+      let(:public_market) { create(:public_market, :completed, editor:) }
+      let!(:mandataire_application) do
+        create(:market_application, :completed, public_market:, siret:, application_mode: :groupement)
+      end
+
+      subject(:result) { described_class.call(public_market:, siret:) }
+
+      before do
+        allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+        create(:grouping, public_market:, mandataire_market_application: mandataire_application)
+      end
+
+      it 'returns the grouping application instead of creating an application without mode' do
+        expect { result }.not_to change(MarketApplication, :count)
+        expect(result.market_application).to eq(mandataire_application)
+        expect(mandataire_application.reload).to be_completed
+      end
+
+      it 'ignores the grouping when the groupement feature is disabled' do
+        allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(false)
+
+        expect(result.market_application).not_to eq(mandataire_application)
+      end
+    end
+
+    context 'when no mode is sent and the company is only co-traitant of a grouping' do
+      let(:public_market) { create(:public_market, :completed, editor:) }
+      let!(:co_traitant_application) do
+        create(:market_application, public_market:, siret:, application_mode: :groupement)
+      end
+
+      before do
+        other_mandataire = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
+        other_grouping = create(:grouping, public_market:, mandataire_market_application: other_mandataire)
+        create(:grouping_member, :co_traitant, grouping: other_grouping, market_application: co_traitant_application, siret:)
+      end
+
+      it 'creates its own application' do
+        result = described_class.call(public_market:, siret:)
+
+        expect(result.market_application).not_to eq(co_traitant_application)
+        expect(result.created).to be true
+      end
+    end
+
     context 'when a solo application already exists and a groupement application is requested' do
       let(:public_market) { create(:public_market, :completed, editor:) }
       let!(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo) }

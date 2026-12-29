@@ -306,5 +306,96 @@ RSpec.describe CreatePlatformMarketApplication, type: :organizer do
         expect(existing_application.lots_changed_by_platform_at).to be_nil
       end
     end
+    context 'when the editor asks for a grouping after a transmitted individual application' do
+      before { allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true) }
+
+      subject(:result) do
+        described_class.call(public_market:, siret:, provider_user_id: 'editor-user-7',
+          platform_application_mode: 'groupement', lot_ids: [works_lot.id])
+      end
+
+      let!(:solo_application) do
+        create(:market_application, :completed, public_market:, siret:, application_mode: :solo, lots: [services_lot])
+      end
+
+      it 'starts a separate grouping as mandataire' do
+        expect(result).to be_success
+        expect(result.created).to be true
+        expect(result.market_application).to be_groupement
+        expect(result.market_application).to be_mandataire_of_grouping
+        expect(result.market_application.mandataire_grouping).not_to be_mixte
+        expect(result.market_application.provider_user_id).to eq('editor-user-7')
+      end
+
+      it 'leaves the individual application transmitted and untouched' do
+        expect { result }.not_to(change { solo_application.reload.attributes })
+        expect(solo_application.lots).to contain_exactly(services_lot)
+      end
+
+      context 'when the deadline has passed' do
+        before { public_market.update_column(:deadline, 1.day.ago) }
+
+        it 'refuses to start the grouping' do
+          expect { result }.not_to change(MarketApplication, :count)
+          expect(result).to be_failure
+          expect(result.errors[:base]).to include(I18n.t('candidate.validations.deadline_passed_for_new_application'))
+        end
+      end
+    end
+
+    context 'when the editor asks again for the grouping of a mandataire' do
+      before { allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true) }
+
+      subject(:result) do
+        described_class.call(public_market:, siret:, platform_application_mode: 'groupement', lot_ids: [works_lot.id])
+      end
+
+      let!(:solo_application) { create(:market_application, :completed, public_market:, siret:, application_mode: :solo) }
+      let!(:mandataire_application) do
+        create(:market_application, :completed, public_market:, siret:, application_mode: :groupement)
+      end
+
+      before { create(:grouping, public_market:, mandataire_market_application: mandataire_application) }
+
+      it 'returns the grouping application without creating or resetting anything' do
+        expect { result }.not_to change(MarketApplication, :count)
+        expect(result.market_application).to eq(mandataire_application)
+        expect(mandataire_application.reload).to be_completed
+        expect(solo_application.reload).to be_completed
+      end
+    end
+
+    context 'when the editor asks for a grouping and the company is only co-traitant elsewhere' do
+      before { allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true) }
+
+      let!(:co_traitant_application) do
+        create(:market_application, public_market:, siret:, application_mode: :groupement)
+      end
+
+      before do
+        other_mandataire = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
+        other_grouping = create(:grouping, public_market:, mandataire_market_application: other_mandataire)
+        create(:grouping_member, :co_traitant, grouping: other_grouping, market_application: co_traitant_application, siret:)
+      end
+
+      it 'does not hand over the co-traitant application' do
+        result = described_class.call(public_market:, siret:, platform_application_mode: 'groupement', lot_ids: [works_lot.id])
+
+        expect(result.market_application).not_to eq(co_traitant_application)
+      end
+    end
+
+    context 'when the groupement feature is disabled' do
+      let!(:solo_application) { create(:market_application, :completed, public_market:, siret:, application_mode: :solo) }
+
+      before { allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(false) }
+
+      it 'keeps treating a grouping request as a re-candidature of the individual application' do
+        result = described_class.call(public_market:, siret:, platform_application_mode: 'groupement', lot_ids: [works_lot.id])
+
+        expect(result.market_application).to eq(solo_application)
+        expect(solo_application.reload).not_to be_completed
+      end
+    end
   end
 end
