@@ -751,6 +751,19 @@ fr:
       download_attestation: "Télécharger l'attestation de candidature"
       not_found: "Candidature introuvable"
       not_accessible: "Cette candidature n'est pas consultable"
+    application_choices:
+      show:
+        title: Vous avez déjà candidaté à cette consultation
+        existing_applications: Vos candidatures sur cette consultation
+        new_application: Démarrer une nouvelle candidature
+        groupement:
+          title: Vous pouvez aussi candidater en groupement sur cette consultation
+          body: Le groupement peut porter sur les mêmes lots que votre candidature individuelle, sauf si le règlement de consultation l’interdit. Démarrer ce groupement ne modifie pas votre candidature individuelle.
+          button: Candidater dans un nouveau groupement
+        solo:
+          title: Vous pouvez aussi candidater seul sur cette consultation
+          body: La candidature individuelle peut porter sur les mêmes lots que votre groupement, sauf si le règlement de consultation l’interdit. Démarrer cette candidature ne modifie pas votre groupement.
+          button: Candidater seul
     application_modes:
       title: "Comment souhaitez-vous candidater ?"
       continue: "Continuer"
@@ -1080,6 +1093,8 @@ fr:
       email_blank: "Veuillez renseigner votre adresse email"
       email_invalid: "L'adresse email doit avoir un format valide (exemple@domaine.com)"
       already_mandataire: "Vous êtes déjà mandataire d'un groupement sur ce marché"
+      already_solo: "Vous avez déjà une candidature individuelle sur cette consultation"
+      deadline_passed_for_new_application: "La date limite de cette consultation est passée : vous ne pouvez plus démarrer de candidature"
       application_mode_invalid: "Le mode de candidature sélectionné n'est pas valide"
       grouping_not_found: "Aucun groupement trouvé pour cette candidature"
       legal_type_invalid: "Le type de groupement sélectionné n'est pas valide"

@@ -745,6 +745,19 @@ en:
       download_attestation: "Download application certificate"
       not_found: "Application not found"
       not_accessible: "This application cannot be viewed"
+    application_choices:
+      show:
+        title: You have already applied to this tender
+        existing_applications: Your applications on this tender
+        new_application: Start a new application
+        groupement:
+          title: You can also apply as a group on this tender
+          body: The group may cover the same lots as your individual application, unless the tender rules forbid it. Starting this group does not change your individual application.
+          button: Apply in a new group
+        solo:
+          title: You can also apply alone on this tender
+          body: The individual application may cover the same lots as your group, unless the tender rules forbid it. Starting this application does not change your group application.
+          button: Apply alone
     application_modes:
       title: "How would you like to apply?"
       continue: "Continue"
@@ -1074,6 +1087,8 @@ en:
       email_blank: "Please provide your email address"
       email_invalid: "The email address must be in a valid format (example@domain.com)"
       already_mandataire: "You are already the lead of a group for this tender"
+      already_solo: "You already have an individual application for this consultation"
+      deadline_passed_for_new_application: "The deadline for this consultation has passed: you can no longer start an application"
       application_mode_invalid: "The selected application mode is not valid"
       grouping_not_found: "No group found for this application"
       legal_type_invalid: "The selected group type is not valid"

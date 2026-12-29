@@ -52,6 +52,15 @@ module GroupementWizardSteps
     !!mandataire_grouping&.mixte?
   end
 
+  def startable_application_modes
+    return [] unless public_market.open?
+
+    modes = []
+    modes << 'solo' unless MarketApplication.exists?(public_market_id:, siret:, application_mode: :solo)
+    modes << 'groupement' unless GroupingMember.mandataire.exists?(public_market_id:, siret:)
+    modes
+  end
+
   def mandataire_grouping
     Grouping.joins(:mandataire_market_application).find_by(market_applications: { id: })
   end
