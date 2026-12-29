@@ -90,6 +90,8 @@ Rails.application.routes.draw do
         get 'locked', to: 'locked_applications#show', as: :locked
         get 'application_mode', to: 'application_modes#show', as: :application_mode
         patch 'application_mode', to: 'application_modes#update'
+        get 'aiguillage', to: 'application_choices#show', as: :application_choice
+        post 'aiguillage', to: 'application_choices#create'
         get 'lot_selection_mode', to: 'lot_selection_modes#show', as: :lot_selection_mode
         patch 'lot_selection_mode', to: 'lot_selection_modes#update'
         get 'grouping_legal_type', to: 'grouping_legal_types#show', as: :grouping_legal_type

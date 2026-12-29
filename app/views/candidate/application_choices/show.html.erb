@@ -1,0 +1,32 @@
+<% content_for :title, t('.title') %>
+
+<div class="fr-container fr-py-6w">
+  <h1 class="fr-h2 fr-mb-5w"><%= t('.title') %></h1>
+
+  <section class="fr-mb-6w" aria-labelledby="existing-applications-title">
+    <h2 id="existing-applications-title" class="fr-h5 fr-mb-2w"><%= t('.existing_applications') %></h2>
+    <%= render Candidate::DashboardMarketCardComponent.new(market: @presenter.market) %>
+  </section>
+
+  <% if @presenter.available_modes.any? %>
+    <section aria-labelledby="new-application-title">
+      <h2 id="new-application-title" class="fr-h5 fr-mb-3w"><%= t('.new_application') %></h2>
+
+      <% @presenter.available_modes.each do |application_mode| %>
+        <div class="fr-callout application-mode-callout">
+          <h3 class="fr-callout__title"><%= t(".#{application_mode}.title") %></h3>
+          <p class="fr-callout__text"><%= t(".#{application_mode}.body") %></p>
+        </div>
+
+        <%= form_with url: application_choice_candidate_market_application_path(@market_application.identifier),
+                      method: :post,
+                      class: "fr-grid-row fr-grid-row--right fr-mb-5w" do |form| %>
+          <%= form.hidden_field :application_mode, value: application_mode %>
+          <%= form.button type: "submit", class: "fr-btn fr-btn--icon-right fr-icon-arrow-right-line" do %>
+            <%= t(".#{application_mode}.button") %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

@@ -58,12 +58,21 @@ module Candidate
     end
 
     def first_step_path(market_application)
+      choice_path = application_choice_candidate_market_application_path(market_application.identifier)
+      return choice_path if stored_return_path == choice_path
+
       dashboard_path = confirmed_grouping_dashboard_path(market_application)
       return dashboard_path if dashboard_path
 
       return completed_application_path(market_application) if market_application.completed?
 
       next_required_wizard_step_path(market_application)
+    end
+
+    def stored_return_path
+      URI.parse(session.delete(:return_to).to_s).path
+    rescue URI::InvalidURIError
+      nil
     end
 
     def completed_application_path(market_application)
