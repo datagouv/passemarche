@@ -114,15 +114,6 @@ fr:
       intro: "%{mandataire_name} a ajouté %{lots} au groupement pour le marché : %{market_name}."
       body: "Vous pouvez y répondre si vous le souhaitez. Sans action de votre part, votre candidature ne change pas."
       cta: "Voir les lots"
-    new_typology:
-      subject: "Action requise : complétez votre candidature"
-      intro: "%{mandataire_name} a ajouté %{lots}, de type %{typology}, au groupement pour le marché : %{market_name}."
-      body: "Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Des informations complémentaires vous sont demandées."
-      cta: "Compléter ma candidature"
-    solidaire_lot_added:
-      subject: "Un lot a été ajouté à votre groupement"
-      intro: "%{mandataire_name} a ajouté %{lots} au groupement pour le marché : %{market_name}."
-      body: "Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Ce lot fait désormais partie de votre candidature. Aucune action n'est attendue de votre part."
 
   grouping_reopening_mailer:
     reopened:
@@ -921,10 +912,8 @@ fr:
           after_submission_removal:
             - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes. Le statut des candidatures ne change pas, cependant pour que ces changements soient pris en compte sur la plateforme de marché, vous devrez soumettre à nouveau la candidature du groupement."
             - "Les co-traitants concernés recevront un e-mail."
-          after_submission_conjoint_addition:
+          after_submission_addition:
             - "Si vous confirmez l’ajout, le lot sera proposé aux co-traitants du groupement. Le statut des candidatures ne change pas, cependant pour que ce changement soit pris en compte sur la plateforme de marché, vous devrez soumettre à nouveau la candidature du groupement."
-          after_submission_solidaire_addition:
-            - "Si vous confirmez l’ajout, le lot sera ajouté à la candidature des co-traitants du groupement. Le statut des candidatures ne change pas, cependant pour que ce changement soit pris en compte sur la plateforme de marché, vous devrez soumettre à nouveau la candidature du groupement."
           lots_removed:
             - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes."
             - "Les co-traitants concernés recevront un e-mail."
@@ -934,12 +923,6 @@ fr:
           no_lot_left:
             - "Si vous confirmez le retrait, les candidatures des co-traitants en cours seront modifiées afin de retirer les informations correspondantes. Attention, certains co-traitants n’auront plus de lot attribué, il faudra compléter leur candidature à nouveau."
             - "Les co-traitants concernés recevront un e-mail."
-          lot_added:
-            - "Le lot sera ajouté à la candidature des co-traitants. Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Leurs candidatures ne changent pas de statut. Aucune action n’est attendue de leur part."
-            - "Les co-traitants concernés recevront un e-mail."
-          new_typology:
-            - "Vous êtes sur le point d’ajouter un lot qui a une typologie différente des lots actuels. Des candidatures devront être complétées car des informations complémentaires sont nécessaires avant de pouvoir soumettre la candidature du groupement."
-            - "Les co-traitants recevront un e-mail."
           switched_to_solo:
             - "Vous répondrez seul sur une partie des lots."
             - "Les co-traitants concernés par cette modification recevront un e-mail."
@@ -1021,10 +1004,6 @@ fr:
         lot_added:
           title: "Un lot a été ajouté au groupement"
           body: "Vous pouvez y répondre si vous le souhaitez en modifiant votre candidature. Sans action de votre part, votre candidature ne change pas."
-        new_typology:
-          title: "Des informations supplémentaires vous sont demandées"
-          body: "Le mandataire a ajouté des lots d’une autre typologie que les lots déjà sélectionnés. Dans un groupement solidaire, chaque membre est engagé sur tous les lots. Complétez votre candidature, puis transmettez-la au mandataire."
-      declared_lots_all: "Tous les lots"
       action_edit: "Modifier ma candidature"
       action_complete: "Compléter ma candidature"
       action_choose_lots: "Choisir mes lots"

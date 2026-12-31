@@ -364,10 +364,12 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
     context 'when the grouping legal_type is solidaire' do
       before { grouping.update!(legal_type: :solidaire) }
 
-      it 'returns "all lots" regardless of the member declared lots' do
-        member = create(:grouping_member, :co_traitant, grouping:)
+      it 'returns the count of the member own lots, as in conjoint' do
+        member_application = create(:market_application, public_market:, application_mode: :groupement)
+        create(:market_application_lot, market_application: member_application, lot: create(:lot, public_market:))
+        member = create(:grouping_member, :co_traitant, grouping:, market_application: member_application)
 
-        expect(presenter.declared_lots_label(member)).to eq(I18n.t('candidate.grouping_dashboard.declared_lots_all'))
+        expect(presenter.declared_lots_label(member)).to eq(I18n.t('candidate.grouping_dashboard.lots_count', count: 1))
       end
     end
 

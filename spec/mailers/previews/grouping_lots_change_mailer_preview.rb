@@ -17,14 +17,6 @@ class GroupingLotsChangeMailerPreview < ActionMailer::Preview
     preview(:lot_added)
   end
 
-  def new_typology
-    preview(:new_typology, legal_type: :solidaire)
-  end
-
-  def solidaire_lot_added
-    preview(:lot_added, legal_type: :solidaire)
-  end
-
   private
 
   def preview(impact, legal_type: %i[conjoint conjoint_mandataire_solidaire])

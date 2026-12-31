@@ -108,15 +108,6 @@ en:
       intro: "%{mandataire_name} has added %{lots} to the group for the tender: %{market_name}."
       body: "You can answer it if you wish. Without any action on your part, your application does not change."
       cta: "See the lots"
-    new_typology:
-      subject: "Action required: complete your application"
-      intro: "%{mandataire_name} has added %{lots}, of type %{typology}, to the group for the tender: %{market_name}."
-      body: "In a joint and several group, each member is committed to every lot. Additional information is requested from you."
-      cta: "Complete my application"
-    solidaire_lot_added:
-      subject: "A lot has been added to your group"
-      intro: "%{mandataire_name} has added %{lots} to the group for the tender: %{market_name}."
-      body: "In a joint and several group, each member is committed to every lot. This lot is now part of your application. No action is required on your part."
 
   grouping_reopening_mailer:
     reopened:
@@ -915,10 +906,8 @@ en:
           after_submission_removal:
             - "If you confirm the removal, the applications of the co-contractors in progress will be updated to remove the related information. Their status does not change, but for these changes to reach the procurement platform, you will have to submit the group application again."
             - "The co-contractors concerned will receive an email."
-          after_submission_conjoint_addition:
+          after_submission_addition:
             - "If you confirm the addition, the lot will be offered to the co-contractors of the group. Their status does not change, but for this change to reach the procurement platform, you will have to submit the group application again."
-          after_submission_solidaire_addition:
-            - "If you confirm the addition, the lot will be added to the applications of the co-contractors of the group. Their status does not change, but for this change to reach the procurement platform, you will have to submit the group application again."
           lots_removed:
             - "If you confirm the removal, the applications of the co-contractors in progress will be updated to remove the related information."
             - "The co-contractors concerned will receive an email."
@@ -928,12 +917,6 @@ en:
           no_lot_left:
             - "If you confirm the removal, the applications of the co-contractors in progress will be updated to remove the related information. Please note that some co-contractors will no longer have any lot and will have to complete their application again."
             - "The co-contractors concerned will receive an email."
-          lot_added:
-            - "The lot will be added to the applications of the co-contractors. In a joint and several group, each member is committed to every lot. Their applications keep their status. No action is expected from them."
-            - "The co-contractors concerned will receive an email."
-          new_typology:
-            - "You are about to add a lot of a different type from the current lots. Some applications will have to be completed with additional information before the group application can be submitted."
-            - "The co-contractors will receive an email."
           switched_to_solo:
             - "You will answer alone on part of the lots."
             - "The co-contractors concerned by this change will receive an email."
@@ -1015,10 +998,6 @@ en:
         lot_added:
           title: "A lot has been added to the group"
           body: "You can answer it if you wish by editing your application. Without any action on your part, your application does not change."
-        new_typology:
-          title: "Additional information is requested"
-          body: "The lead contractor added lots of another type than the lots already selected. In a joint and several group, each member is committed to every lot. Complete your application, then send it to the lead contractor."
-      declared_lots_all: "All lots"
       action_edit: "Edit my application"
       action_complete: "Complete my application"
       action_choose_lots: "Choose my lots"

@@ -105,24 +105,12 @@ RSpec.describe GroupingLotsChangeMailer, type: :mailer do
 
   context 'with a solidaire grouping' do
     let(:legal_type) { :solidaire }
+    let(:mail) { described_class.changed(co_traitant, 'lot_added', [services_lot.id]) }
 
-    describe 'a lot of a new typology (M4)' do
-      let(:mail) { described_class.changed(co_traitant, 'new_typology', [services_lot.id]) }
-
-      it 'names the typology and links to the dashboard' do
-        expect(mail.subject).to eq('Action requise : complétez votre candidature')
-        expect(text_body(mail)).to include('de type Services')
-        expect(html_body(mail)).to include(grouping_dashboard_candidate_market_application_url(co_traitant_application.identifier))
-      end
-    end
-
-    describe 'a lot of a known typology (M4 bis)' do
-      let(:mail) { described_class.changed(co_traitant, 'lot_added', [works_lot.id]) }
-
-      it 'says the lot is now part of the application, without button' do
-        expect(text_body(mail)).to include('Ce lot fait désormais partie de votre candidature.')
-        expect(html_body(mail)).not_to include('fr-btn')
-      end
+    it 'sends the conjoint text for an added lot, with the button to the lots' do
+      expect(mail.subject).to eq('Un lot a été ajouté à votre groupement')
+      expect(text_body(mail)).to include('Vous pouvez y répondre si vous le souhaitez.')
+      expect(html_body(mail)).to include(lot_selection_candidate_market_application_url(co_traitant_application.identifier, edit: 1))
     end
   end
 end

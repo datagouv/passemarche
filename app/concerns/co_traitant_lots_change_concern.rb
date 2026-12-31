@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module CoTraitantLotsChangeConcern
-  DOSSIER_LOTS_ALERTS = %i[truncated new_typology].freeze
+  DOSSIER_LOTS_ALERTS = %i[truncated].freeze
 
   def new_lot?(lot)
     co_traitant? && co_traitant_lots_info[:new_lot_ids].include?(lot.id)
