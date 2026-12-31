@@ -747,6 +747,11 @@ en:
       not_accessible: "This application cannot be viewed"
     application_choices:
       show:
+        reopen:
+          section_title: Change your individual application
+          title: Your individual application has been sent
+          body: If you change it, it will go back to in progress and you will need to send it again before the deadline. The information you entered is kept.
+          button: Change my individual application
         title: You have already applied to this tender
         existing_applications: Your applications on this tender
         new_application: Start a new application
@@ -1081,6 +1086,8 @@ en:
           body_html: "Your application was successfully submitted, but its automatic transmission to the buyer failed. Our team has been alerted and will fix it."
       submission_failed: "The group's application submission failed"
     validations:
+      individual_sync_in_progress: Your individual application is being sent to the platform. Try again in a few moments.
+      individual_not_reopenable: This individual application can no longer be changed from this page. Go back through your tender platform.
       siret_blank: "Please provide your SIRET number"
       siret_invalid: "The SIRET number entered is invalid"
       siret_same_as_mandataire: "This SIRET number belongs to your company; you are already part of the group"

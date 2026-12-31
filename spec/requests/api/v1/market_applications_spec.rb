@@ -113,17 +113,22 @@ RSpec.describe 'Api::V1::MarketApplications', type: :request do
       expect(json_response['application_url']).to end_with("/#{solo_application.identifier}/aiguillage")
     end
 
-    it 'points to the aiguillage after re-opening a transmitted individual application' do
+    it 'points to the aiguillage with a reopening token, leaving the transmitted individual application untouched' do
       allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
       solo_application = create(:market_application, :completed, public_market:, siret: valid_siret, application_mode: :solo)
+      groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: groupement_application)
 
       post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
         params: valid_params,
         headers: { 'Authorization' => "Bearer #{access_token}" },
         as: :json
 
-      expect(solo_application.reload).not_to be_completed
-      expect(response.parsed_body['application_url']).to end_with("/#{solo_application.identifier}/aiguillage")
+      expect(solo_application.reload).to be_completed
+      application_url = URI.parse(response.parsed_body['application_url'])
+      expect(application_url.path).to end_with("/#{solo_application.identifier}/aiguillage")
+      token = Rack::Utils.parse_query(application_url.query)['reprise']
+      expect(MarketApplication.find_by_token_for(:individual_reopening, token)).to eq(solo_application)
     end
 
     it 'points to the aiguillage of the grouping when the company is only mandataire' do

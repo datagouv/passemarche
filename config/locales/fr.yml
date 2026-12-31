@@ -753,6 +753,11 @@ fr:
       not_accessible: "Cette candidature n'est pas consultable"
     application_choices:
       show:
+        reopen:
+          section_title: Modifier votre candidature individuelle
+          title: Votre candidature individuelle est transmise
+          body: Si vous la modifiez, elle repassera en cours et vous devrez la transmettre à nouveau avant la date limite. Les informations que vous avez saisies sont conservées.
+          button: Modifier ma candidature individuelle
         title: Vous avez déjà candidaté à cette consultation
         existing_applications: Vos candidatures sur cette consultation
         new_application: Démarrer une nouvelle candidature
@@ -1087,6 +1092,8 @@ fr:
           body_html: "Votre candidature a bien été soumise, mais sa transmission automatique à l'acheteur a échoué. Notre équipe a été alertée et va y remédier."
       submission_failed: "La soumission de la candidature du groupement a échoué"
     validations:
+      individual_sync_in_progress: Votre candidature individuelle est en cours de transmission à la plateforme. Réessayez dans quelques instants.
+      individual_not_reopenable: Cette candidature individuelle ne peut plus être modifiée depuis cet écran. Repassez par votre plateforme de marché.
       siret_blank: "Veuillez renseigner votre numéro de SIRET"
       siret_invalid: "Le numéro de SIRET saisi est invalide"
       siret_same_as_mandataire: "Ce numéro de SIRET est celui de votre entreprise, vous faites déjà partie du groupement"

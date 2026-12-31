@@ -26,12 +26,13 @@ When('l\'éditeur demande une candidature en groupement pour le même SIRET') do
 end
 
 Then('l\'éditeur reçoit l\'adresse de l\'aiguillage') do
-  expect(@response_body['application_url'])
-    .to end_with(application_choice_candidate_market_application_path(@market_application.identifier))
+  expect(URI.parse(@response_body['application_url']).path)
+    .to eq(application_choice_candidate_market_application_path(@market_application.identifier))
 end
 
 When('le candidat ouvre l\'adresse reçue et se connecte') do
-  visit URI.parse(@response_body['application_url']).path
+  application_uri = URI.parse(@response_body['application_url'])
+  visit [application_uri.path, application_uri.query].compact.join('?')
   sign_in_candidate_from_current_page
 end
 
@@ -53,11 +54,6 @@ Then('le candidat est dans le parcours d\'une nouvelle candidature individuelle'
   expect(page).to have_current_path(%r{/candidate/market_applications/#{new_application.identifier}/})
 end
 
-Then('la candidature individuelle existe toujours') do
-  expect(@market_application.reload).to be_solo
-  expect(@market_application.mixte_groupement_counterpart).to be_nil
-end
-
 Then('une candidature en groupement distincte est créée, avec l\'entreprise mandataire') do
   expect(@response_status).to eq(201)
   new_application = MarketApplication.find_by!(identifier: @response_body['identifier'])
@@ -68,6 +64,11 @@ end
 Then('la candidature individuelle reste transmise et intacte') do
   expect(@market_application.reload.attributes).to eq(@solo_attributes)
   expect(@market_application).to be_completed
+end
+
+Then('la candidature individuelle est rouverte et le candidat la reprend') do
+  expect(@market_application.reload).not_to be_completed
+  expect(page).to have_current_path(%r{/candidate/market_applications/#{@market_application.identifier}/})
 end
 
 Then('le groupement n\'a pas changé') do

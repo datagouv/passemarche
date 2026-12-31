@@ -21,7 +21,20 @@ Feature: Candidater dans l'autre mode après une première candidature
     And I should see "Candidature individuelle"
     When I click "Candidater dans un nouveau groupement"
     Then le candidat est dans le parcours d'une nouvelle candidature en groupement
-    And la candidature individuelle existe toujours
+    And la candidature individuelle reste transmise et intacte
+
+  Scenario: Modifier sa candidature individuelle depuis l'aiguillage
+    Given le candidat "candidat@example.com" a transmis une candidature individuelle
+    When l'éditeur recontacte Passe Marché pour le même SIRET sans préciser de mode
+    Then la candidature individuelle reste transmise et intacte
+    When le candidat ouvre l'adresse reçue et se connecte
+    And I click "Modifier ma candidature individuelle"
+    Then la candidature individuelle est rouverte et le candidat la reprend
+
+  Scenario: Pas de modification de l'individuelle sans passer par l'éditeur
+    Given le candidat "candidat@example.com" a transmis une candidature individuelle
+    When le candidat ouvre l'aiguillage et se connecte
+    Then I should not see "Modifier ma candidature individuelle"
 
   Scenario: L'éditeur demande un groupement, l'individuelle reste transmise (CA-2)
     Given le candidat "candidat@example.com" a transmis une candidature individuelle

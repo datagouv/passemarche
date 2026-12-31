@@ -88,10 +88,16 @@ class Api::V1::MarketApplicationsController < Api::V1::BaseController
   end
 
   def application_choice_url_for(result)
+    market_application = result.market_application
     return unless returning_without_mode?(result)
-    return if result.market_application.startable_application_modes.empty?
 
-    Rails.application.routes.url_helpers.application_choice_candidate_market_application_url(result.market_application.identifier)
+    reopenable = market_application.individual_reopenable?
+    return if market_application.startable_application_modes.empty? && !reopenable
+
+    Rails.application.routes.url_helpers.application_choice_candidate_market_application_url(
+      market_application.identifier,
+      reprise: (market_application.generate_token_for(:individual_reopening) if reopenable)
+    )
   end
 
   def returning_without_mode?(result)

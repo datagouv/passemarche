@@ -8,6 +8,26 @@
     <%= render Candidate::DashboardMarketCardComponent.new(market: @presenter.market) %>
   </section>
 
+  <% if @reopening_token %>
+    <section class="fr-mb-6w" aria-labelledby="reopen-title">
+      <h2 id="reopen-title" class="fr-h5 fr-mb-3w"><%= t('.reopen.section_title') %></h2>
+      <div class="fr-callout application-mode-callout">
+        <h3 class="fr-callout__title"><%= t('.reopen.title') %></h3>
+        <p class="fr-callout__text"><%= t('.reopen.body') %></p>
+      </div>
+
+      <%= form_with url: application_choice_candidate_market_application_path(@market_application.identifier),
+                    method: :post,
+                    class: "fr-grid-row fr-grid-row--right" do |form| %>
+        <%= form.hidden_field :choice, value: "reopen_individual" %>
+        <%= form.hidden_field :reprise, value: @reopening_token %>
+        <%= form.button type: "submit", class: "fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-edit-line" do %>
+          <%= t('.reopen.button') %>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+
   <% if @presenter.available_modes.any? %>
     <section aria-labelledby="new-application-title">
       <h2 id="new-application-title" class="fr-h5 fr-mb-3w"><%= t('.new_application') %></h2>

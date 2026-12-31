@@ -58,8 +58,8 @@ module Candidate
     end
 
     def first_step_path(market_application)
-      choice_path = application_choice_candidate_market_application_path(market_application.identifier)
-      return choice_path if stored_return_path == choice_path
+      choice_path = stored_application_choice_path(market_application)
+      return choice_path if choice_path
 
       dashboard_path = confirmed_grouping_dashboard_path(market_application)
       return dashboard_path if dashboard_path
@@ -69,8 +69,13 @@ module Candidate
       next_required_wizard_step_path(market_application)
     end
 
-    def stored_return_path
-      URI.parse(session.delete(:return_to).to_s).path
+    def stored_application_choice_path(market_application)
+      stored_uri = URI.parse(session.delete(:return_to).to_s)
+      identifier = market_application.identifier
+      return unless stored_uri.path == application_choice_candidate_market_application_path(identifier)
+
+      reprise = Rack::Utils.parse_query(stored_uri.query)['reprise'].presence
+      application_choice_candidate_market_application_path(identifier, reprise:)
     rescue URI::InvalidURIError
       nil
     end

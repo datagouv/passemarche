@@ -120,6 +120,34 @@ RSpec.describe CreateMarketApplication, type: :interactor do
       end
     end
 
+    context 'when no mode is sent on a transmitted individual application' do
+      let(:public_market) { create(:public_market, :completed, editor:) }
+      let!(:solo_application) { create(:market_application, :completed, public_market:, siret:, application_mode: :solo) }
+
+      subject(:result) { described_class.call(public_market:, siret:) }
+
+      it 'leaves it transmitted, the candidate choosing on the aiguillage' do
+        allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+
+        expect(result.market_application).to eq(solo_application)
+        expect(solo_application.reload).to be_completed
+      end
+
+      it 'keeps reopening it right away when the groupement feature is disabled' do
+        allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(false)
+
+        result
+        expect(solo_application.reload).not_to be_completed
+      end
+
+      it 'keeps reopening it right away when the editor sends the individual mode' do
+        allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+
+        described_class.call(public_market:, siret:, application_mode: :solo)
+        expect(solo_application.reload).not_to be_completed
+      end
+    end
+
     context 'when the completed application belongs to the mandataire of a submitted grouping' do
       let(:public_market) { create(:public_market, :completed, editor:) }
       let!(:mandataire_application) do

@@ -9,7 +9,7 @@ class CreateMarketApplication < ApplicationInteractor
     current_application = find_application || mandataire_application_without_mode
 
     return create_new_application unless current_application
-    return handle_recandidature(current_application) if current_application.completed? && !current_application.part_of_grouping?
+    return handle_recandidature(current_application) if recandidature?(current_application)
 
     context.market_application = current_application
   end
@@ -54,6 +54,14 @@ class CreateMarketApplication < ApplicationInteractor
 
     context.market_application = result.market_application
     context.created = true
+  end
+
+  def recandidature?(application)
+    application.completed? && !application.part_of_grouping? && !reopening_left_to_candidate?(application)
+  end
+
+  def reopening_left_to_candidate?(application)
+    FeatureFlags::Groupement.enabled? && context.application_mode.blank? && application.application_mode.present?
   end
 
   def handle_recandidature(application)

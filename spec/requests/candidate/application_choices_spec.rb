@@ -163,6 +163,54 @@ RSpec.describe 'Candidate::ApplicationChoices', type: :request do
     end
   end
 
+  describe 'reopening the individual application from the aiguillage' do
+    let(:token) { solo_application.generate_token_for(:individual_reopening) }
+
+    before { sign_in_as_candidate(user, solo_application) }
+
+    it 'offers to modify the individual application when the candidate comes from the editor' do
+      get choice_path, params: { reprise: token }
+
+      expect(response.body).to include(I18n.t('candidate.application_choices.show.reopen.button'))
+    end
+
+    it 'only offers to consult it otherwise' do
+      get choice_path
+
+      expect(response.body).not_to include(I18n.t('candidate.application_choices.show.reopen.button'))
+    end
+
+    it 'ignores a forged token' do
+      get choice_path, params: { reprise: 'forged' }
+
+      expect(response.body).not_to include(I18n.t('candidate.application_choices.show.reopen.button'))
+    end
+
+    it 'reopens the individual application and sends the candidate back to it' do
+      post choice_path, params: { choice: 'reopen_individual', reprise: token }
+
+      expect(solo_application.reload).not_to be_completed
+      expect(response).to redirect_to(step_candidate_market_application_path(solo_application.identifier, :company_identification))
+    end
+
+    it 'keeps the token when the reopening is refused' do
+      solo_application.update_columns(sync_status: MarketApplication.sync_statuses[:sync_processing])
+
+      post choice_path, params: { choice: 'reopen_individual', reprise: token }
+
+      expect(response).to redirect_to(
+        application_choice_candidate_market_application_path(solo_application.identifier, reprise: token)
+      )
+    end
+
+    it 'refuses to reopen without the token' do
+      post choice_path, params: { choice: 'reopen_individual' }
+
+      expect(solo_application.reload).to be_completed
+      expect(response).to redirect_to(choice_path)
+    end
+  end
+
   describe 'after signing in from the aiguillage' do
     it 'comes back to the aiguillage' do
       get choice_path
@@ -180,6 +228,17 @@ RSpec.describe 'Candidate::ApplicationChoices', type: :request do
       sign_in_as_candidate(user, solo_application)
 
       expect(response).not_to redirect_to(choice_path(other_application))
+    end
+
+    it 'keeps the reopening token across the sign in' do
+      token = solo_application.generate_token_for(:individual_reopening)
+      get choice_path, params: { reprise: token }
+
+      sign_in_as_candidate(user, solo_application)
+
+      expect(response).to redirect_to(
+        application_choice_candidate_market_application_path(solo_application.identifier, reprise: token)
+      )
     end
   end
 end

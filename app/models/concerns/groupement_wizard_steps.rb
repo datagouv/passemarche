@@ -52,6 +52,22 @@ module GroupementWizardSteps
     !!mandataire_grouping&.mixte?
   end
 
+  def part_of_grouping?
+    grouping_member.present?
+  end
+
+  def co_traitant_of_grouping?
+    !!grouping_member&.co_traitant?
+  end
+
+  def mandataire_of_grouping?
+    !!grouping_member&.mandataire?
+  end
+
+  def grouping_submitted?
+    !!grouping_member&.grouping&.submitted?
+  end
+
   def startable_application_modes
     return [] unless public_market.open?
 
