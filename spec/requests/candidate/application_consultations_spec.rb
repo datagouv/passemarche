@@ -124,4 +124,39 @@ RSpec.describe 'Candidate::ApplicationConsultations', type: :request do
       end
     end
   end
+
+  describe 'GET consultation of a solo application alongside a grouping' do
+    let(:siret) { '73282932000074' }
+    let(:solo_application) { create(:market_application, :completed, public_market:, siret:, application_mode: :solo, user:) }
+    let(:mandataire_application) do
+      create(:market_application, public_market:, siret:, application_mode: :groupement, user:)
+    end
+
+    let!(:grouping) { create(:grouping, public_market:, mandataire_market_application: mandataire_application) }
+
+    before do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      sign_in_as_candidate(user, solo_application)
+    end
+
+    it 'leads back to the candidate dashboard while the grouping composition is not confirmed' do
+      get consultation_candidate_market_application_path(solo_application.identifier)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include(grouping_dashboard_candidate_market_application_path(mandataire_application.identifier))
+      expect(response.body).to include(I18n.t('candidate.application_consultations.back_to_dashboard'))
+    end
+
+    it 'leads back to the dashboard of the grouping once its composition is confirmed' do
+      create(:grouping_member, :co_traitant, grouping:, siret: '80245139600021', invitation_token: 'token',
+        invitation_token_created_at: Time.current)
+
+      get consultation_candidate_market_application_path(solo_application.identifier)
+
+      expect(response).to have_http_status(:ok)
+      breadcrumb = Nokogiri::HTML(response.body).at_css('nav.fr-breadcrumb')
+      expect(breadcrumb.to_html).to include(grouping_dashboard_candidate_market_application_path(mandataire_application.identifier))
+      expect(response.body).to include(I18n.t('candidate.application_consultations.back_to_grouping_dashboard'))
+    end
+  end
 end

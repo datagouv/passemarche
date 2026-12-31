@@ -12,9 +12,15 @@
     </p>
 
     <div class="grouping-solo-application-section__footer">
-      <%= link_to t('candidate.grouping_dashboard.prepare_my_application'),
-            company_identification_candidate_market_application_path(solo_application.identifier),
-            class: 'fr-btn fr-btn--sm' %>
+      <% if presenter.solo_application_completed?(solo_application) %>
+        <%= link_to t('candidate.grouping_dashboard.consult_my_application'),
+              consultation_candidate_market_application_path(solo_application.identifier),
+              class: 'fr-btn fr-btn--sm fr-btn--secondary' %>
+      <% else %>
+        <%= link_to t('candidate.grouping_dashboard.prepare_my_application'),
+              company_identification_candidate_market_application_path(solo_application.identifier),
+              class: 'fr-btn fr-btn--sm' %>
+      <% end %>
     </div>
   </div>
 <% end %>

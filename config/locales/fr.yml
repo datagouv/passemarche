@@ -1052,6 +1052,7 @@ fr:
       solo_application_name: "Ma candidature individuelle"
       groupement_application_title: "Candidature en groupement"
       prepare_my_application: "Préparer ma candidature"
+      consult_my_application: "Consulter"
     grouping_submissions:
       partial_modal:
         title: "Soumettre sans la candidature de tous les co-traitants ?"

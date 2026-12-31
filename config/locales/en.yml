@@ -1046,6 +1046,7 @@ en:
       solo_application_name: "My individual application"
       groupement_application_title: "Group application"
       prepare_my_application: "Prepare my application"
+      consult_my_application: "View"
     grouping_submissions:
       partial_modal:
         title: "Submit without all co-contractors' applications?"

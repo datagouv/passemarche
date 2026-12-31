@@ -428,6 +428,20 @@ RSpec.describe Candidate::GroupingDashboardPresenter do
     end
   end
 
+  describe '#solo_application_completed?' do
+    let(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo) }
+
+    it 'is false while the solo application is still to prepare' do
+      expect(presenter.solo_application_completed?(solo_application)).to be(false)
+    end
+
+    it 'is true once the solo application has been transmitted' do
+      solo_application.update!(completed_at: Time.current)
+
+      expect(presenter.solo_application_completed?(solo_application)).to be(true)
+    end
+  end
+
   describe '#solo_counterpart' do
     it 'delegates to market_application.solo_counterpart' do
       solo_application = create(:market_application, public_market:, siret:, application_mode: :solo)
