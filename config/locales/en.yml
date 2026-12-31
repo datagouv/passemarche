@@ -774,7 +774,7 @@ en:
         hint: "Your company will carry out the part of the tender assigned to it and will be responsible only for that part towards the buyer."
       solidaire:
         label: "Joint and several"
-        hint: "Your company will be responsible for the execution of the entire tender towards the buyer. If a member defaults, the other members, including your company, may be required to fulfill the contract's obligations."
+        hint: "Your company will be responsible for the execution of all the lots it takes part in. If a member defaults on one of these lots, the other members of that lot, including your company, may be required to fulfill its obligations."
       conjoint_mandataire_solidaire:
         label: "Joint liability, with joint-and-several lead"
         hint: "Each member is responsible for its own share of the tender. However, the lead is jointly and severally liable with the other members: if one of them defaults, only the lead will be required to answer for its obligations towards the buyer."

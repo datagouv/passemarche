@@ -780,7 +780,7 @@ fr:
         hint: "Votre entreprise réalisera la partie du marché qui lui sera attribuée et sera responsable uniquement de cette partie vis-à-vis de l'acheteur."
       solidaire:
         label: "Solidaire"
-        hint: "Votre entreprise sera responsable de l'exécution de la totalité du marché vis-à-vis de l'acheteur. En cas de défaillance d'un membre, les autres membres, y compris votre entreprise, pourront être tenus d'exécuter les obligations du contrat."
+        hint: "Votre entreprise sera responsable de l'exécution de la totalité des lots auxquels elle participe. En cas de défaillance d'un membre sur l'un de ces lots, les autres membres de ce lot, y compris votre entreprise, pourront être tenus d'en exécuter les obligations."
       conjoint_mandataire_solidaire:
         label: "Conjoint + mandataire solidaire"
         hint: "Chaque membre est responsable de sa propre part du marché. En revanche, le mandataire est solidaire des autres membres : si l'un d'eux est défaillant, seul le mandataire devra répondre de ses obligations vis-à-vis de l'acheteur."

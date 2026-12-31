@@ -42,6 +42,12 @@ RSpec.describe 'Candidate::GroupingLegalTypes', type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(I18n.t('candidate.grouping_legal_types.title'))
       end
+
+      it 'explains that a solidaire member answers for the lots it takes part in' do
+        get wizard_step_path(market_application, :grouping_legal_type)
+
+        expect(CGI.unescapeHTML(response.body)).to include('de la totalité des lots auxquels elle participe')
+      end
     end
 
     context 'when the invitations have already been sent' do
