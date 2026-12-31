@@ -52,7 +52,7 @@
             </button>
           <% else %>
             <button type="submit" class="fr-btn fr-btn--icon-right">
-              <%= t(@presenter.part_of_grouping? ? 'button.submit_summary_mandataire' : 'button.submit_summary') %>
+              <%= t(submit_summary_button_key(@market_application)) %>
             </button>
           <% end %>
         </div>

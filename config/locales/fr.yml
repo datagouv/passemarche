@@ -235,6 +235,7 @@ fr:
     submit_to_mandataire: "Candidature terminée - Transmettre au mandataire"
     submit_summary: "Transmettre l'ensemble de mes candidatures"
     submit_summary_mandataire: "Confirmer mes informations de candidature"
+    submit_summary_solo_with_grouping: "Transmettre ces informations de candidature"
 
   malware_scan:
     label:
