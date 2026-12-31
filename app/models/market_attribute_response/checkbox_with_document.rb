@@ -3,6 +3,10 @@ class MarketAttributeResponse::CheckboxWithDocument < MarketAttributeResponse
   include MarketAttributeResponse::FileAttachable
   include MarketAttributeResponse::JsonValidatable
 
+  def self.form_field_names
+    %w[checked files]
+  end
+
   validate :checkbox_and_documents_consistency
 
   def self.json_schema_properties

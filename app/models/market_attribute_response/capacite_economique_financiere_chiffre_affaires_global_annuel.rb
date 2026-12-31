@@ -18,6 +18,14 @@ class MarketAttributeResponse::CapaciteEconomiqueFinanciereChiffreAffairesGlobal
     %w[year_1 year_2 year_3 _api_fields]
   end
 
+  def self.form_field_names
+    YEAR_KEYS.product(FIELD_NAMES).map { |year_key, field_name| "#{year_key}_#{field_name}" }
+  end
+
+  def form_field?(key)
+    self.class.form_field_names.include?(key.to_s)
+  end
+
   def self.json_schema_required
     []
   end

@@ -57,6 +57,25 @@ class MarketAttributeResponse < ApplicationRecord
     false
   end
 
+  def self.form_field_names
+    []
+  end
+
+  def form_field?(key)
+    return contestation_field?(key) if bodacc_exclusion_motif?
+    return false if auto?
+
+    self.class.form_field_names.include?(key.to_s)
+  end
+
+  def form_list_field?(key)
+    key.to_s == 'files'
+  end
+
+  def bodacc_exclusion_motif?
+    auto? && hidden? && market_attribute&.api_name == 'bodacc' && value.is_a?(Hash) && value['radio_choice'] == 'yes'
+  end
+
   def reset_api_data!
     destroy!
   end
@@ -115,6 +134,10 @@ class MarketAttributeResponse < ApplicationRecord
   end
 
   private
+
+  def contestation_field?(key)
+    %w[text files].include?(key.to_s) && self.class.form_field_names.include?(key.to_s)
+  end
 
   def set_type_from_market_attribute
     return if type.present?

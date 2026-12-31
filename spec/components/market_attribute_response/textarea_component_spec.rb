@@ -87,7 +87,7 @@ RSpec.describe MarketAttributeResponse::TextareaComponent, type: :component do
         expect(response_form).to have_received(:hidden_field).with(:id)
         expect(response_form).to have_received(:hidden_field).with(:market_attribute_id)
         expect(response_form).to have_received(:hidden_field).with(:type)
-        expect(response_form).to have_received(:hidden_field).with(:text, hash_including(value: 'Auto value'))
+        expect(response_form).not_to have_received(:hidden_field).with(:text, anything)
       end
 
       it 'renders auto-filled message' do

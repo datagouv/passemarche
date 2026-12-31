@@ -6,6 +6,10 @@ class MarketAttributeResponse::RadioWithFileAndText < MarketAttributeResponse
   include MarketAttributeResponse::FileAttachable
   include MarketAttributeResponse::JsonValidatable
 
+  def self.form_field_names
+    %w[radio_choice text files]
+  end
+
   validate :conditional_fields_only_when_yes
 
   def ess_api_data?

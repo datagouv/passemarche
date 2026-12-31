@@ -9,6 +9,10 @@ class MarketAttributeResponse::CapaciteEconomiqueFinanciereEffectifsMoyensAnnuel
   MANAGEMENT_FIELD = 'management_staff'
   YEAR_FIELD = 'year'
 
+  def self.form_field_names
+    YEAR_KEYS.product([STAFF_FIELD, MANAGEMENT_FIELD, YEAR_FIELD]).map { |year_key, field_name| "#{year_key}_#{field_name}" }
+  end
+
   def self.json_schema_properties
     YEAR_KEYS
   end

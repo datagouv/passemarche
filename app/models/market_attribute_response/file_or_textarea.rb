@@ -3,6 +3,10 @@ class MarketAttributeResponse::FileOrTextarea < MarketAttributeResponse
   include MarketAttributeResponse::JsonValidatable
   include MarketAttributeResponse::TextValidatable
 
+  def self.form_field_names
+    %w[text files]
+  end
+
   def self.json_schema_properties
     %i[text]
   end
