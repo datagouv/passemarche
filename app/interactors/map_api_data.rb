@@ -31,8 +31,8 @@ class MapApiData < ApplicationInteractor
 
   def create_or_update_response(market_attribute)
     response = find_or_initialize_response(market_attribute)
-    value = populate_response_value(response, market_attribute)
     response.source = :auto
+    value = populate_response_value(response, market_attribute)
     save_response(response, value)
   end
 

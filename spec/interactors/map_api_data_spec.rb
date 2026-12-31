@@ -347,6 +347,25 @@ RSpec.describe MapApiData, type: :interactor do
         expect(response.source).to eq('auto')
       end
 
+      context 'when a manual response exists and the API answer cannot be saved' do
+        let!(:manual_response) do
+          create(:market_attribute_response_file_upload, market_application:, market_attribute: attestation_attribute,
+            source: :manual)
+        end
+
+        before do
+          allow_any_instance_of(MarketAttributeResponse::FileUpload)
+            .to receive(:save!).and_raise(ActiveRecord::RecordInvalid)
+        end
+
+        it 'leaves the manual response without the API document' do
+          expect { subject }.to raise_error(ActiveRecord::RecordInvalid)
+
+          expect(manual_response.reload.documents).not_to be_attached
+          expect(manual_response).to be_manual
+        end
+      end
+
       context 'when document metadata[:source] is missing' do
         let(:document_hash) do
           {
