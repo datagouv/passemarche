@@ -8,6 +8,7 @@
   #   context - :web, :pdf, or :buyer (optional, defaults to :web)
 
   context ||= :web
+  to_complete = local_assigns.fetch(:to_complete, false)
 %>
 
 <% category_keys = presenter.category_keys_with_attestation_motifs_exclusion %>
@@ -53,6 +54,7 @@
                      subcategory: subcategory,
                      market_attributes: market_attributes,
                      context: context,
+                     to_complete: to_complete,
                      show_field_scopes: category.to_s != MarketApplicationPresenter::MARKET_INFO_PARENT_CATEGORY %>
         <% end %>
       </div>

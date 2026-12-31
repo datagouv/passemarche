@@ -40,10 +40,6 @@ class MarketAttributeResponse::CapaciteEconomiqueFinanciereEffectifsMoyensAnnuel
     YEAR_LABELS[year_key] || year_key
   end
 
-  def not_provided_message
-    'Non renseigné'
-  end
-
   def errors?
     market_attribute_response.errors[:value].any? ||
       YEAR_KEYS.any? { |year_key| market_attribute_response.errors[year_key.to_sym].any? }

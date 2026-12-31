@@ -6,7 +6,7 @@ class MarketAttributeResponse::TextInputComponent < MarketAttributeResponse::Bas
   end
 
   def display_value
-    text_value.presence || 'Non renseigné'
+    text_value.presence || not_provided_label
   end
 
   def errors?

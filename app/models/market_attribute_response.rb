@@ -61,6 +61,14 @@ class MarketAttributeResponse < ApplicationRecord
     destroy!
   end
 
+  def partially_filled?
+    false
+  end
+
+  def candidate_completes_api_gaps?
+    false
+  end
+
   def run_validations!
     # Skip all validations if this response is not part of the current validation step
     should_validate = should_validate_for_current_step?

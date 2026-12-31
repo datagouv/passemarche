@@ -76,6 +76,15 @@ class MarketAttributeResponse::EmailInputComponentPreview < Lookbook::Preview
     )
   end
 
+  # @label Summary - To Complete (Web)
+  def summary_to_complete
+    response = create_response(source: :manual, text: '')
+    render MarketAttributeResponse::EmailInputComponent.new(
+      market_attribute_response: response,
+      to_complete: true
+    )
+  end
+
   private
 
   # rubocop:disable Metrics/AbcSize

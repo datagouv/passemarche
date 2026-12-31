@@ -8,6 +8,7 @@ class MarketAttributeResponse::CapaciteEconomiqueFinanciereEffectifsMoyensAnnuel
   STAFF_FIELD = 'average_staff'
   MANAGEMENT_FIELD = 'management_staff'
   YEAR_FIELD = 'year'
+  FIELD_NAMES = [YEAR_FIELD, STAFF_FIELD, MANAGEMENT_FIELD].freeze
 
   def self.json_schema_properties
     YEAR_KEYS

@@ -99,6 +99,16 @@ class MarketAttributeResponse::RadioWithFileAndTextComponentPreview < Lookbook::
     )
   end
 
+  # @label Summary - To Complete (Web)
+  def summary_to_complete
+    response = create_response(source: :manual, radio_choice: 'no', text: '', with_file: false)
+    response.value = {}
+    render MarketAttributeResponse::RadioWithFileAndTextComponent.new(
+      market_attribute_response: response,
+      to_complete: true
+    )
+  end
+
   private
 
   # rubocop:disable Metrics/AbcSize

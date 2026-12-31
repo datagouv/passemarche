@@ -79,7 +79,7 @@ Feature: Capacités techniques et professionnelles - Réalisations des dernière
     When I visit the realisations step
     And I click "Suivant" without adding any realisations
     And I visit the summary step
-    Then I should see "Aucune réalisation renseignée" in the realisations summary
+    Then I should see "À renseigner" in the realisations summary
 
   Scenario: File upload for attestation
     Given I have a realisation with attestation:

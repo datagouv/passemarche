@@ -13,7 +13,7 @@ class MarketAttributeResponse::CheckboxWithDocumentComponent < MarketAttributeRe
   end
 
   def unchecked_message
-    'Non certifié'
+    empty_field_message('Non certifié')
   end
 
   def max_file_size

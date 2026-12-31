@@ -1,7 +1,8 @@
 <% badge = local_assigns[:badge] %>
+<% missing_label = local_assigns.fetch(:missing_label) { t('shared.not_provided') } %>
 <% if value.present? || badge %>
   <%= value %>
   <%= render badge if badge %>
 <% else %>
-  <span class="fr-text--mention-grey"><%= t('shared.not_provided') %></span>
+  <span class="fr-text--mention-grey"><%= missing_label %></span>
 <% end %>

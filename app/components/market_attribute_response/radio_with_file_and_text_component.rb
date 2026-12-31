@@ -113,7 +113,7 @@ class MarketAttributeResponse::RadioWithFileAndTextComponent < MarketAttributeRe
   end
 
   def badge_label
-    return 'Non renseigné' if radio_choice.nil?
+    return empty_field_text(I18n.t('shared.not_provided')) if radio_choice.nil?
 
     radio_yes? ? 'Oui' : 'Non'
   end

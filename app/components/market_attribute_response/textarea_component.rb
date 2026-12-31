@@ -6,13 +6,13 @@ class MarketAttributeResponse::TextareaComponent < MarketAttributeResponse::Base
   end
 
   def display_value
-    return 'Non renseigné' if text_value.blank?
+    return not_provided_label if text_value.blank?
 
     text_value
   end
 
   def formatted_display_value
-    return 'Non renseigné' if text_value.blank?
+    return not_provided_label if text_value.blank?
 
     helpers.simple_format(ERB::Util.html_escape(text_value))
   end
