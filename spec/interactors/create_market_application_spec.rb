@@ -218,6 +218,7 @@ RSpec.describe CreateMarketApplication, type: :interactor do
         other_mandataire = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
         other_grouping = create(:grouping, public_market:, mandataire_market_application: other_mandataire)
         create(:grouping_member, :co_traitant, grouping: other_grouping, market_application: co_traitant_application, siret:)
+        allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
       end
 
       it 'creates its own application' do
@@ -225,6 +226,21 @@ RSpec.describe CreateMarketApplication, type: :interactor do
 
         expect(result.market_application).not_to eq(co_traitant_application)
         expect(result.created).to be true
+      end
+    end
+
+    context 'when the editor asks for a groupement and an application without mode exists' do
+      let(:public_market) { create(:public_market, :completed, editor:) }
+      let!(:undecided_application) { create(:market_application, public_market:, siret:) }
+
+      subject(:result) { described_class.call(public_market:, siret:, platform_application_mode: 'groupement') }
+
+      before { allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true) }
+
+      it 'returns it instead of creating a second application' do
+        expect { result }.not_to change(MarketApplication, :count)
+
+        expect(result.market_application).to eq(undecided_application)
       end
     end
 

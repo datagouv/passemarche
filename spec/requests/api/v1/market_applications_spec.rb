@@ -113,6 +113,20 @@ RSpec.describe 'Api::V1::MarketApplications', type: :request do
       expect(json_response['application_url']).to end_with("/#{solo_application.identifier}/aiguillage")
     end
 
+    it 'keeps the editor who sends the mode and the lots out of the aiguillage' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      lot = create(:lot, public_market:)
+      solo_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: { market_application: { siret: valid_siret, application_mode: 'solo', lot_ids: [lot.id] } },
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(response.parsed_body['identifier']).to eq(solo_application.identifier)
+      expect(response.parsed_body['application_url']).not_to include('/aiguillage')
+    end
+
     it 'points to the aiguillage with a reopening token, leaving the transmitted individual application untouched' do
       allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
       solo_application = create(:market_application, :completed, public_market:, siret: valid_siret, application_mode: :solo)

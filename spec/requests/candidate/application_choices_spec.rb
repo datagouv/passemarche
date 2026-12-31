@@ -71,11 +71,23 @@ RSpec.describe 'Candidate::ApplicationChoices', type: :request do
 
       it 'does not list the applications of other consultations' do
         other_market = create(:public_market, :completed, editor:, name: 'Consultation voisine')
-        create(:market_application, public_market: other_market, siret:, user:, application_mode: :solo)
+        other_market_application = create(:market_application, public_market: other_market, siret:, user:,
+          application_mode: :solo)
 
         get choice_path
 
-        expect(response.body).not_to include('Consultation voisine')
+        expect(response.body).to include(solo_application.identifier)
+        expect(response.body).not_to include(other_market_application.identifier)
+      end
+
+      it 'does not list the applications the candidate made for another company' do
+        other_company_application = create(:market_application, public_market:, siret: '80245139601003', user:,
+          application_mode: :groupement)
+
+        get choice_path
+
+        expect(response.body).to include(solo_application.identifier)
+        expect(response.body).not_to include(other_company_application.identifier)
       end
 
       it 'does not list the applications of another candidate of the company' do
