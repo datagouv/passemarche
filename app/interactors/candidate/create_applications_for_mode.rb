@@ -55,7 +55,7 @@ module Candidate
 
       link_solo_user(groupement_application)
       context.market_application = groupement_application
-      create_grouping(groupement_application)
+      create_grouping(groupement_application, mixte: true)
     end
 
     def owned_by_another_user?(groupement_application)
@@ -67,35 +67,9 @@ module Candidate
       groupement_application.update!(user: market_application.user) if market_application.user
     end
 
-    def create_grouping(mandataire_application)
-      grouping = Grouping.create(public_market:)
-      return context.fail!(errors: { grouping: grouping.errors.full_messages }) unless grouping.persisted?
-
-      create_mandataire_member(grouping, mandataire_application)
-    end
-
-    def create_mandataire_member(grouping, mandataire_application)
-      member = grouping.grouping_members.create(mandataire_member_attributes(mandataire_application))
-
-      return fail_already_mandataire if uniqueness_error?(member)
-
-      context.fail!(errors: { grouping_member: member.errors.full_messages }) unless member.persisted?
-    rescue ActiveRecord::RecordNotUnique
-      fail_already_mandataire
-    end
-
-    def mandataire_member_attributes(mandataire_application)
-      {
-        role: :mandataire,
-        status: :to_prepare,
-        siret:,
-        email: mandataire_application.user&.email,
-        market_application: mandataire_application
-      }
-    end
-
-    def uniqueness_error?(member)
-      member.errors.of_kind?(:siret, :taken) || member.errors.of_kind?(:grouping_id, :taken)
+    def create_grouping(mandataire_application, mixte: false)
+      result = Candidate::CreateMandataireGrouping.call(market_application: mandataire_application, mixte:)
+      context.fail!(errors: result.errors) if result.failure?
     end
 
     def fail_already_mandataire

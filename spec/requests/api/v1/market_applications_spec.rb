@@ -117,7 +117,7 @@ RSpec.describe 'Api::V1::MarketApplications', type: :request do
       allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
       solo_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
       groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement)
-      create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: nil)
+      create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: nil, mixte: true)
 
       post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
         params: valid_params,
@@ -134,7 +134,8 @@ RSpec.describe 'Api::V1::MarketApplications', type: :request do
       allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
       solo_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
       groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement)
-      grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :solidaire)
+      grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :solidaire,
+        mixte: true)
       create(:grouping_member, :co_traitant, grouping:, siret: '80245139600021', invitation_token: 'token',
         invitation_token_created_at: Time.current)
 

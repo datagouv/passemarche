@@ -348,7 +348,7 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
         market_application.update!(user:)
         groupement_application.lots << other_lot
-        grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application)
+        grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, mixte: true)
         create(:grouping_member, :co_traitant, grouping:, siret: '80245139601003', invitation_token_created_at: Time.current)
       end
 

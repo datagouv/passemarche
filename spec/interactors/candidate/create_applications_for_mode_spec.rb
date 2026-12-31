@@ -83,6 +83,12 @@ RSpec.describe Candidate::CreateApplicationsForMode, type: :interactor do
 
         expect(Grouping.last.grouping_members.sole).to be_status_to_prepare
       end
+
+      it 'does not record the grouping as mixte' do
+        subject
+
+        expect(Grouping.last).not_to be_mixte
+      end
     end
 
     context 'when application_mode is mixte' do
@@ -108,6 +114,13 @@ RSpec.describe Candidate::CreateApplicationsForMode, type: :interactor do
 
         expect(Grouping.count).to eq(1)
         expect(Grouping.last.mandataire_market_application).to eq(result.market_application)
+      end
+
+      it 'records the grouping as mixte, paired with the solo application' do
+        result = subject
+
+        expect(Grouping.last).to be_mixte
+        expect(result.market_application.mixte_solo_counterpart).to eq(market_application)
       end
 
       context 'when the candidate is already authenticated on the solo application' do
@@ -142,6 +155,31 @@ RSpec.describe Candidate::CreateApplicationsForMode, type: :interactor do
 
       it 'does not create a grouping' do
         expect { subject }.not_to change(Grouping, :count)
+      end
+    end
+
+    context 'when the SIRET is co-traitant of another grouping on this market' do
+      subject(:result) { described_class.call(market_application:, application_mode: 'mixte') }
+
+      let!(:co_traitant_application) do
+        create(:market_application, public_market:, siret:, application_mode: :groupement)
+      end
+
+      before do
+        other_mandataire = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
+        other_grouping = create(:grouping, public_market:, mandataire_market_application: other_mandataire)
+        create(:grouping_member, :co_traitant, grouping: other_grouping, market_application: co_traitant_application, siret:)
+      end
+
+      it 'creates a new groupement application instead of reusing the co-traitant one' do
+        expect(result).to be_success
+        expect(result.market_application).not_to eq(co_traitant_application)
+      end
+
+      it 'leaves the co-traitant application in its own grouping only' do
+        result
+
+        expect(GroupingMember.where(market_application: co_traitant_application).sole).to be_co_traitant
       end
     end
 

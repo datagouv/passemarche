@@ -15,7 +15,7 @@ class CreateMarketApplication < ApplicationInteractor
   private
 
   def find_application
-    MarketApplication.matching_mode(context.application_mode).find_by(public_market:, siret:)
+    MarketApplication.outside_co_traitance.matching_mode(context.application_mode).find_by(public_market:, siret:)
   end
 
   def handle_recandidature(application)

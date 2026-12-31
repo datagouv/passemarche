@@ -22,8 +22,21 @@ RSpec.describe Candidate::LotSelectionModePresenter do
       let!(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo) }
       let(:market_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
 
+      before { create(:grouping, public_market:, mandataire_market_application: market_application, mixte: true) }
+
       it 'returns true' do
         expect(presenter.requires_solo_and_groupement?).to be true
+      end
+    end
+
+    context 'when the solo application was not chosen together with the grouping' do
+      let!(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo) }
+      let(:market_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+
+      before { create(:grouping, public_market:, mandataire_market_application: market_application) }
+
+      it 'returns false' do
+        expect(presenter.requires_solo_and_groupement?).to be false
       end
     end
 
@@ -40,6 +53,8 @@ RSpec.describe Candidate::LotSelectionModePresenter do
     context 'in mixte mode' do
       let!(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo) }
       let(:market_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+
+      before { create(:grouping, public_market:, mandataire_market_application: market_application, mixte: true) }
 
       it 'defaults to groupement when no lot has been assigned yet' do
         expect(presenter.mode_for(lot1)).to eq('groupement')

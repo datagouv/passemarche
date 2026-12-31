@@ -26,15 +26,20 @@ module Candidate
 
       return handle_success(result) if result.success?
 
+      render_failure(result.errors)
+    end
+
+    private
+
+    def render_failure(errors)
+      @market_application.reload
       @already_mandataire = presenter.already_mandataire?
       @mixte = presenter.mixte?
       @solo_selected = presenter.solo_selected?
       @groupement_selected = presenter.groupement_selected?
-      @errors = result.errors
+      @errors = errors
       render :show, status: :unprocessable_content
     end
-
-    private
 
     def find_market_application
       @market_application = MarketApplication.find_by!(identifier: params[:identifier])

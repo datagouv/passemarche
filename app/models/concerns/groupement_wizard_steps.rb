@@ -33,12 +33,31 @@ module GroupementWizardSteps
     !grouping.composition_confirmed?
   end
 
+  def mixte_groupement_counterpart
+    return nil if groupement?
+
+    MarketApplication.joins(grouping_member: :grouping)
+      .merge(GroupingMember.mandataire)
+      .merge(Grouping.where(mixte: true))
+      .where(public_market:, siret:, user_id:, application_mode: :groupement)
+      .where.not(id:)
+      .first
+  end
+
+  def mixte_solo_counterpart
+    solo_counterpart if mixte_grouping?
+  end
+
+  def mixte_grouping?
+    !!mandataire_grouping&.mixte?
+  end
+
   def mandataire_grouping
     Grouping.joins(:mandataire_market_application).find_by(market_applications: { id: })
   end
 
   def confirmed_mandataire_grouping_application
-    grouping_application = groupement_counterpart || self
+    grouping_application = mixte_groupement_counterpart || self
     grouping = grouping_application.mandataire_grouping
     return nil if grouping.nil? || !grouping.composition_confirmed?
 
@@ -57,7 +76,7 @@ module GroupementWizardSteps
     return false if grouping_member&.co_traitant?
     return false unless lot_selection_mode_applicable?
 
-    solo = solo_counterpart
+    solo = mixte_solo_counterpart
     return lot_ids.empty? if solo.nil?
 
     solo.lot_ids.empty? || lot_ids.empty?
@@ -84,13 +103,13 @@ module GroupementWizardSteps
     return nil unless FeatureFlags::Groupement.enabled?
     return [self, :application_mode] if application_mode_choice_required?
 
-    target = groupement_counterpart || self
+    target = mixte_groupement_counterpart || self
     step = POST_APPLICATION_MODE_STEPS.find { |candidate| target.public_send(:"#{candidate}_choice_required?") }
     step ? [target, step] : nil
   end
 
   def step_after_application_mode
-    target = groupement_counterpart || self
+    target = mixte_groupement_counterpart || self
     return [target, target.step_after_company_identification] unless target.groupement?
     return [target, :lot_selection_mode] if target.public_market.lots.any?
 
@@ -114,7 +133,7 @@ module GroupementWizardSteps
   def lot_selection_mode_application
     return @lot_selection_mode_application if defined?(@lot_selection_mode_application)
 
-    @lot_selection_mode_application = groupement? ? self : groupement_counterpart
+    @lot_selection_mode_application = groupement? ? self : mixte_groupement_counterpart
   end
 
   def lots_changed_by_platform?

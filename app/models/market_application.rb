@@ -44,6 +44,9 @@ class MarketApplication < ApplicationRecord
   scope :for_user, ->(user) { where(user:) }
   scope :for_siret, ->(siret) { where(siret:) }
   scope :outside_grouping, -> { where.missing(:grouping_member).where(application_mode: [nil, :solo, :mixte]) }
+  scope :outside_co_traitance, lambda {
+    where.not(id: GroupingMember.co_traitant.where.not(market_application_id: nil).select(:market_application_id))
+  }
   scope :matching_mode, ->(mode) { where(application_mode: mode.blank? || mode.to_s == 'solo' ? [nil, :solo] : mode) }
 
   def in_progress?
@@ -119,7 +122,7 @@ class MarketApplication < ApplicationRecord
   def groupement_counterpart
     return nil if groupement?
 
-    MarketApplication.where(public_market:, siret:, application_mode: :groupement, user_id:).where.not(id:).first
+    MarketApplication.outside_co_traitance.where(public_market:, siret:, application_mode: :groupement, user_id:).where.not(id:).first
   end
 
   def solo_counterpart

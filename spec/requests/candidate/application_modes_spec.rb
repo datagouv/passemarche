@@ -156,6 +156,14 @@ RSpec.describe 'Candidate::ApplicationModes', type: :request do
         expect(rendered.at_css('#application_mode_mixte')['disabled']).to eq('disabled')
       end
 
+      it 'does not preselect solo when mixte is rejected, since nothing was saved' do
+        patch wizard_step_path(market_application, :application_mode), params: { application_mode: 'mixte' }
+
+        rendered = Nokogiri::HTML(response.body)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(rendered.at_css('#application_mode_solo')['checked']).to be_nil
+      end
+
       it 'still allows solo mode' do
         patch wizard_step_path(market_application, :application_mode), params: { application_mode: 'solo' }
 
@@ -275,7 +283,7 @@ RSpec.describe 'Candidate::ApplicationModes', type: :request do
 
       before do
         market_application.update!(application_mode: :solo)
-        create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: nil)
+        create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: nil, mixte: true)
       end
 
       it 'points the continue link to the groupement counterpart grouping_legal_type step' do
@@ -294,7 +302,8 @@ RSpec.describe 'Candidate::ApplicationModes', type: :request do
 
       before do
         market_application.update!(application_mode: :solo)
-        grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :conjoint)
+        grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :conjoint,
+          mixte: true)
         create(:grouping_member, :co_traitant, grouping:, invitation_token_created_at: Time.current)
         create(:lot, public_market:)
       end

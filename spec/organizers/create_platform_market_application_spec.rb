@@ -219,7 +219,10 @@ RSpec.describe CreatePlatformMarketApplication, type: :organizer do
         create(:market_application, public_market:, siret:, application_mode: :solo, lots: [works_lot])
       end
 
-      before { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+      before do
+        groupement_application = create(:market_application, public_market:, siret:, application_mode: :groupement)
+        create(:grouping, public_market:, mandataire_market_application: groupement_application, mixte: true)
+      end
 
       it 'returns the application and keeps the selection made in Passe Marché' do
         result = described_class.call(public_market:, siret:, platform_application_mode: 'solo', lot_ids: [services_lot.id])
@@ -228,6 +231,25 @@ RSpec.describe CreatePlatformMarketApplication, type: :organizer do
         expect(result.market_application).to eq(solo_application)
         expect(solo_application.reload.lots).to contain_exactly(works_lot)
         expect(solo_application).not_to be_lots_locked
+      end
+    end
+
+    context 'on an individual application whose grouping was added independently' do
+      let!(:solo_application) do
+        create(:market_application, public_market:, siret:, application_mode: :solo, lots: [works_lot])
+      end
+
+      before do
+        groupement_application = create(:market_application, public_market:, siret:, application_mode: :groupement)
+        create(:grouping, public_market:, mandataire_market_application: groupement_application)
+      end
+
+      it 'applies the lots transmitted by the platform to the individual application' do
+        result = described_class.call(public_market:, siret:, platform_application_mode: 'solo', lot_ids: [services_lot.id])
+
+        expect(result).to be_success
+        expect(solo_application.reload.lots).to contain_exactly(services_lot)
+        expect(solo_application).to be_lots_locked
       end
     end
 

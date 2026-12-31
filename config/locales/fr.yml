@@ -1090,6 +1090,7 @@ fr:
       groupement_application_not_found: "Aucune candidature en groupement trouvée"
       lot_ids_invalid: "Un ou plusieurs lots sélectionnés n'appartiennent pas à ce marché"
       lot_selection_mode_incomplete: "Vous devez sélectionner au moins un lot \"Seul\" et un lot \"En groupement\" pour continuer."
+      lot_mode_solo_unavailable: "Aucune candidature individuelle n'est rattachée à ce groupement : un lot ne peut pas être attribué en « Seul »."
       platform_lots_locked: "Les lots ont été transmis par la plateforme de marché : vous pouvez seulement choisir de répondre seul ou en groupement sur chacun d'eux."
     request_magic_link:
       no_application_found: "Aucune candidature trouvée pour ce numéro SIRET"

@@ -20,6 +20,8 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
       let!(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo) }
       let!(:groupement_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
 
+      before { create(:grouping, public_market:, mandataire_market_application: groupement_application, mixte: true) }
+
       it 'assigns each lot to the matching application' do
         result = described_class.call(
           access:,
@@ -92,6 +94,39 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         )
 
         expect(result).to be_failure
+        expect(solo_application.reload.lots).to contain_exactly(lot1)
+      end
+    end
+
+    context 'when the grouping was added independently of a solo application' do
+      let!(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo, lots: [lot1]) }
+      let!(:groupement_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+
+      before { create(:grouping, public_market:, mandataire_market_application: groupement_application) }
+
+      it 'only sets the lots of the groupement application, leaving the solo one untouched' do
+        result = described_class.call(
+          access:,
+          market_application: groupement_application,
+          lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'groupement' }
+        )
+
+        expect(result).to be_success
+        expect(groupement_application.reload.lots).to contain_exactly(lot1, lot2)
+        expect(solo_application.reload.lots).to contain_exactly(lot1)
+      end
+
+      it 'refuses a lot sent in solo, since the solo application is not part of this choice' do
+        groupement_application.lots << lot2
+
+        result = described_class.call(
+          access:,
+          market_application: groupement_application,
+          lot_modes: { lot1.id.to_s => 'groupement', lot2.id.to_s => 'solo' }
+        )
+
+        expect(result).to be_failure
+        expect(groupement_application.reload.lots).to contain_exactly(lot2)
         expect(solo_application.reload.lots).to contain_exactly(lot1)
       end
     end
@@ -313,6 +348,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
       end
 
       before do
+        create(:grouping, public_market:, mandataire_market_application: groupement_application, mixte: true)
         solo_application.lots << lot1
         groupement_application.lots << lot2
       end
@@ -409,7 +445,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
     context 'when the mandataire has not started its part yet' do
       let!(:groupement_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
-      let(:grouping) { create(:grouping, public_market:, mandataire_market_application: groupement_application) }
+      let(:grouping) { create(:grouping, public_market:, mandataire_market_application: groupement_application, mixte: true) }
 
       before { grouping.mandataire_grouping_member.update!(status: :to_prepare) }
 
