@@ -133,21 +133,11 @@ module Candidate
     end
 
     def market_application_params
-      permitted_params = params.fetch(:market_application, {}).permit(
-        :attests_no_exclusion_motifs
-      )
+      permitted_params = params.fetch(:market_application, {}).permit(:attests_no_exclusion_motifs).to_h
+      responses_params = params.dig(:market_application, :market_attribute_responses_attributes)
+      return permitted_params unless responses_params.is_a?(ActionController::Parameters)
 
-      permitted_params[:market_attribute_responses_attributes] = permitted_nested_attributes if params[:market_application] && params[:market_application][:market_attribute_responses_attributes]
-
-      permitted_params
-    end
-
-    def permitted_nested_attributes
-      nested_params = params.dig(:market_application, :market_attribute_responses_attributes)
-      return {} unless nested_params
-
-      # Validation is handled at the model level
-      nested_params.permit!
+      permitted_params.merge(market_attribute_responses_attributes: responses_params)
     end
 
     def back_path_before_wizard

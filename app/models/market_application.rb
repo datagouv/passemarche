@@ -153,12 +153,7 @@ class MarketApplication < ApplicationRecord
   end
 
   def bodacc_exclusion_motifs
-    market_attribute_responses.select do |r|
-      r.source == 'auto' &&
-        r.market_attribute.api_name == 'bodacc' &&
-        r.value['radio_choice'] == 'yes' &&
-        r.hidden?
-    end
+    market_attribute_responses.select(&:bodacc_exclusion_motif?)
   end
 
   def preloaded_market_attribute_responses

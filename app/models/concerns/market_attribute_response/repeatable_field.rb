@@ -22,6 +22,17 @@ module MarketAttributeResponse::RepeatableField
     raise NotImplementedError, "#{self.class} must implement item_data_fields"
   end
 
+  def form_field?(key)
+    return false if auto?
+
+    field_name = extract_field_name(key)
+    field_name == '_destroy' || item_data_fields.include?(field_name)
+  end
+
+  def form_list_field?(key)
+    specialized_document_fields.include?(extract_field_name(key))
+  end
+
   def items
     value&.dig('items') || {}
   end

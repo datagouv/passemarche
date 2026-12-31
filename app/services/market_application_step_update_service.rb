@@ -57,7 +57,7 @@ class MarketApplicationStepUpdateService < ApplicationService
 
   def save_step
     market_application.with_grouping_edit_lock(by_mandataire:) do
-      market_application.assign_attributes(assign_existing_response_ids(params))
+      market_application.assign_attributes(attributes_to_assign)
       changed = market_application.changed_for_autosave?
       market_application.save(context: step) || raise(ActiveRecord::Rollback)
       market_application.note_grouping_edit(by_mandataire:) if changed
@@ -90,21 +90,15 @@ class MarketApplicationStepUpdateService < ApplicationService
     build_result(false)
   end
 
-  def assign_existing_response_ids(original_params)
-    nested = original_params[:market_attribute_responses_attributes]
-    return original_params unless nested
+  def attributes_to_assign
+    responses_params = params[:market_attribute_responses_attributes]
+    return params if responses_params.blank?
 
-    existing = market_application.market_attribute_responses.reload.index_by(&:market_attribute_id)
-
-    nested.each_value do |attrs|
-      next if attrs[:id].present?
-
-      market_attr_id = attrs[:market_attribute_id].to_i
-      existing_response = existing[market_attr_id]
-      attrs[:id] = existing_response.id if existing_response
-    end
-
-    original_params
+    params.except(:market_attribute_responses_attributes).to_h.merge(
+      market_attribute_responses_attributes: Candidate::PermitMarketAttributeResponses.call(
+        market_application:, params: responses_params
+      )
+    )
   end
 
   def build_result(success, additional_data = {})
