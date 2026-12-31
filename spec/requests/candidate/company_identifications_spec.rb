@@ -109,35 +109,23 @@ RSpec.describe 'Candidate::CompanyIdentifications', type: :request do
       let(:market_application) do
         create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
       end
-      let(:lot1) { create(:lot, public_market:) }
-      let(:lot2) { create(:lot, public_market:) }
 
       before do
         allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
-        mandataire_application.lots << lot1 << lot2
+        mandataire_application.lots << create(:lot, public_market:)
         create(:grouping_member, :co_traitant, grouping:, market_application:, siret: market_application.siret)
       end
 
-      it 'skips the company identification page since the invitation already confirmed the SIRET' do
+      it 'goes straight to lot selection, as in conjoint' do
         get company_identification_candidate_market_application_path(market_application.identifier)
 
-        expect(response).to redirect_to(
-          step_candidate_market_application_path(market_application.identifier, :api_data_recovery_status)
-        )
+        expect(response).to redirect_to(lot_selection_candidate_market_application_path(market_application.identifier))
       end
 
-      it 'skips the lot selection screen and redirects to api_data_recovery_status' do
+      it 'redirects to lot selection without pre-assigning any lot, as in conjoint' do
         patch company_identification_candidate_market_application_path(market_application.identifier), headers: edit_session_headers(market_application)
 
-        expect(response).to redirect_to(
-          step_candidate_market_application_path(market_application.identifier, :api_data_recovery_status)
-        )
-      end
-
-      it "does not copy the mandataire's lots on the co_traitant application" do
-        patch company_identification_candidate_market_application_path(market_application.identifier), headers: edit_session_headers(market_application)
-
-        expect(flash[:alert]).to be_nil
+        expect(response).to redirect_to(lot_selection_candidate_market_application_path(market_application.identifier))
         expect(market_application.reload.lots).to be_empty
       end
     end

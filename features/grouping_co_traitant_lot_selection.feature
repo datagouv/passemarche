@@ -98,7 +98,7 @@ Feature: Co-traitant declares their lots
     Then the co-traitant declared lots column should show "1 lot"
 
   @javascript
-  Scenario: A solidaire grouping skips the lot selection screen entirely
+  Scenario: A solidaire co-traitant chooses its lots, as in conjoint
     Given I assign "Lot 1" and "Lot 2" to the groupement
     And I choose the grouping legal type "solidaire"
     And I add a co-traitant with SIRET "80245139600021" and email "contact@menuiseries-loire.fr"
@@ -111,7 +111,9 @@ Feature: Co-traitant declares their lots
     Then I should be on the sent sessions page
     And I click the link from the latest email
     Then I should be on the co-traitant grouping dashboard
-    When I click on "Préparer ma candidature"
-    Then the candidate should be on the api data recovery status step
+    And I click on "Préparer ma candidature"
+    When I check the lot "Lot 1"
+    And I submit the lot selection
+    Then I should see "Préparez votre dossier de candidature"
     When I visit the grouping dashboard as the co-traitant with SIRET "80245139600021"
-    Then the co-traitant declared lots column should show "Tous les lots"
+    Then the co-traitant declared lots column should show "1 lot"

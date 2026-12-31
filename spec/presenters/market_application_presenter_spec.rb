@@ -747,10 +747,11 @@ RSpec.describe MarketApplicationPresenter, type: :presenter do
           expect(co_traitant_presenter.application_lot_items).to eq([services_item])
         end
 
-        it 'lists the lots of the mandataire in a solidaire grouping' do
+        it 'lists only the lots of the co_traitant in a solidaire grouping, as in conjoint' do
           join_grouping(:solidaire)
+          co_traitant_application.lots << lot_services
 
-          expect(co_traitant_presenter.application_lot_items).to eq([works_item, services_item])
+          expect(co_traitant_presenter.application_lot_items).to eq([services_item])
         end
       end
     end

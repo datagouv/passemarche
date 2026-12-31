@@ -485,11 +485,12 @@ RSpec.describe MarketApplication, type: :model do
 
     before { mandataire_application.lots << scope_lots }
 
-    it "returns the mandataire's lots for a co_traitant of a solidaire grouping" do
+    it 'returns only the lots of a co_traitant of a solidaire grouping, as in conjoint' do
       grouping = create(:grouping, public_market:, mandataire_market_application: mandataire_application, legal_type: :solidaire)
       create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application)
+      co_traitant_application.lots << scope_lots.first
 
-      expect(co_traitant_application.declared_lots).to match_array(scope_lots)
+      expect(co_traitant_application.declared_lots).to contain_exactly(scope_lots.first)
     end
 
     it 'returns the lots chosen by a co_traitant of a conjoint grouping' do
@@ -516,36 +517,19 @@ RSpec.describe MarketApplication, type: :model do
     end
   end
 
-  describe '#solidaire_co_traitant?' do
-    it 'returns true for a co_traitant of a solidaire grouping' do
-      mandataire_application = create(:market_application, public_market:, application_mode: :groupement)
-      grouping = create(:grouping, public_market:, mandataire_market_application: mandataire_application, legal_type: :solidaire)
-      co_traitant_application = create(:market_application, public_market:, application_mode: :groupement)
-      create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application)
+  describe '#grouping_lots_missing?' do
+    let(:mandataire_application) { create(:market_application, public_market:, application_mode: :groupement) }
+    let(:co_traitant_application) { create(:market_application, public_market:, application_mode: :groupement) }
 
-      expect(co_traitant_application.solidaire_co_traitant?).to be true
-    end
+    before { mandataire_application.lots << create(:lot, public_market:) }
 
-    it 'returns false for a co_traitant of a conjoint grouping' do
-      mandataire_application = create(:market_application, public_market:, application_mode: :groupement)
-      grouping = create(:grouping, public_market:, mandataire_market_application: mandataire_application, legal_type: :conjoint)
-      co_traitant_application = create(:market_application, public_market:, application_mode: :groupement)
-      create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application)
+    %i[conjoint solidaire].each do |legal_type|
+      it "returns true for a #{legal_type} co_traitant without any lot" do
+        grouping = create(:grouping, public_market:, mandataire_market_application: mandataire_application, legal_type:)
+        create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application)
 
-      expect(co_traitant_application.solidaire_co_traitant?).to be false
-    end
-
-    it 'returns false for the mandataire member, even in a solidaire grouping' do
-      mandataire_application = create(:market_application, public_market:, application_mode: :groupement)
-      create(:grouping, public_market:, mandataire_market_application: mandataire_application, legal_type: :solidaire)
-
-      expect(mandataire_application.solidaire_co_traitant?).to be false
-    end
-
-    it 'returns false when the application has no grouping_member' do
-      application = create(:market_application, public_market:, application_mode: :solo)
-
-      expect(application.solidaire_co_traitant?).to be false
+        expect(co_traitant_application.grouping_lots_missing?).to be true
+      end
     end
   end
 
@@ -858,7 +842,7 @@ RSpec.describe MarketApplication, type: :model do
       expect(application.step_after_company_identification).to eq(:lot_selection)
     end
 
-    it 'returns api_data_recovery_status for a solidaire co_traitant even when the market has lots' do
+    it 'returns lot_selection for a solidaire co_traitant when the market has lots, as in conjoint' do
       mandataire_application = create(:market_application, public_market:, application_mode: :groupement)
       grouping = create(:grouping, public_market:, mandataire_market_application: mandataire_application,
         legal_type: :solidaire)
@@ -866,7 +850,7 @@ RSpec.describe MarketApplication, type: :model do
       create(:grouping_member, :co_traitant, grouping:, market_application: application, siret: application.siret)
       create(:lot, public_market:)
 
-      expect(application.step_after_company_identification).to eq(:api_data_recovery_status)
+      expect(application.step_after_company_identification).to eq(:lot_selection)
     end
 
     it 'returns api_data_recovery_status when the lots were transmitted by the platform' do
@@ -892,14 +876,14 @@ RSpec.describe MarketApplication, type: :model do
       expect(application.lot_selection_editable?).to be false
     end
 
-    it 'returns false for a solidaire co_traitant' do
+    it 'returns true for a solidaire co_traitant, as in conjoint' do
       mandataire_application = create(:market_application, public_market:, application_mode: :groupement)
       grouping = create(:grouping, public_market:, mandataire_market_application: mandataire_application,
         legal_type: :solidaire)
       application = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
       create(:grouping_member, :co_traitant, grouping:, market_application: application, siret: application.siret)
 
-      expect(application.lot_selection_editable?).to be false
+      expect(application.lot_selection_editable?).to be true
     end
 
     it 'returns false for the mandataire, whose lots are distributed on the lot selection mode screen' do
@@ -956,15 +940,16 @@ RSpec.describe MarketApplication, type: :model do
       expect(market_application.applicable_market_type_codes).to match_array(public_market.effective_market_type_codes)
     end
 
-    it 'uses the lots of the grouping for a solidaire co-traitant' do
+    it 'uses only the lots of a solidaire co-traitant, as in conjoint' do
       mandataire_application = create(:market_application, public_market:, application_mode: :groupement)
-      mandataire_application.lots = [works_lot]
+      mandataire_application.lots = [works_lot, services_lot]
       grouping = create(:grouping, public_market:, mandataire_market_application: mandataire_application,
         legal_type: :solidaire)
       co_traitant_application = create(:market_application, public_market:, application_mode: :groupement)
       create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application)
+      co_traitant_application.lots = [services_lot]
 
-      expect(co_traitant_application.reload.applicable_market_type_codes).to contain_exactly('works')
+      expect(co_traitant_application.reload.applicable_market_type_codes).to contain_exactly('services')
     end
   end
 
