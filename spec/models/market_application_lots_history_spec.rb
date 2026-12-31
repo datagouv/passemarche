@@ -23,6 +23,15 @@ RSpec.describe MarketApplicationLotsHistory do
     expect(history(since:).removed_lot_ids).to eq([removed_lot.id])
   end
 
+  it 'ignores the lots given by the solidaire backfill, which are not a change made by anyone' do
+    since = Time.current
+    PaperTrail.request(whodunnit: AssignGroupingLotsToSolidaireCoTraitants::WHODUNNIT) do
+      market_application.update!(lot_ids: [kept_lot.id, removed_lot.id, added_lot.id])
+    end
+
+    expect(history(since:).added_lot_ids).to be_empty
+  end
+
   it 'ignores the changes made before the given time' do
     market_application.update!(lot_ids: [kept_lot.id])
 
