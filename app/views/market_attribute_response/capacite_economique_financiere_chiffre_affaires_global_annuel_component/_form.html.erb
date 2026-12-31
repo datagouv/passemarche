@@ -42,7 +42,6 @@
                     <td>
                       <% if component.field_from_api?(year_key, 'turnover') %>
                         <%= render component.turnover_badge_component(year_key) %>
-                        <%= response_form.hidden_field "#{year_key}_turnover" %>
                       <% else %>
                         <div class="fr-input-group">
                           <%= response_form.text_field "#{year_key}_turnover",
@@ -73,7 +72,6 @@
                       <% if component.field_from_api?(year_key, 'fiscal_year_end') %>
                         <%= component.formatted_fiscal_year_end(year_key) %>
                         <%= render component.fiscal_year_end_badge_component(year_key) %>
-                        <%= response_form.hidden_field "#{year_key}_fiscal_year_end" %>
                       <% else %>
                         <div class="fr-input-group">
                           <%= response_form.text_field "#{year_key}_fiscal_year_end",
