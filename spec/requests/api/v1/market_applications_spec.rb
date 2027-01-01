@@ -145,6 +145,57 @@ RSpec.describe 'Api::V1::MarketApplications', type: :request do
       expect(MarketApplication.find_by_token_for(:individual_reopening, token)).to eq(solo_application)
     end
 
+    it 'points to the grouping dashboard when a grouping started after an individual application in progress is confirmed' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      solo_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
+      groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement)
+      grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :solidaire)
+      create(:grouping_member, :co_traitant, grouping:, siret: '80245139600021', invitation_token: 'token',
+        invitation_token_created_at: Time.current)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: valid_params,
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['identifier']).to eq(solo_application.identifier)
+      expect(response.parsed_body['application_url']).to end_with("/#{groupement_application.identifier}/suivi")
+    end
+
+    it 'points to the grouping steps when a grouping started after an individual application in progress is not confirmed' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      solo_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
+      groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: nil)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: valid_params,
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['identifier']).to eq(solo_application.identifier)
+      expect(response.parsed_body['application_url']).to end_with("/#{groupement_application.identifier}/grouping_legal_type")
+    end
+
+    it 'keeps pointing to the grouping dashboard after the deadline when an individual application is in progress' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
+      groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement)
+      grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :solidaire)
+      create(:grouping_member, :co_traitant, grouping:, siret: '80245139600021', invitation_token: 'token',
+        invitation_token_created_at: Time.current)
+      public_market.update_column(:deadline, 1.day.ago)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: valid_params,
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(response.parsed_body['application_url']).to end_with("/#{groupement_application.identifier}/suivi")
+    end
+
     it 'points to the aiguillage of the grouping when the company is only mandataire' do
       allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
       groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement)
