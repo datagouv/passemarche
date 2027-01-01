@@ -235,6 +235,7 @@ fr:
     submit_to_mandataire: "Candidature terminée - Transmettre au mandataire"
     submit_summary: "Transmettre l'ensemble de mes candidatures"
     submit_summary_mandataire: "Confirmer mes informations de candidature"
+    submit_summary_solo_with_grouping: "Transmettre ces informations de candidature"
 
   malware_scan:
     label:
@@ -1069,6 +1070,7 @@ fr:
       solo_application_name: "Ma candidature individuelle"
       groupement_application_title: "Candidature en groupement"
       prepare_my_application: "Préparer ma candidature"
+      consult_my_application: "Consulter"
     grouping_submissions:
       partial_modal:
         title: "Soumettre sans la candidature de tous les co-traitants ?"

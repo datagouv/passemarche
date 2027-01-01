@@ -229,6 +229,7 @@ en:
     submit_to_mandataire: "Application complete - Send to the lead contractor"
     submit_summary: "Submit all my applications"
     submit_summary_mandataire: "Confirm my application information"
+    submit_summary_solo_with_grouping: "Submit this application information"
 
   malware_scan:
     label:
@@ -1063,6 +1064,7 @@ en:
       solo_application_name: "My individual application"
       groupement_application_title: "Group application"
       prepare_my_application: "Prepare my application"
+      consult_my_application: "View"
     grouping_submissions:
       partial_modal:
         title: "Submit without all co-contractors' applications?"

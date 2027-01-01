@@ -57,6 +57,18 @@ Feature: Mandataire follows up and submits the grouping candidacies
     And I should see "Candidature en groupement"
     And the solo application block should show "0/4 champs complétés"
     And the solo application block should show "À préparer"
+    And the solo application block should show "Préparer ma candidature"
+
+  @javascript
+  Scenario: A mandataire consults a completed solo application from the dashboard
+    Given the candidate application also has a solo counterpart on the same market
+    And the solo counterpart has been transmitted
+    When I visit the grouping dashboard
+    Then the solo application block should show "Complété"
+    And the solo application block should not show "Préparer ma candidature"
+    When I click on "Consulter" in the solo application block
+    Then I should be on the read-only consultation of the solo application
+    And I should see "Retour au suivi du groupement"
 
   @javascript
   Scenario: Lots declared by a co-traitant only appear in their own row

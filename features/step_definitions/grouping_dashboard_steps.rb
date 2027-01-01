@@ -66,6 +66,25 @@ Given('the candidate application also has a solo counterpart on the same market'
   solo_application.update!(user: @market_application.user)
 end
 
+Given('the solo counterpart has been transmitted') do
+  MarketApplication.find_by!(public_market: @public_market, siret: @market_application.siret, application_mode: :solo)
+    .update!(completed_at: Time.current)
+end
+
+Then('the solo application block should not show {string}') do |text|
+  within('#grouping-solo-application') { expect(page).to have_no_content(/#{Regexp.escape(text)}/i) }
+end
+
+Then('I should be on the read-only consultation of the solo application') do
+  solo_application = MarketApplication.find_by!(public_market: @public_market, siret: @market_application.siret,
+    application_mode: :solo)
+  expect(page).to have_current_path(consultation_candidate_market_application_path(solo_application.identifier))
+end
+
+When('I click on {string} in the solo application block') do |label|
+  within('#grouping-solo-application') { click_link label }
+end
+
 Given('the grouping application has its company name filled') do
   company_name = MarketAttribute.find_by!(key: 'company_name')
   MarketAttributeResponse::TextInput.create!(market_application: @market_application, market_attribute: company_name,

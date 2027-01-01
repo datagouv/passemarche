@@ -822,6 +822,23 @@ RSpec.describe 'Candidate::MarketApplications', type: :request do
       expect(body).not_to include(I18n.t('button.submit_summary'))
     end
 
+    it 'transmits only these application information for a solo application alongside a grouping' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      allow(SiretValidator).to receive(:valid?).and_return(true)
+      market_application.update!(application_mode: :solo, user: candidate_user)
+      mandataire_application = create(:market_application, public_market:, siret: market_application.siret,
+        application_mode: :groupement, user: candidate_user)
+      create(:grouping, public_market:, mandataire_market_application: mandataire_application)
+
+      get step_candidate_market_application_path(market_application.identifier, :summary)
+
+      expect(response).to have_http_status(:ok)
+      body = CGI.unescapeHTML(response.body)
+      expect(body).to include(I18n.t('button.submit_summary_solo_with_grouping'))
+      expect(body).not_to include(I18n.t('button.submit_summary'))
+      expect(body).not_to include(I18n.t('button.submit_summary_mandataire'))
+    end
+
     it 'keeps the transmission label for a solo application' do
       get step_candidate_market_application_path(market_application.identifier, :summary)
 

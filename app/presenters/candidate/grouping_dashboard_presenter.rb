@@ -101,6 +101,10 @@ module Candidate
       I18n.t("candidate.grouping_dashboard.status_#{solo_status(solo_application)}")
     end
 
+    def solo_application_completed?(solo_application)
+      solo_status(solo_application) == :completed
+    end
+
     def solo_status_badge_class(solo_application)
       STATUS_BADGE_CLASSES[solo_status(solo_application)]
     end
