@@ -2,7 +2,7 @@
 
 module Candidate
   class GroupingLotsNoticesPresenter
-    ALERT_TYPES = { no_lot_left: :warning, new_typology: :warning, truncated: :info, lot_added: :info }.freeze
+    ALERT_TYPES = { no_lot_left: :warning, truncated: :info, lot_added: :info }.freeze
 
     def self.alert_type(alert)
       ALERT_TYPES.fetch(alert)
@@ -45,8 +45,6 @@ module Candidate
     end
 
     def new_lot_ids_for(member)
-      return [] if @grouping.legal_type_solidaire?
-
       added_lot_ids = @grouping.lots_history(since: member.lots_reviewed_at || member.invitation_token_created_at).present_added_lot_ids
       added_lot_ids - (member.market_application&.lot_ids || [])
     end
@@ -66,7 +64,6 @@ module Candidate
 
       [
         (:no_lot_left if left_without_lot?(member)),
-        (:new_typology if @grouping.legal_type_solidaire? && member.status_to_complete?),
         (:truncated if truncated_type_codes(member).any? && !left_without_lot?(member)),
         (:lot_added if new_lot_ids_for(member).any? && !left_without_lot?(member))
       ].compact

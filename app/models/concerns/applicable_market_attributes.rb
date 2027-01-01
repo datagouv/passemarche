@@ -40,7 +40,7 @@ module ApplicableMarketAttributes
   end
 
   def lots_expected_from_grouping_member?
-    co_traitant_of_grouping? && !solidaire_co_traitant? && public_market.lots.exists?
+    co_traitant_of_grouping? && public_market.lots.exists?
   end
 
   def grouping_lots_missing?

@@ -315,29 +315,15 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
         grouping.mandataire_grouping_member.update!(status: :completed)
       end
 
-      it 'asks every started member to complete its application, the mandataire included' do
+      it 'does not ask the co-traitants to complete their application, as in conjoint' do
         described_class.call(
           access:,
           market_application: groupement_application, confirmed: true,
           lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'groupement' }
         )
 
-        expect(completed_member.reload).to be_status_to_complete
-        expect(grouping.mandataire_grouping_member.reload).to be_status_to_complete
+        expect(completed_member.reload).to be_status_completed
         expect(invited_member.reload).to be_status_invited
-      end
-
-      it 'leaves a mandataire who has not started yet to prepare' do
-        grouping.mandataire_grouping_member.update!(status: :to_prepare)
-
-        described_class.call(
-          access:,
-          market_application: groupement_application, confirmed: true,
-          lot_modes: { works_lot.id.to_s => 'groupement', services_lot.id.to_s => 'groupement' }
-        )
-
-        expect(grouping.mandataire_grouping_member.reload).to be_status_to_prepare
-        expect(completed_member.reload).to be_status_to_complete
       end
     end
 
@@ -699,6 +685,7 @@ RSpec.describe Candidate::SetLotSelectionModes, type: :interactor do
 
       before do
         groupement_application.lots << [works_lot, services_lot]
+        co_traitant_application.lots << [works_lot, services_lot]
         create(:grouping_member, :co_traitant, grouping:, market_application: co_traitant_application,
           siret: co_traitant_application.siret)
         [groupement_application, co_traitant_application].each do |application|

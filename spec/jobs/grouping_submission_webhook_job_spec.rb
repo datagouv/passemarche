@@ -131,22 +131,23 @@ RSpec.describe GroupingSubmissionWebhookJob, type: :job do
     before do
       grouping.update!(legal_type: :solidaire)
       grouping.mandataire_market_application.lots << scope_lots
+      co_traitant_application.lots << scope_lots.first
       create(:grouping_member, :co_traitant, grouping:, status: :completed, company_name: 'SOLIDAIRE',
         market_application: co_traitant_application)
     end
 
-    it "declares the mandataire's lots for the co_traitant" do
+    it 'declares only the lots of the co_traitant, as in conjoint' do
       described_class.perform_now(grouping.id)
 
       expect(WebMock).to have_requested(:post, editor.completion_webhook_url)
         .with { |request|
           payload = JSON.parse(request.body)
           member = payload.dig('grouping', 'members').find { |m| m['company_name'] == 'SOLIDAIRE' }
-          expect(member.dig('market_application', 'selected_lots').pluck('id')).to match_array(scope_lots.map(&:id))
+          expect(member.dig('market_application', 'selected_lots').pluck('id')).to eq([scope_lots.first.id])
         }
     end
 
-    it "does not reload the mandataire's lots for each co_traitant" do
+    it 'does not reload the lots for each co_traitant' do
       create(:grouping_member, :co_traitant, grouping:, status: :completed, company_name: 'SOLIDAIRE 2',
         market_application: create(:market_application, public_market:, siret: '41816609600069'))
       lazy_lots_queries = 0

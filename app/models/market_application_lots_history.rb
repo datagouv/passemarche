@@ -34,6 +34,7 @@ class MarketApplicationLotsHistory
     @versions ||= PaperTrail::Version
       .where(item_type: 'MarketApplicationLot', market_application_id: @market_application.id)
       .where(created_at: @since..)
+      .merge(PaperTrail::Version.where(whodunnit: nil).or(PaperTrail::Version.where.not(whodunnit: AssignGroupingLotsToSolidaireCoTraitants::WHODUNNIT)))
       .order(:id)
       .to_a
   end

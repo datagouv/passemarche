@@ -167,8 +167,6 @@ module Candidate
     end
 
     def declared_lots_label(member)
-      return I18n.t('candidate.grouping_dashboard.declared_lots_all') if grouping.legal_type_solidaire?
-
       count = member.declared_lots.size
       return I18n.t('candidate.grouping_dashboard.declared_lots_not_provided') if count.zero?
 

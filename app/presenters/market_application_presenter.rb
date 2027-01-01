@@ -9,7 +9,7 @@ class MarketApplicationPresenter
   include CoTraitantLotsChangeConcern
 
   delegate :name, :siret, to: :public_market, prefix: :market
-  delegate :attestation, :solidaire_co_traitant?, :part_of_grouping?, :co_traitant_of_grouping?,
+  delegate :attestation, :part_of_grouping?, :co_traitant_of_grouping?,
     :lot_selection_editable?, :lots_locked?, :lots_changed_by_platform?, to: :@market_application
   delegate :attached?, to: :attestation, prefix: true
 

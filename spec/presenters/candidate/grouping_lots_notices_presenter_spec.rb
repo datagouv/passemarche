@@ -150,16 +150,10 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
   context 'when a solidaire grouping replaces its lots by a lot of another typology' do
     let(:legal_type) { :solidaire }
 
-    before do
-      works_attribute = create(:market_attribute, public_markets: [public_market],
-        market_types: [MarketType.find_by!(code: 'works')])
-      MarketAttributeResponse.build_for_attribute(works_attribute, market_application: co_traitant_application).save!
-      change_lots([services_lot.id])
-    end
+    before { change_lots([services_lot.id]) }
 
-    it 'warns the co-traitant that its answers of the removed typology will be dropped' do
-      expect(notices.alerts_for(member.reload)).to include(:new_typology, :truncated)
-      expect(notices.truncated_typologies(member)).to eq('travaux')
+    it 'warns the co-traitant left without lot, as in conjoint' do
+      expect(notices.alerts_for(member.reload)).to eq([:no_lot_left])
     end
   end
 
@@ -194,9 +188,10 @@ RSpec.describe Candidate::GroupingLotsNoticesPresenter do
 
     before { change_lots([works_lot.id, other_works_lot.id, services_lot.id]) }
 
-    it 'asks the co-traitant for additional information' do
-      expect(notices.alerts_for(member.reload)).to eq([:new_typology])
-      expect(notices.status_reason(member)).to eq("Lot ajouté le #{I18n.l(Date.current, format: :day_month)}.")
+    it 'proposes the added lot to the co-traitant without asking for more, as in conjoint' do
+      expect(notices.alerts_for(member.reload)).to eq([:lot_added])
+      expect(notices.new_lot_ids_for(member)).to eq([services_lot.id])
+      expect(member.status_to_complete?).to be false
     end
   end
 

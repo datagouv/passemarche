@@ -96,54 +96,39 @@ RSpec.describe GroupingLotsChange do
     end
   end
 
-  describe '#impacts in a solidaire grouping' do
+  describe 'in a solidaire grouping' do
     let(:legal_type) { :solidaire }
 
-    it 'reports an added lot of a typology already in the grouping' do
-      mandataire_application.lots = [works_lot]
-      member = invited_co_traitant
+    it 'reports the impacts on the lots of each co-traitant, as in conjoint' do
+      member = invited_co_traitant(lots: [works_lot, services_lot])
 
-      change = change_to([works_lot, other_works_lot])
+      expect(change_to([works_lot, other_works_lot]).impacts).to eq(member => :typology_removed)
+    end
+
+    it 'leaves out the co-traitants who did not take the removed lot' do
+      invited_co_traitant(lots: [works_lot])
+
+      expect(change_to([works_lot, other_works_lot]).impacts).to be_empty
+    end
+
+    it 'reports a lot of a new typology as an added lot, without anyone to complete' do
+      mandataire_application.lots = [works_lot]
+      grouping.mandataire_grouping_member.update!(status: :completed)
+      member = invited_co_traitant(lots: [works_lot])
+
+      change = change_to([works_lot, services_lot])
 
       expect(change.impacts).to eq(member => :lot_added)
       expect(change.members_to_complete).to be_empty
+      expect(change).not_to be_confirmation_required
     end
 
-    it 'reports a new typology when the added lot brings one' do
+    it 'uses the conjoint text once the grouping was submitted and reopened' do
+      grouping.update!(last_submitted_at: 1.day.ago)
       mandataire_application.lots = [works_lot]
-      member = invited_co_traitant
+      invited_co_traitant(lots: [works_lot])
 
-      change = change_to([works_lot, services_lot])
-
-      expect(change.impacts).to eq(member => :new_typology)
-      expect(change.members_to_complete).to include(member)
-    end
-
-    it 'reports a simple removal when the only lot is replaced by another lot of the same typology' do
-      mandataire_application.lots = [works_lot]
-      member = invited_co_traitant
-
-      change = change_to([other_works_lot])
-
-      expect(change.impacts).to eq(member => :lots_removed)
-      expect(change.members_to_complete).to be_empty
-    end
-
-    it 'reports a new typology when a lot is removed and a lot of a new typology added at once' do
-      mandataire_application.lots = [works_lot, other_works_lot]
-      member = invited_co_traitant
-
-      change = change_to([works_lot, services_lot])
-
-      expect(change.impacts).to eq(member => :new_typology)
-      expect(change.modal_case).to eq(:new_typology)
-      expect(change.members_to_complete).to include(member)
-    end
-
-    it 'applies a removal to every co-traitant, who all follow the lots of the grouping' do
-      member = invited_co_traitant
-
-      expect(change_to([works_lot, other_works_lot]).impacts).to eq(member => :typology_removed)
+      expect(change_to([works_lot, other_works_lot]).modal_case).to eq(:after_submission_addition)
     end
   end
 
@@ -165,17 +150,6 @@ RSpec.describe GroupingLotsChange do
       invited_co_traitant(lots: [works_lot])
 
       expect(change_to([works_lot, services_lot])).not_to be_confirmation_required
-    end
-
-    context 'with a solidaire grouping' do
-      let(:legal_type) { :solidaire }
-
-      it 'is required for an added lot' do
-        mandataire_application.lots = [works_lot]
-        invited_co_traitant
-
-        expect(change_to([works_lot, other_works_lot])).to be_confirmation_required
-      end
     end
 
     it 'is not required before the invitations are sent' do
@@ -215,26 +189,6 @@ RSpec.describe GroupingLotsChange do
 
       expect(change_to([works_lot, other_works_lot]).members_to_complete).to be_empty
     end
-
-    context 'with a solidaire grouping' do
-      let(:legal_type) { :solidaire }
-
-      before { mandataire_application.lots = [works_lot] }
-
-      it 'lists every started member, the mandataire included, when a new typology comes in' do
-        grouping.mandataire_grouping_member.update!(status: :completed)
-        member = invited_co_traitant
-
-        expect(change_to([works_lot, services_lot]).members_to_complete)
-          .to contain_exactly(member, grouping.mandataire_grouping_member)
-      end
-
-      it 'lists nobody when the added lot has a known typology' do
-        invited_co_traitant
-
-        expect(change_to([works_lot, other_works_lot]).members_to_complete).to be_empty
-      end
-    end
   end
 
   describe 'once the grouping was submitted and reopened' do
@@ -247,7 +201,7 @@ RSpec.describe GroupingLotsChange do
       change = change_to([works_lot, services_lot])
 
       expect(change).to be_confirmation_required
-      expect(change.modal_case).to eq(:after_submission_conjoint_addition)
+      expect(change.modal_case).to eq(:after_submission_addition)
     end
 
     it 'uses the after submission text for a removal' do
@@ -260,17 +214,6 @@ RSpec.describe GroupingLotsChange do
       invited_co_traitant(lots: [services_lot])
 
       expect(change_to([works_lot, other_works_lot], solo_lots: [services_lot]).modal_case).to eq(:after_submission_removal)
-    end
-
-    context 'with a solidaire grouping' do
-      let(:legal_type) { :solidaire }
-
-      it 'uses the after submission text for a lot of a known typology' do
-        mandataire_application.lots = [works_lot]
-        invited_co_traitant
-
-        expect(change_to([works_lot, other_works_lot]).modal_case).to eq(:after_submission_solidaire_addition)
-      end
     end
   end
 
@@ -299,24 +242,6 @@ RSpec.describe GroupingLotsChange do
       invited_co_traitant(lots: [services_lot])
 
       expect(change_to([works_lot, other_works_lot], solo_lots: [services_lot]).modal_case).to eq(:switched_to_solo)
-    end
-
-    context 'with a solidaire grouping' do
-      let(:legal_type) { :solidaire }
-
-      before { mandataire_application.lots = [works_lot] }
-
-      it 'names an added lot of a known typology' do
-        invited_co_traitant
-
-        expect(change_to([works_lot, other_works_lot]).modal_case).to eq(:lot_added)
-      end
-
-      it 'names an added lot of a new typology' do
-        invited_co_traitant
-
-        expect(change_to([works_lot, services_lot]).modal_case).to eq(:new_typology)
-      end
     end
   end
 end

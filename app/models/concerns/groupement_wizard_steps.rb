@@ -92,11 +92,7 @@ module GroupementWizardSteps
   end
 
   def declared_lots
-    solidaire_co_traitant? ? groupement_scope_lots : lots
-  end
-
-  def solidaire_co_traitant?
-    !!grouping_member&.co_traitant? && grouping_member.grouping.legal_type_solidaire?
+    lots
   end
 
   def next_required_wizard_step
@@ -123,7 +119,7 @@ module GroupementWizardSteps
   end
 
   def lot_selection_editable?
-    !lots_locked? && !solidaire_co_traitant? && !lots_distributed_by_mode?
+    !lots_locked? && !lots_distributed_by_mode?
   end
 
   def lots_distributed_by_mode?

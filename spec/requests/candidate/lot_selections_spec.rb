@@ -50,6 +50,15 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         expect(response.body).not_to include(other_lot.name)
       end
 
+      it 'offers the lot selection to a co_traitant of a solidaire grouping, as in conjoint' do
+        grouping.update!(legal_type: :solidaire)
+
+        get lot_selection_candidate_market_application_path(market_application.identifier)
+
+        expect(response.body).to include('market_application[lot_ids][]')
+        expect(response.body).not_to include(other_lot.name)
+      end
+
       it 'uses the co_traitant specific wording' do
         get lot_selection_candidate_market_application_path(market_application.identifier)
 
@@ -156,53 +165,6 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         get lot_selection_candidate_market_application_path(market_application.identifier)
 
         expect(response.body).to include(I18n.t('shared.platform_lots_notices.new_lot_types'))
-      end
-    end
-
-    context 'when the market_application belongs to a co_traitant of a solidaire grouping' do
-      let(:mandataire_application) { create(:market_application, public_market:, application_mode: :groupement) }
-      let(:grouping) do
-        create(:grouping, public_market:, mandataire_market_application: mandataire_application, legal_type: :solidaire)
-      end
-      let(:market_application) do
-        create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
-      end
-
-      before do
-        allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
-        mandataire_application.lots << lot
-        create(:grouping_member, :co_traitant, grouping:, market_application:, siret: market_application.siret)
-      end
-
-      it "shows the recap with the mandataire's lots" do
-        get lot_selection_candidate_market_application_path(market_application.identifier)
-
-        expect(response.body).to include(I18n.t('candidate.lot_selection.lots_list_title'))
-        expect(response.body).to include(lot.name)
-      end
-
-      it 'does not offer to edit the lots' do
-        get lot_selection_candidate_market_application_path(market_application.identifier)
-
-        expect(response.body).not_to include(I18n.t('candidate.lot_selection.edit_lots'))
-      end
-
-      it 'asks to complete the application once a new typology is added, even if the form was started' do
-        market_application.grouping_member.update!(status: :to_complete)
-        attribute = create(:market_attribute, :text_input, public_markets: [public_market])
-        MarketAttributeResponse::TextInput.create!(market_application:, market_attribute: attribute, value: { text: 'ACME Corp' })
-
-        get lot_selection_candidate_market_application_path(market_application.identifier)
-
-        button = Nokogiri::HTML(response.body)
-          .at_css("a[href='#{step_candidate_market_application_path(market_application.identifier, :api_data_recovery_status)}']")
-        expect(button.text.strip).to eq(I18n.t('candidate.lot_selection.start'))
-      end
-
-      it 'keeps the recap when the edit screen is requested' do
-        get lot_selection_candidate_market_application_path(market_application.identifier, edit: 1)
-
-        expect(response.body).not_to include('market_application[lot_ids][]')
       end
     end
   end
@@ -369,6 +331,7 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
       let(:market_application) do
         create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
       end
+      let!(:other_lot) { create(:lot, public_market:, name: 'Lot hors périmètre') }
 
       before do
         allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
@@ -376,12 +339,19 @@ RSpec.describe 'Candidate::LotSelections', type: :request do
         create(:grouping_member, :co_traitant, grouping:, market_application:, siret: market_application.siret)
       end
 
-      it 'redirects to the recap without saving any lot' do
+      it 'saves a lot within the groupement scope, as in conjoint' do
         patch lot_selection_candidate_market_application_path(market_application.identifier),
           params: { market_application: { lot_ids: [lot.id] } },
           headers: edit_session_headers(market_application)
 
-        expect(response).to redirect_to(lot_selection_candidate_market_application_path(market_application.identifier))
+        expect(market_application.reload.lot_ids).to contain_exactly(lot.id)
+      end
+
+      it 'rejects a lot outside the groupement scope' do
+        patch lot_selection_candidate_market_application_path(market_application.identifier),
+          params: { market_application: { lot_ids: [other_lot.id] } },
+          headers: edit_session_headers(market_application)
+
         expect(market_application.reload.lot_ids).to be_empty
       end
     end
