@@ -83,8 +83,16 @@ class Api::V1::MarketApplicationsController < Api::V1::BaseController
     market_application = result.market_application
     {
       identifier: market_application.identifier,
-      application_url: application_choice_url_for(result) || application_url_for(market_application)
+      application_url: application_choice_url_for(result) || application_url_for(landing_application_for(result))
     }
+  end
+
+  def landing_application_for(result)
+    market_application = result.market_application
+    return market_application unless returning_without_mode?(result) && market_application.solo?
+
+    groupement_application = market_application.groupement_counterpart
+    groupement_application&.mandataire_of_grouping? ? groupement_application : market_application
   end
 
   def application_choice_url_for(result)
