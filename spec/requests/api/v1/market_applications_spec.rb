@@ -99,9 +99,9 @@ RSpec.describe 'Api::V1::MarketApplications', type: :request do
       expect(json_response['application_url']).not_to include('/company_identification')
     end
 
-    it 'still points to company_identification when the existing application already has a mode' do
+    it 'points to the aiguillage when the existing individual application already has a mode' do
       allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
-      create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
+      solo_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
 
       post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
         params: valid_params,
@@ -110,7 +110,116 @@ RSpec.describe 'Api::V1::MarketApplications', type: :request do
 
       expect(response).to have_http_status(:ok)
       json_response = response.parsed_body
-      expect(json_response['application_url']).to include('/company_identification')
+      expect(json_response['application_url']).to end_with("/#{solo_application.identifier}/aiguillage")
+    end
+
+    it 'keeps the editor who sends the mode and the lots out of the aiguillage' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      lot = create(:lot, public_market:)
+      solo_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: { market_application: { siret: valid_siret, application_mode: 'solo', lot_ids: [lot.id] } },
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(response.parsed_body['identifier']).to eq(solo_application.identifier)
+      expect(response.parsed_body['application_url']).not_to include('/aiguillage')
+    end
+
+    it 'points to the aiguillage with a reopening token, leaving the transmitted individual application untouched' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      solo_application = create(:market_application, :completed, public_market:, siret: valid_siret, application_mode: :solo)
+      groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement)
+      create(:grouping, public_market:, mandataire_market_application: groupement_application)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: valid_params,
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(solo_application.reload).to be_completed
+      application_url = URI.parse(response.parsed_body['application_url'])
+      expect(application_url.path).to end_with("/#{solo_application.identifier}/aiguillage")
+      token = Rack::Utils.parse_query(application_url.query)['reprise']
+      expect(MarketApplication.find_by_token_for(:individual_reopening, token)).to eq(solo_application)
+    end
+
+    it 'points to the aiguillage of the grouping when the company is only mandataire' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement)
+      grouping = create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :solidaire)
+      create(:grouping_member, :co_traitant, grouping:, siret: '80245139600021', invitation_token: 'token',
+        invitation_token_created_at: Time.current)
+
+      expect do
+        post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+          params: valid_params,
+          headers: { 'Authorization' => "Bearer #{access_token}" },
+          as: :json
+      end.not_to change(MarketApplication, :count)
+
+      expect(response.parsed_body['application_url']).to end_with("/#{groupement_application.identifier}/aiguillage")
+    end
+
+    it 'keeps pointing to the application itself after the deadline' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      create(:market_application, public_market:, siret: valid_siret, application_mode: :solo)
+      public_market.update_column(:deadline, 1.day.ago)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: valid_params,
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(response.parsed_body['application_url']).to include('/company_identification')
+    end
+
+    it 'points a grouping whose composition is not confirmed yet to the composition step' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      lot = create(:lot, public_market:)
+      groupement_application = create(:market_application, public_market:, siret: valid_siret, application_mode: :groupement,
+        lots: [lot])
+      create(:grouping, public_market:, mandataire_market_application: groupement_application, legal_type: :solidaire)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: { market_application: { siret: valid_siret, application_mode: 'groupement', lot_ids: [lot.id] } },
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(response.parsed_body['application_url'])
+        .to end_with("/#{groupement_application.identifier}/grouping_composition")
+    end
+
+    it 'keeps the attribute-keyed error format when the grouping cannot be created' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      lot = create(:lot, public_market:)
+      create(:market_application, :completed, public_market:, siret: valid_siret, application_mode: :solo)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: { market_application: { siret: valid_siret, application_mode: 'groupement', lot_ids: [lot.id],
+                                        provider_user_id: 'x' * 256 } },
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body['errors']).to include('provider_user_id')
+    end
+
+    it 'points the grouping requested by the editor to its own steps' do
+      allow(FeatureFlags::Groupement).to receive(:enabled?).and_return(true)
+      lot = create(:lot, public_market:)
+      create(:market_application, :completed, public_market:, siret: valid_siret, application_mode: :solo)
+
+      post "/api/v1/public_markets/#{public_market.identifier}/market_applications",
+        params: { market_application: { siret: valid_siret, application_mode: 'groupement', lot_ids: [lot.id] } },
+        headers: { 'Authorization' => "Bearer #{access_token}" },
+        as: :json
+
+      expect(response).to have_http_status(:created)
+      groupement_application = MarketApplication.find_by!(identifier: response.parsed_body['identifier'])
+      expect(groupement_application).to be_mandataire_of_grouping
+      expect(response.parsed_body['application_url']).to end_with("/#{groupement_application.identifier}/lot_selection_mode")
     end
 
     it 'points to the groupement counterpart grouping_legal_type step when the existing application is mixte' do

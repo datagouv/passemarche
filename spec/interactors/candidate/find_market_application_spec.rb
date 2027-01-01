@@ -121,6 +121,53 @@ RSpec.describe Candidate::FindMarketApplication, type: :interactor do
       end
     end
 
+    context 'when the company has a grouping and the editor then created an individual application' do
+      let(:user) { create(:user, email: 'original@example.com') }
+      let!(:groupement_application) do
+        create(:market_application, public_market:, siret:, user:, application_mode: :groupement)
+      end
+      let!(:solo_application) { create(:market_application, public_market:, siret:, application_mode: :solo) }
+
+      it 'sends the link to the individual application, not to the grouping' do
+        result = described_class.call(siret:, email: 'original@example.com',
+          market_application_id: solo_application.identifier)
+
+        expect(result).to be_success
+        expect(result.market_application).to eq(solo_application)
+      end
+
+      it 'still requires the email of the candidate already known for the company' do
+        result = described_class.call(siret:, email: 'different@example.com',
+          market_application_id: solo_application.identifier)
+
+        expect(result).to be_failure
+        expect(result.errors[:email]).to be_present
+      end
+    end
+
+    context 'when the company is also co-traitant of another grouping, known under another email' do
+      let(:user) { create(:user, email: 'original@example.com') }
+      let!(:solo_application) { create(:market_application, public_market:, siret:, user:, application_mode: :solo) }
+      let!(:groupement_application) { create(:market_application, public_market:, siret:, application_mode: :groupement) }
+
+      before do
+        other_mandataire = create(:market_application, public_market:, siret: '80245139601003', application_mode: :groupement)
+        other_grouping = create(:grouping, public_market:, mandataire_market_application: other_mandataire)
+        co_traitant_application = create(:market_application, public_market:, siret:, application_mode: :groupement,
+          user: create(:user, email: 'cotraitant@example.com'))
+        create(:grouping_member, :co_traitant, grouping: other_grouping, market_application: co_traitant_application, siret:,
+          email: 'cotraitant@example.com')
+      end
+
+      it 'checks the email against the company own application, not the co-traitance' do
+        result = described_class.call(siret:, email: 'original@example.com',
+          market_application_id: groupement_application.identifier)
+
+        expect(result).to be_success
+        expect(result.market_application).to eq(groupement_application)
+      end
+    end
+
     context 'when multiple linked applications exist for the same SIRET and market' do
       let(:existing_user) { create(:user, email: 'original@example.com') }
       let(:completed_application) do

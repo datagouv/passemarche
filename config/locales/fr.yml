@@ -751,6 +751,24 @@ fr:
       download_attestation: "Télécharger l'attestation de candidature"
       not_found: "Candidature introuvable"
       not_accessible: "Cette candidature n'est pas consultable"
+    application_choices:
+      show:
+        reopen:
+          section_title: Modifier votre candidature individuelle
+          title: Votre candidature individuelle est transmise
+          body: Si vous la modifiez, elle repassera en cours et vous devrez la transmettre à nouveau avant la date limite. Les informations que vous avez saisies sont conservées.
+          button: Modifier ma candidature individuelle
+        title: Vous avez déjà candidaté à cette consultation
+        existing_applications: Vos candidatures sur cette consultation
+        new_application: Démarrer une nouvelle candidature
+        groupement:
+          title: Vous pouvez aussi candidater en groupement sur cette consultation
+          body: Le groupement peut porter sur les mêmes lots que votre candidature individuelle, sauf si le règlement de consultation l’interdit. Démarrer ce groupement ne modifie pas votre candidature individuelle.
+          button: Candidater dans un nouveau groupement
+        solo:
+          title: Vous pouvez aussi candidater seul sur cette consultation
+          body: La candidature individuelle peut porter sur les mêmes lots que votre groupement, sauf si le règlement de consultation l’interdit. Démarrer cette candidature ne modifie pas votre groupement.
+          button: Candidater seul
     application_modes:
       title: "Comment souhaitez-vous candidater ?"
       continue: "Continuer"
@@ -1074,12 +1092,16 @@ fr:
           body_html: "Votre candidature a bien été soumise, mais sa transmission automatique à l'acheteur a échoué. Notre équipe a été alertée et va y remédier."
       submission_failed: "La soumission de la candidature du groupement a échoué"
     validations:
+      individual_sync_in_progress: Votre candidature individuelle est en cours de transmission à la plateforme. Réessayez dans quelques instants.
+      individual_not_reopenable: Cette candidature individuelle ne peut plus être modifiée depuis cet écran. Repassez par votre plateforme de marché.
       siret_blank: "Veuillez renseigner votre numéro de SIRET"
       siret_invalid: "Le numéro de SIRET saisi est invalide"
       siret_same_as_mandataire: "Ce numéro de SIRET est celui de votre entreprise, vous faites déjà partie du groupement"
       email_blank: "Veuillez renseigner votre adresse email"
       email_invalid: "L'adresse email doit avoir un format valide (exemple@domaine.com)"
       already_mandataire: "Vous êtes déjà mandataire d'un groupement sur ce marché"
+      already_solo: "Vous avez déjà une candidature individuelle sur cette consultation"
+      deadline_passed_for_new_application: "La date limite de cette consultation est passée : vous ne pouvez plus démarrer de candidature"
       application_mode_invalid: "Le mode de candidature sélectionné n'est pas valide"
       grouping_not_found: "Aucun groupement trouvé pour cette candidature"
       legal_type_invalid: "Le type de groupement sélectionné n'est pas valide"

@@ -55,7 +55,7 @@ module Candidate
     def handle_reconnection(application)
       existing_application = find_existing_application_for_reconnection(application)
       context.reconnection = existing_application.present?
-      return unless context.reconnection
+      return validate_email_against_other_mode(application) unless context.reconnection
 
       context.market_application = existing_application
       validate_email_for_user(existing_application.user)
@@ -65,12 +65,19 @@ module Candidate
     def find_existing_application_for_reconnection(application)
       return application if application.user_id.present?
 
-      linked_applications = MarketApplication
-        .where(siret:, public_market: application.public_market)
-        .where.not(user_id: nil)
+      linked_applications = linked_applications_of(application).matching_mode(application.application_mode)
 
       linked_applications.where.not(completed_at: nil).order(completed_at: :desc).first ||
         linked_applications.order(updated_at: :desc).first
+    end
+
+    def linked_applications_of(application)
+      MarketApplication.outside_co_traitance.where(siret:, public_market: application.public_market).where.not(user_id: nil)
+    end
+
+    def validate_email_against_other_mode(application)
+      other_mode_application = linked_applications_of(application).order(updated_at: :desc).first
+      validate_email_for_user(other_mode_application.user) if other_mode_application
     end
 
     def validate_email_for_user(existing_user)

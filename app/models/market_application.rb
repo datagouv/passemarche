@@ -4,6 +4,7 @@ class MarketApplication < ApplicationRecord
   include Completable
   include Syncable
   include GroupementWizardSteps
+  include IndividualReopening
   include ApplicableMarketAttributes
   include EditLockable
 
@@ -55,22 +56,6 @@ class MarketApplication < ApplicationRecord
 
   def accessible_by?(user)
     user_id.nil? || user_id == user.id
-  end
-
-  def part_of_grouping?
-    grouping_member.present?
-  end
-
-  def co_traitant_of_grouping?
-    !!grouping_member&.co_traitant?
-  end
-
-  def mandataire_of_grouping?
-    !!grouping_member&.mandataire?
-  end
-
-  def grouping_submitted?
-    !!grouping_member&.grouping&.submitted?
   end
 
   def lock_reason

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Api::V1::MarketApplicationsController < Api::V1::BaseController
+  WIZARD_STEPS_WITH_URL = %i[application_mode lot_selection_mode grouping_legal_type grouping_composition].freeze
+
   before_action :find_public_market, only: %i[create]
   before_action :validate_public_market_published, only: %i[create]
   before_action :find_market_application, only: %i[attestation documents_package]
@@ -18,7 +20,7 @@ class Api::V1::MarketApplicationsController < Api::V1::BaseController
 
     if result.success?
       status = result.created ? :created : :ok
-      render json: success_response(result.market_application), status:
+      render json: success_response(result), status:
     else
       render json: { errors: result.errors }, status: :unprocessable_content
     end
@@ -77,11 +79,30 @@ class Api::V1::MarketApplicationsController < Api::V1::BaseController
     }
   end
 
-  def success_response(market_application)
+  def success_response(result)
+    market_application = result.market_application
     {
       identifier: market_application.identifier,
-      application_url: application_url_for(market_application)
+      application_url: application_choice_url_for(result) || application_url_for(market_application)
     }
+  end
+
+  def application_choice_url_for(result)
+    market_application = result.market_application
+    return unless returning_without_mode?(result)
+
+    reopenable = market_application.individual_reopenable?
+    return if market_application.startable_application_modes.empty? && !reopenable
+
+    Rails.application.routes.url_helpers.application_choice_candidate_market_application_url(
+      market_application.identifier,
+      reprise: (market_application.generate_token_for(:individual_reopening) if reopenable)
+    )
+  end
+
+  def returning_without_mode?(result)
+    FeatureFlags::Groupement.enabled? && !result.created && transmitted_lots.empty? &&
+      result.market_application.application_mode.present?
   end
 
   def application_url_for(market_application)
@@ -103,14 +124,9 @@ class Api::V1::MarketApplicationsController < Api::V1::BaseController
   end
 
   def wizard_step_url(market_application, step)
-    case step
-    when :application_mode
-      Rails.application.routes.url_helpers.application_mode_candidate_market_application_url(market_application.identifier)
-    when :lot_selection_mode
-      Rails.application.routes.url_helpers.lot_selection_mode_candidate_market_application_url(market_application.identifier)
-    when :grouping_legal_type
-      Rails.application.routes.url_helpers.grouping_legal_type_candidate_market_application_url(market_application.identifier)
-    end
+    return unless WIZARD_STEPS_WITH_URL.include?(step)
+
+    Rails.application.routes.url_helpers.public_send(:"#{step}_candidate_market_application_url", market_application.identifier)
   end
 
   def validate_application_completed
